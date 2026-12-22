@@ -19,10 +19,12 @@ export function matches({name, aliases, area}, input, region) {
   return tokens.length > 1 && !tokens.some(t => /^(대|대학|대학교|학교)$/.test(t)) &&
     tokens.every(part => words.some(s => normalize(s).includes(part)));
 }
-export function stageIndex(records, selected) {
-  if (selected === "all") return 0;
-  if (selected === "day") return records.findIndex(r => r.kind === "meeting" && r.date.startsWith("23 "));
-  return records.findIndex(r => r.kind === selected);
+export function stageIndex(records, selected, area="") {
+  return records.findIndex(r => {
+    if (area && r.areas && !r.areas.split("·").includes(area)) return false;
+    if (selected === "day") return r.kind === "meeting" && r.date.startsWith("23 ");
+    return selected === "all" || r.kind === selected;
+  });
 }
 // Never promote a reported time into an actual outcome.
 export function pastLabel(timestamp, deadline, now = Date.now()) {

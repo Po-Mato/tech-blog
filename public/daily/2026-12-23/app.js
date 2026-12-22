@@ -1,4 +1,5 @@
-import {matches, stageIndex, pastLabel} from "./find.js";
+import {matches, stageIndex, pastLabel} from "./find.js?v=atlas1";
+import {connectMap} from "./map.js?v=atlas1";
 
 const $ = selector => document.querySelector(selector);
 const q = $("#q");
@@ -9,6 +10,7 @@ const schools = [...document.querySelectorAll(".school")].map(el => {
   return {el, lines, records:lines.map(x=>x.dataset), entries:[...el.querySelectorAll(".entry")]};
 });
 let selected = "all";
+const synchronize=connectMap(schools);
 
 function updateDates() {
   for (const label of document.querySelectorAll("[data-end]")) {
@@ -22,10 +24,10 @@ function refresh() {
     const match = matches(el.dataset,q.value,region.value);
     if (match) {
       for (const key of counts.keys()) {
-        if (stageIndex(records,key)!==-1) counts.set(key,counts.get(key)+1);
+        if (stageIndex(records,key,region.value)!==-1) counts.set(key,counts.get(key)+1);
       }
     }
-    const index = stageIndex(records,selected);
+    const index = stageIndex(records,selected,region.value);
     el.hidden = !match || index===-1;
     if (el.hidden) {el.open=false;continue;}
     visible++;
@@ -40,6 +42,7 @@ function refresh() {
     const badge=btn.querySelector("span");
     if (badge) badge.textContent=counts.get(btn.dataset.filter);
   }
+  synchronize(selected,region.value,visible);
   $("#count").textContent=visible+"곳";
   $(".empty").hidden=visible!==0;
   $("#clear").hidden=q.value.length===0;
@@ -79,7 +82,7 @@ function openFromHash() {
   row.el.scrollIntoView({block:"start"});
 }
 window.addEventListener("hashchange",openFromHash);
-$("#guide a").addEventListener("click",event=>{
+$('#guide a[href="#snu"]').addEventListener("click",event=>{
   if (event.currentTarget.hash===location.hash) {
     event.preventDefault();
     openFromHash();
