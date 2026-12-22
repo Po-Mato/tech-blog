@@ -7,6 +7,7 @@ type NavItem = { href: string; label: string };
 
 const items: NavItem[] = [
   { href: '/', label: '블로그' },
+  { href: '/daily/', label: '일일 프로젝트' },
   { href: '/series/', label: '시리즈' },
   { href: '/games/', label: '게임' },
   { href: '/portfolio/', label: '포트폴리오' },

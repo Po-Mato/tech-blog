@@ -1,0 +1,129 @@
+import {matches, stageIndex, pastLabel} from "./find.js";
+
+const $ = selector => document.querySelector(selector);
+const q = $("#q");
+const region = $("#region");
+const filterButtons = [...document.querySelectorAll("[data-filter]")];
+const schools = [...document.querySelectorAll(".school")].map(el => {
+  const lines = [...el.querySelectorAll(".record-line")];
+  return {el, lines, records:lines.map(x=>x.dataset), entries:[...el.querySelectorAll(".entry")]};
+});
+let selected = "all";
+
+function updateDates() {
+  for (const label of document.querySelectorAll("[data-end]")) {
+    label.textContent = pastLabel(label.dataset.end, label.dataset.until==="true");
+  }
+}
+function refresh() {
+  let visible = 0;
+  const counts = new Map(filterButtons.map(btn=>[btn.dataset.filter,0]));
+  for (const {el,lines,records,entries} of schools) {
+    const match = matches(el.dataset,q.value,region.value);
+    if (match) {
+      for (const key of counts.keys()) {
+        if (stageIndex(records,key)!==-1) counts.set(key,counts.get(key)+1);
+      }
+    }
+    const index = stageIndex(records,selected);
+    el.hidden = !match || index===-1;
+    if (el.hidden) {el.open=false;continue;}
+    visible++;
+    lines.forEach((line,i)=>{line.hidden = i!==index;});
+    const parent = el.querySelector(".entries");
+    // Promote the selected stage, leaving the school's other records readable.
+    const sorted = [entries[index], ...entries.filter((_, i)=>i!==index)];
+    if (sorted.some((item,i)=>parent.children[i]!==item)) parent.replaceChildren(...sorted);
+  }
+  for (const btn of filterButtons) {
+    btn.setAttribute("aria-pressed", String(btn.dataset.filter === selected));
+    const badge=btn.querySelector("span");
+    if (badge) badge.textContent=counts.get(btn.dataset.filter);
+  }
+  $("#count").textContent=visible+"곳";
+  $(".empty").hidden=visible!==0;
+  $("#clear").hidden=q.value.length===0;
+}
+function reset() {
+  q.value="";
+  region.value="";
+  selected="all";
+  refresh();
+}
+function unfocusHash() {
+  if (schools.some(({el})=>location.hash==="#"+el.id)) {
+    history.replaceState(null,"",location.pathname+location.search);
+  }
+}
+function change() {
+  unfocusHash();
+  refresh();
+  if ($("#finder").getBoundingClientRect().top < -24) $("#finder").scrollIntoView({block:"start"});
+}
+
+for (const btn of filterButtons) btn.addEventListener("click",()=>{
+  selected=btn.dataset.filter===selected ? "all" : btn.dataset.filter;
+  change();
+});
+q.addEventListener("input", change);
+region.addEventListener("change", change);
+$("#clear").addEventListener("click",()=>{q.value="";q.focus();change();});
+$("#reset").addEventListener("click",()=>{unfocusHash();reset();$("#finder").scrollIntoView();q.focus({preventScroll:true});});
+
+function openFromHash() {
+  const row=schools.find(({el})=>"#"+el.id===location.hash);
+  if (!row) return;
+  if (row.el.hidden) reset();
+  row.el.open=true;
+  row.el.querySelector("summary").focus({preventScroll:true});
+  row.el.scrollIntoView({block:"start"});
+}
+window.addEventListener("hashchange",openFromHash);
+$("#guide a").addEventListener("click",event=>{
+  if (event.currentTarget.hash===location.hash) {
+    event.preventDefault();
+    openFromHash();
+  }
+});
+
+let toastTimer;
+function notify(message) {
+  const toast=$(".toast");
+  toast.textContent=message;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{toast.textContent="";},3200);
+}
+for (const {el} of schools) {
+  const a=el.querySelector(".permalink");
+  a.addEventListener("click",async event=>{
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const url=new URL(a.hash,location.href);
+    url.search="";
+    try {
+      await navigator.clipboard.writeText(url.href);
+      notify(el.dataset.name+" 기록 링크를 복사했습니다.");
+    } catch {
+      // Selecting an explicit URL also works in browsers with clipboard access disabled.
+      let input=el.querySelector(".copy-field");
+      if (!input) {
+        input=document.createElement("input");
+        input.className="copy-field";
+        input.readOnly=true;
+        input.setAttribute("aria-label","복사할 학교 링크");
+        a.parentElement.after(input);
+      }
+      input.value=url.href;
+      input.focus();
+      input.select();
+      notify("선택된 학교 링크를 복사해 주세요.");
+    }
+  });
+}
+updateDates();
+setInterval(updateDates,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDates();});
+refresh();
+document.documentElement.classList.add("ready");
+openFromHash();
+window.addEventListener("pageshow",()=>{refresh();updateDates();});

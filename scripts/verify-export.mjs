@@ -26,6 +26,25 @@ for (const post of posts.slice(0, 10)) {
 }
 const sitemap = await fs.readFile('out/sitemap.xml', 'utf8');
 const games = markup(await read('games'));
+const daily = markup(await read('daily'));
+const dailyUrl = 'https://po-mato.github.io/daily/';
+assert(home.includes('href="/daily/"') && games.includes('href="/daily/"'));
+assert(daily.includes(`rel="canonical" href="${dailyUrl}"`));
+assert(sitemap.includes(`<loc>${dailyUrl}</loc>`));
+for (const file of await fs.readdir('content/daily')) {
+  if (!/^\d{4}-\d{2}-\d{2}\.json$/.test(file)) continue;
+  const { date, title, modified } = JSON.parse(await fs.readFile(`content/daily/${file}`, 'utf8'));
+  const url = `${dailyUrl}${date}/`;
+  assert.equal(date, file.slice(0, 10));
+  assert(daily.includes(`href="/daily/${date}/"`) && daily.includes(title));
+  const standalone = await read(`daily/${date}`);
+  assert(standalone.includes(`rel="canonical" href="${url}"`));
+  assert(standalone.includes(title) && !/noindex/i.test(standalone));
+  assert(standalone.includes(`"dateModified":"${modified}"`));
+  assert(sitemap.includes(`<loc>${url}</loc>`));
+  assert(sitemap.includes(`<image:loc>${url}art/share.jpg</image:loc>`));
+  await fs.access(`out/daily/${date}/art/share.jpg`);
+}
 assert(sitemap.includes('<loc>https://po-mato.github.io/games/</loc>'));
 for (const file of await fs.readdir('content/games')) {
   if (!/^\d{4}-\d{2}-\d{2}\.json$/.test(file)) continue;
@@ -35,6 +54,7 @@ for (const file of await fs.readdir('content/games')) {
   await fs.access(`out/${route}/index.html`);
   const game = JSON.parse(await fs.readFile(`content/games/${file}`, 'utf8'));
   if (game.type !== 'standalone') continue;
+  assert(daily.includes(`href="/${route}/"`), `${date}: missing from daily projects`);
   assert.equal(game.date, date);
   const url = `https://po-mato.github.io/${route}/`;
   const html = markup(await read(route));
@@ -129,5 +149,5 @@ await fs.writeFile(
   ) + '\n',
 );
 console.log(
-  'Export verified: home, all archive pages, all post dates, series, legacy tag canonicals, games, search, RSS, sitemap.',
+  'Export verified: home, all archive pages, all post dates, series, legacy tag canonicals, daily, games, search, RSS, sitemap.',
 );

@@ -32,6 +32,9 @@ export default async function GamesPage() {
         <p className="mt-3 text-lg text-white/80">
           그날의 화제를 담은 게임을 날짜별로 만나 보세요.
         </p>
+        <Link href="/daily/" className="mt-2 inline-block py-2 text-cyan-100 underline underline-offset-4">
+          웹 도구와 게임을 모은 일일 프로젝트 보기
+        </Link>
       </header>
 
       {games.length === 0 ? (
