@@ -7,6 +7,7 @@ import { getAllTags } from "../src/lib/tags";
 
 import { groupByMonth, monthHref } from "../src/lib/month-archive";
 import { site } from "../src/lib/site";
+import { getGameCatalog } from "../src/lib/games";
 
 export const dynamic = "force-static";
 
@@ -35,5 +36,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
-  return [...buildSitemap({ posts, portfolio, tags }), {url: `${site.url}/archive/month/`}, ...groupByMonth(await getAllPosts()).map(g=>({url: `${site.url}${monthHref(g.month)}`}))];
+  const games = (await getGameCatalog()).filter(({ standalone }) => standalone);
+  return [
+    ...buildSitemap({ posts, portfolio, tags }),
+    { url: `${site.url}/archive/month/` },
+    ...groupByMonth(await getAllPosts()).map(g => ({ url: `${site.url}${monthHref(g.month)}` })),
+    { url: `${site.url}/games/` },
+    ...games.map(({ date }) => ({
+      url: `${site.url}/games/${date}/`,
+      images: [`${site.url}/games/${date}/art/share.jpg`],
+    })),
+  ];
 }

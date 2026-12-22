@@ -8,7 +8,7 @@ vi.mock("node:fs/promises", () => ({
 }));
 
 import fs from "node:fs/promises";
-import { getGameByDate, getGameDates } from "./games";
+import { getGameByDate, getGameCatalog, getGameDates } from "./games";
 
 const mockedFs = vi.mocked(fs);
 
@@ -39,6 +39,23 @@ describe("games utilities", () => {
       "2026-03-03",
       "2026-03-02",
       "2026-03-01",
+    ]);
+  });
+
+  it("keeps legacy routes by filename and identifies standalone documents", async () => {
+    const standalone = {
+      type: "standalone",
+      date: "2026-12-22",
+      title: "달빛 팥죽집",
+      description: "동지 팥죽 만들기",
+    };
+    mockedFs.readdir.mockResolvedValueOnce(["2026-03-01.json", "2026-12-22.json"]);
+    mockedFs.readFile
+      .mockResolvedValueOnce(JSON.stringify(standalone))
+      .mockResolvedValueOnce(JSON.stringify({ type: "memory", cards: [] }));
+    await expect(getGameCatalog()).resolves.toEqual([
+      { date: "2026-12-22", standalone },
+      { date: "2026-03-01", standalone: null },
     ]);
   });
 

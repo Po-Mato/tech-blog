@@ -1,7 +1,8 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 
-import { getGameDates } from "../../src/lib/games";
+import { getGameCatalog } from "../../src/lib/games";
 import { site } from "../../src/lib/site";
 
 export const dynamic = "force-static";
@@ -22,24 +23,45 @@ export const metadata: Metadata = {
 };
 
 export default async function GamesPage() {
-  const dates = await getGameDates();
+  const games = await getGameCatalog();
 
   return (
-    <main className="mx-auto max-w-3xl p-10 text-white">
+    <main className="mx-auto max-w-3xl px-5 py-10 text-white sm:px-10">
       <header className="mb-10">
         <h1 className="text-4xl font-bold">데일리 미니게임</h1>
         <p className="mt-3 text-lg text-white/80">
-          매일 트렌드 기반으로 가볍게 즐기는 작은 게임.
+          그날의 화제를 담은 게임을 날짜별로 만나 보세요.
         </p>
       </header>
 
-      {dates.length === 0 ? (
+      {games.length === 0 ? (
         <div className="rounded-xl border border-white/10 bg-black/30 p-6">
           <p className="text-white/80">아직 게임이 없습니다.</p>
         </div>
       ) : (
         <ul className="space-y-3">
-          {dates.map((d) => (
+          {games.map(({ date: d, standalone }) => standalone ? (
+            <li key={d}>
+              {/* Use a document navigation. Standalone pages have no Next.js route payload. */}
+              <a
+                href={`/games/${d}/`}
+                className="group block overflow-hidden rounded-xl border border-white/20 bg-black/40 transition-colors hover:border-amber-300 focus-visible:outline-2 focus-visible:outline-amber-300"
+              >
+                <Image
+                  src={`/games/${d}/art/share.jpg`}
+                  width={1200}
+                  height={630}
+                  alt=""
+                  className="w-full"
+                />
+                <div className="p-5 sm:p-6">
+                  <time dateTime={d} className="text-sm text-white/70">{d}</time>
+                  <h2 className="mt-1 text-2xl font-semibold group-hover:underline">{standalone.title}</h2>
+                  <p className="mt-2 break-keep leading-relaxed text-white/85">{standalone.description}</p>
+                </div>
+              </a>
+            </li>
+          ) : (
             <li
               key={d}
               className="rounded-xl border border-white/10 bg-black/30 p-6 backdrop-blur"

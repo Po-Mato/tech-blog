@@ -25,6 +25,25 @@ for (const post of posts.slice(0, 10)) {
   previous = position;
 }
 const sitemap = await fs.readFile('out/sitemap.xml', 'utf8');
+const games = markup(await read('games'));
+assert(sitemap.includes('<loc>https://po-mato.github.io/games/</loc>'));
+for (const file of await fs.readdir('content/games')) {
+  if (!/^\d{4}-\d{2}-\d{2}\.json$/.test(file)) continue;
+  const date = file.slice(0, 10);
+  const route = `games/${date}`;
+  assert(games.includes(`href="/${route}/"`), `${date}: game missing from catalog`);
+  await fs.access(`out/${route}/index.html`);
+  const game = JSON.parse(await fs.readFile(`content/games/${file}`, 'utf8'));
+  if (game.type !== 'standalone') continue;
+  assert.equal(game.date, date);
+  const url = `https://po-mato.github.io/${route}/`;
+  const html = markup(await read(route));
+  assert(html.includes(`rel="canonical" href="${url}"`), `${date}: game canonical missing`);
+  assert(html.includes(game.title), `${date}: game title missing`);
+  assert(sitemap.includes(`<loc>${url}</loc>`), `${date}: game missing from sitemap`);
+  assert(sitemap.includes(`<image:loc>${url}art/share.jpg</image:loc>`));
+  await fs.access(`out/${route}/art/share.jpg`);
+}
 for (let page = 2; page <= Math.ceil(posts.length / 10); page++) {
   const html = markup(await read(`archive/${page}`));
   assert.equal(
@@ -110,5 +129,5 @@ await fs.writeFile(
   ) + '\n',
 );
 console.log(
-  'Export verified: home, all archive pages, all post dates, series, legacy tag canonicals, search, RSS, sitemap.',
+  'Export verified: home, all archive pages, all post dates, series, legacy tag canonicals, games, search, RSS, sitemap.',
 );

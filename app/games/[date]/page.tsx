@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import GameClient from "../GameClient";
-import { getGameByDate, getGameDates } from "../../../src/lib/games";
+import { getGameByDate, getGameCatalog } from "../../../src/lib/games";
 import { site } from "../../../src/lib/site";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  const dates = await getGameDates();
-  return dates.map((date) => ({ date }));
+  const catalog = await getGameCatalog();
+  return catalog.filter(({ standalone }) => !standalone).map(({ date }) => ({ date }));
 }
 
 export async function generateMetadata({
@@ -53,7 +53,7 @@ export default async function GamePage({
 }) {
   const { date } = await params;
   const game = await getGameByDate(date);
-  if (!game) notFound();
+  if (!game || game.type === "standalone") notFound();
 
   return (
     <main className="mx-auto max-w-3xl p-10 text-white">

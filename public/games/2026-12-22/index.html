@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>달빛 팥죽집 | 45초 동지 팥죽 만들기 게임</title>
+  <meta name="description" content="동짓날 문을 연 달빛 팥죽집에서 45초 동안 팥죽을 만들어 보세요. 숲속 손님의 주문에 맞춰 찹쌀, 단호박, 쑥 새알심을 담는 무료 요리 게임입니다. 모바일과 PC에서 바로 즐길 수 있어요.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://po-mato.github.io/games/2026-12-22/">
+  <meta name="theme-color" content="#0e1c46">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="달빛 팥죽집">
+  <meta property="og:title" content="달빛 팥죽집 · 45초 동지 팥죽 만들기 게임">
+  <meta property="og:description" content="눈 내리는 동짓밤, 손님이 주문한 순서대로 새알심을 톡톡! 45초 동안 팥죽을 몇 그릇이나 나눌 수 있을까요?">
+  <meta property="og:url" content="https://po-mato.github.io/games/2026-12-22/">
+  <meta property="og:image" content="https://po-mato.github.io/games/2026-12-22/art/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="달빛 팥죽집의 고양이 요리사와 토끼가 나누는 따뜻한 팥죽">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="달빛 팥죽집 | 동지 팥죽 만들기 게임">
+  <meta name="twitter:description" content="주문에 맞춰 새알심을 담고 45초 팥죽 나눔 기록에 도전해 보세요.">
+  <meta name="twitter:image" content="https://po-mato.github.io/games/2026-12-22/art/share.jpg">
+  <link rel="icon" href="art/pot.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="art/icon.png">
+  <link rel="preload" href="fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@font-face {
+  font-family: "Jua"; src: url("fonts/jua.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+:root {
+  --title: Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --ink: #502113; --oat: #ffefcb; --night: #0d183c;
+  --red: #a03622; --honey:#ffd362;
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color: var(--ink); background:#fff5df; word-break:keep-all;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+}
+* { box-sizing:border-box; }
+body, h1, h2, h3, p, ol { margin:0; }
+html { scroll-behavior:smooth; }
+html.playing, html:has(dialog[open]) { overflow:hidden; overscroll-behavior:none; scroll-behavior:auto; }
+html.playing #story, html:has(dialog[open]) #story { display:none; }
+[hidden] { display:none !important; }
+button, a { color:inherit; font:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+button { border:none; background:none; padding:0; cursor:pointer; user-select:none; -webkit-user-select:none; }
+a:focus-visible, button:focus-visible { outline:4px solid #0d85a9; outline-offset:4px; box-shadow:0 0 0 4px #fff; }
+button:disabled { cursor:progress; }
+svg#icons { position:absolute; }
+svg.ic { display:inline-block; width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle; flex-shrink:0; }
+.sr { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#stage {
+  height:100vh; height:100svh; min-height:280px; width:100%; position:relative; isolation:isolate;
+  container-type:size; overflow:hidden; background:var(--night); color:var(--oat);
+  font-family:var(--title); user-select:none; -webkit-user-select:none;
+  --side: max(2.5cqw,env(safe-area-inset-right));
+  --top: max(2.8cqh,env(safe-area-inset-top));
+  --tap: clamp(42px,6.2cqh,66px);
+}
+html.playing #stage { touch-action:none; height:100dvh; }
+.cover, .cover picture, #counter, #weather, #home, #play { position:absolute; inset:0; display:block; }
+.cover { background:#071538; }
+.cover img { position:absolute; top:0; left:50%; margin:0; height:100%; width:max(100%,177.69cqh); transform:translateX(-50%); }
+#weather { width:100%; height:100%; pointer-events:none; }
+#home, #play { animation:appear .25s ease-out both; }
+@keyframes appear { from {opacity:0} }
+#tools { position:absolute; right:var(--side); top:var(--top); display:flex; align-items:center; gap:clamp(8px,1.3cqh,16px); }
+.round {
+  display:grid; place-items:center; width:var(--tap); aspect-ratio:1; color:#4a1f1b;
+  border:clamp(2px,.4cqh,4px) solid #502017; border-radius:50%; font:400 calc(.62 * var(--tap))/1 var(--title);
+  background:linear-gradient(#fff8dc,#ffdfa5);
+  box-shadow:inset 0 .07em .03em #fffcee,inset 0 -.1em #edaf6b,0 .11em #48180f,0 .2em .28em #210c2038;
+  transition:filter .16s, transform .14s;
+}
+.round span { transform:translateY(.035em) }
+.round .ic { width:.82em; height:.82em; margin-top:-.04em; }
+.round:active, .primary:active, .secondary:active { transform:translateY(.09em); filter:brightness(.94); }
+@media (hover:hover) {
+  .round:hover, .primary:hover, .secondary:hover { filter:brightness(1.07); }
+  .text-button:hover, .plain:hover { text-decoration:underline; text-underline-offset:.26em; }
+  #controls button:hover:not(:active) { transform:translateY(-4px); filter:brightness(1.05); }
+}
+.title-lockup {
+  position:absolute; top:3.2%; width:100%; text-align:center;
+  animation:drop-in .52s cubic-bezier(.2,.9,.23,1.22) both; pointer-events:none;
+}
+@keyframes drop-in {from { opacity:0; transform:translateY(-2vh); } }
+h1 {
+  font-size:min(12.25cqh,12.4cqw); font-weight:400; line-height:1.04; white-space:nowrap;
+  letter-spacing:.017em; word-spacing:-.045em; color:#fff4ce;
+  -webkit-text-stroke:.085em #441b21; paint-order:stroke fill;
+  text-shadow:0 .045em #e58b52,0 .075em #551c1b,0 .105em #40111c,0 .135em .12em #0d072ddd;
+}
+h1 span { display:inline-block; transform:rotate(1.5deg); }
+h1 .gold { color:#ffcf54; transform:rotate(-3deg); }
+.strap, .headnote { display:flex; align-items:center; justify-content:center; gap:.52em; }
+.strap {
+  font-size:clamp(16px,3cqh,40px); color:#fff2ce; text-shadow:0 2px 3px #000,0 0 12px #0d1031;
+  letter-spacing:.035em; line-height:1.3; margin-top:.56em;
+}
+.strap .ic, .headnote .ic { color:#ffd776; width:.64em; height:.82em; }
+.strap .ic { animation:twinkle 2.6s ease-in-out infinite alternate; }
+.strap .ic:last-child { animation-delay:-2.2s; }
+@keyframes twinkle { to { opacity:.6; transform:scale(.74) } }
+#home-actions {
+  position:absolute; inset:auto 0 max(.9cqh,env(safe-area-inset-bottom)); display:grid; justify-items:center;
+  gap:.9cqh; animation:appear .38s ease both;
+}
+.primary, .secondary {
+  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:.3em;
+  background:linear-gradient(180deg,#ffed98 0%,#ffd267 46%,#ffb734 100%); color:#5c210f;
+  font-family:var(--title); line-height:1; border:.095em solid #562215; border-radius:1.2em;
+  min-height:2.15em; padding:.34em .9em .38em; white-space:nowrap;
+  box-shadow:inset 0 .1em .025em #fff6c2,inset 0 -.12em #e48022,0 .13em #822915,0 .2em #451711,0 .28em .22em #41170e78;
+  transition:transform .12s,filter .12s;
+}
+.primary:before { content:""; position:absolute; inset:.12em; border:1px solid #fff1a48f; border-radius:inherit; pointer-events:none; }
+.primary .ic { transform:rotate(-13deg); width:.9em; height:.9em; margin:-.03em .05em 0 -.07em; color:#873613; }
+#start { font-size:clamp(24px,min(4.85cqh,6.3cqw),65px); min-width:7.65em; }
+.home-sub { display:flex; align-items:center; justify-content:center; gap:.76em; font-size:clamp(15px,2.4cqh,28px); line-height:1.2; }
+.text-button { display:inline-flex; align-items:center; gap:.35em; color:#fff1d5; text-decoration:none; text-shadow:0 .085em .12em #481506,0 0 7px #481506; padding:.44em .18em; }
+.text-button .ic { width:.91em; height:.91em; }
+.dot { width:.22em; height:.22em; border-radius:50%; background:#ffdfad; }
+#best {
+  position:absolute; bottom:3cqh; left:var(--side); color:#fff5d6;
+  font-size:clamp(17px,2.8cqh,34px); text-shadow:0 2px 4px #461604;
+}
+#best .ic { color:#ffdf6b; width:1.18em; height:1.18em; margin:-.18em .28em 0 0; }
+#best b { font-weight:400; color:#ffe17e; padding:0 .08em; }
+noscript { display:block; position:absolute; background:var(--ink); padding:1em; text-align:center; width:100%; bottom:0; }
+
+/* A single continuous countertop, behind the customer and all controls. */
+#counter { background:#332048 url(art/counter.webp) center center / max(100%,177.69cqh) 100% no-repeat; }
+#hud {
+  position:absolute; top:var(--top); left:max(var(--side),env(safe-area-inset-left)); right:var(--side); height:var(--tap);
+  display:flex; align-items:center; pointer-events:none;
+}
+.score, .time-label {
+  display:flex; align-items:center; gap:.16em; font-size:clamp(19px,3.25cqh,42px); white-space:nowrap;
+  text-shadow:0 .06em .09em #070d24;
+}
+.score { background:#25172ce6; border:.1em solid #f4bf75; padding:.04em .58em .06em; border-radius:1.2em; height:1.85em; box-shadow:0 .1em .18em #170f2b88; }
+.score strong, .time-label strong { font-weight:400; font-size:1.42em; color:#fff9e4; line-height:1; }
+.score .ic { color:#ffd374; margin-right:.13em; width:1.16em; height:1.16em; }
+#timer { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(30cqw,38cqh); text-align:center; }
+.time-label { justify-content:center; margin-bottom:.15em; }
+.time-label .ic { margin:0 .06em .09em 0; color:#ffda81; }
+.track { overflow:hidden; height:clamp(7px,1.16cqh,14px); border-radius:99px; background:#281625; border:1px solid #ffdfae; }
+.track i { display:block; width:100%; height:100%; background:linear-gradient(90deg,#f8a236,#ffe98d); border-radius:inherit; transform-origin:left; }
+#timer.urgent strong, #timer.urgent .ic { color:#ffb39e; }
+#timer.urgent i { background:#f7664a; }
+#timer.practice .time-label { font-size:clamp(16px,2.7cqh,28px) }
+.service { position:absolute; bottom:42.5%; width:100%; height:45%; display:flex; justify-content:center; align-items:flex-end; }
+#guest {
+  --who-x:0%; --who-y:0%; width:min(40cqh,35cqw); aspect-ratio:1; flex:none;
+  background:url(art/sheet.webp) var(--who-x) var(--who-y) / 300% 200% no-repeat;
+  margin-bottom:-1.5cqh; filter:drop-shadow(0 5px 4px #2e100e47);
+}
+#guest.lower { translate:0 2.75%; }
+.request {
+  --cake: min(7.75cqh,7.9cqw);
+  position:relative; margin:0 0 9.8cqh .1cqw; background:linear-gradient(175deg,#fff6d9,#ffe9bd);
+  color:#522413; text-align:center; padding:1.9cqh 3.6cqh 1.65cqh; min-width:36cqh;
+  border:clamp(3px,.53cqh,6px) solid #5c291f; border-radius:4cqh;
+  box-shadow:0 .65cqh #9e593a,0 1.5cqh 2cqh #260f3244,inset 0 0 0 .53cqh #fffbec;
+}
+.request:before, .request:after {
+  content:""; position:absolute; width:4.4cqh; height:4.1cqh; background:#5c291f;
+  left:-4.04cqh; bottom:23%; clip-path:polygon(0 90%,100% 0,100% 100%);
+}
+.request:after { left:-3cqh; bottom:24%; background:#fff2cf; width:3.8cqh; height:3.1cqh; }
+.order-top { font-size:clamp(18px,3.4cqh,42px); line-height:1.14; }
+#order { display:flex; justify-content:center; align-items:flex-start; gap:calc(var(--cake) * .19); margin:1.45cqh auto 1cqh; }
+.piece { position:relative; width:var(--cake); display:grid; justify-items:center; gap:.7cqh; }
+.piece .flavor { font-size:clamp(14px,calc(var(--cake)*.29),28px); line-height:1.1; white-space:nowrap; }
+.piece .ball { font-size:var(--cake); }
+.piece.next .ball { outline:max(2px,.32cqh) dashed #aa3c24; outline-offset:.062em; }
+.piece.next .flavor { color:#9f2817; }
+.piece.done .ball { opacity:.28; }
+.piece.done .flavor { color:#705846; }
+.piece .ic { display:none; }
+.piece.done .ic { display:block; position:absolute; left:16%; top:calc(var(--cake)*.14); width:68%; height:calc(var(--cake)*.68); color:#196749; }
+.chain { display:flex; align-items:center; justify-content:center; gap:.55em; margin-top:1.1cqh; padding-top:1.1cqh; border-top:1px dashed #ba825991; font-size:clamp(14px,2.25cqh,28px); color:#854222; }
+#stars { display:flex; gap:.2em; }
+#stars i { width:.85em; height:.85em; clip-path:polygon(50% 0,65% 32%,100% 38%,74% 63%,81% 100%,50% 82%,19% 100%,26% 63%,0 38%,35% 32%); background:#d6ac7d; }
+#stars i.lit { background:#da561c; }
+#kitchen { position:absolute; width:min(49cqh,60cqw); aspect-ratio:1.5; left:50%; bottom:20.65%; transform:translateX(-50%); pointer-events:none; }
+#kitchen:before { content:""; position:absolute; inset:70% 18% -1%; background:radial-gradient(closest-side,#4e1a0ec2,transparent); }
+#bowl, #bowl img, #rice { position:absolute; inset:0; width:100%; height:100%; }
+#bowl img { filter:drop-shadow(0 .55cqh .4cqh #54220969); }
+#rice { container-type:inline-size; }
+#rice .ball { position:absolute; font-size:13cqw; transform:translate(-50%,-50%); box-shadow:inset -.05em -.09em .04em #63210c29,0 .055em .025em #5f0e1e; }
+#bonus { position:absolute; left:50%; top:44%; transform:translateX(-50%); z-index:4; pointer-events:none; font-size:clamp(28px,5cqh,60px); white-space:nowrap; color:#ffe679; text-shadow:0 .08em #5e150a,0 .12em .14em #3b1119; -webkit-text-stroke:.11em #5e150a; paint-order:stroke fill; }
+#tip { position:absolute; bottom:18.1%; left:0; right:0; text-align:center; font-size:clamp(15px,2.6cqh,30px); text-shadow:0 2px 3px #4c1308,0 0 8px #431603; line-height:1; color:#fff6d9; }
+#controls {
+  display:flex; align-items:stretch; justify-content:center; gap:min(2.45cqh,2cqw);
+  width:100%; position:absolute; bottom:max(3.15cqh, calc(env(safe-area-inset-bottom) + 4px));
+}
+#controls button {
+  --base:#fff1cc; --edge:#eebf80;
+  position:relative; display:flex; align-items:center; justify-content:center; gap:1cqh;
+  width:min(27.5cqh,29.8cqw); min-height:12.5cqh; padding:.45cqh 1.9cqh .85cqh;
+  border:clamp(2px,.45cqh,5px) solid #552215; color:#491f15;
+  border-radius:2.8cqh; transition:transform .12s,filter .15s;
+  background:linear-gradient(165deg,#fffaf0 1%,var(--base) 58%,var(--edge));
+  box-shadow:inset 0 .47cqh #fff9dd,inset 0 -.62cqh #bb602e88,0 .58cqh #963616,0 1cqh #461916,0 1.5cqh 1.5cqh #380c085c;
+  touch-action:none; -webkit-touch-callout:none;
+}
+#controls button[data-type="1"] { --base:#ffdc83; --edge:#ffa94d; }
+#controls button[data-type="2"] { --base:#d6ea9a; --edge:#9bc262; }
+#controls button:active,#controls button.pressed { transform:translateY(.42cqh); filter:saturate(1.25); }
+#controls button.suggest:after { content:""; position:absolute; pointer-events:none; inset:-1.07cqh; border:.38cqh solid #ffef9d; border-radius:3.5cqh; animation:glow 1.6s infinite ease-in-out; }
+@keyframes glow { 50% { box-shadow:0 0 2cqh #ffed91, inset 0 0 1cqh #ffed91; } }
+#controls .ball { font-size:min(7.4cqh,9cqw); }
+#controls .flavor { white-space:nowrap; font-size:clamp(19px,min(3.7cqh,4.1cqw),50px); }
+kbd { display:inline-flex; align-items:center; justify-content:center; border:1px solid #6d3d22; background:#fff1d8; color:#593421; border-radius:.38em; height:1.46em; min-width:1.47em; padding:0 .23em; font:600 .86em/1 system-ui,sans-serif; box-shadow:0 1px #8e5432; }
+#controls kbd { position:absolute; right:-.26em; top:-.42em; z-index:1; font-size:clamp(13px,1.88cqh,20px); background:#52241a; border:1.5px solid #ffe6b2; color:#fff5da; box-shadow:0 2px 1px #44122242; }
+/* Marks and labels keep recipes distinguishable without color. */
+.ball {
+  --hot:#fffdf5; --mid:#ffeecf; --shade:#deb684; --edge:#984e26;
+  display:block; position:relative; flex:none; width:1em; height:.94em; border-radius:51% 49% 47% 46% / 55% 54% 43% 45%;
+  background:radial-gradient(ellipse at 28% 23%,#fffef5 0 5%,transparent 7%),radial-gradient(ellipse at 37% 32%,var(--hot) 0%,var(--mid) 48%,var(--shade) 79%);
+  border:.04em solid var(--edge); box-shadow:inset -.04em -.065em .035em #70361126,0 .043em 0 #64260a30;
+}
+.ball:before { content:""; position:absolute; width:.21em; height:.1em; background:#fffef0bb; border-radius:50%; left:.17em; top:.15em; transform:rotate(-31deg); }
+.ball.b1 { --hot:#ffed8b; --mid:#ffb713; --shade:#e17d08; --edge:#964009; }
+.ball.b1:after { content:""; position:absolute; inset:.025em .22em .05em; border-left:.036em solid #b95c1287; border-right:.036em solid #b95c1287; border-radius:48%; }
+.ball.b2 { --hot:#cfe582; --mid:#91c149; --shade:#5c9032; --edge:#3c571e; }
+.ball.b2:after { content:""; position:absolute; width:.38em; height:.25em; background:linear-gradient(160deg,#4a8b36 45%,#376926 46%); border-radius:90% 0 90% 0; right:.12em; top:.035em; transform:rotate(-11deg); }
+#particles { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+#particles i { position:absolute; }
+#particles .ic { position:absolute; color:#ffdf5a; }
+@media (pointer:coarse) { #controls kbd, .demo kbd { display:none; } }
+
+/* The rest of the page is a readable story, even before JavaScript runs. */
+#story { position:relative; background:radial-gradient(ellipse at top, #fffbeb, #ffefd3); border-top:6px solid #662c1c; }
+.story-inner { width:min(100% - 48px,690px); margin:auto; padding:clamp(48px,9vw,100px) 0 max(52px,env(safe-area-inset-bottom)); }
+.headnote { font:400 18px var(--title); color:#96381c; gap:.34em; }
+.headnote .ic { color:#cb6528; margin:0 .28em; }
+.story-inner h2 { margin:.28em auto .65em; font:400 clamp(29px,5vw,46px)/1.22 var(--title); text-align:center; color:#582619; letter-spacing:-.02em; }
+.story-inner h3 { font:400 clamp(23px,4vw,29px)/1.22 var(--title); color:#872e1d; margin:1.5em 0 .4em; }
+.story-inner p,.story-inner li { font-size:clamp(16px,1.5vw,18px); line-height:1.82; color:#4c352b; }
+.story-inner ol { padding-left:1.52em; }
+.story-inner li { padding-left:.3em; margin:.4em 0; }
+.story-inner p + p,.story-inner ol+p { margin-top:.78em; }
+.story-inner li::marker { font-family:var(--title); font-size:1.18em; color:#b04c2b; }
+.back { width:fit-content; margin:2.25em auto; padding:.78em 1.4em; border-radius:2em; display:flex; align-items:center; gap:.4em; font:400 20px/1.1 var(--title); color:#fff8e1; background:#832e22; text-decoration:none; }
+.back:hover { background:#652015; }
+footer { text-align:center; padding-top:1.35em; border-top:1px dashed #cd9c74; }
+footer p,footer .refs { font-size:14px !important; }
+footer a { text-underline-offset:3px; color:#773823; }
+
+dialog {
+  position:fixed; inset:0; margin:auto;
+  text-align:center; padding:0; width:min(92vw,460px); max-height:95dvh; color:var(--ink);
+  background:#fff4d9; border:4px solid #5b2416; overflow-y:auto;
+  border-radius:34px; font:400 18px/1.45 var(--title);
+  box-shadow:0 8px #a44825,0 12px #4e2119,0 19px 72px #14081780;
+}
+dialog::backdrop { background:#0f102eb0; backdrop-filter:blur(5px); }
+dialog[open] { animation:appear .16s ease-out; }
+.paper { position:relative; padding:24px 30px 20px; border-radius:30px; background:linear-gradient(175deg,#fff9e8,#ffebc2); box-shadow:inset 0 0 0 5px #fffaf0; }
+#dismiss { position:absolute; width:42px; height:42px; top:15px; right:15px; font-size:24px; border-width:2px; }
+.badge { width:51px; height:51px; margin:auto; border-radius:50%; background:#a43123; color:#ffda78; display:grid; place-items:center; box-shadow:0 0 0 3px #ffdf9c; transform:rotate(-12deg); }
+.badge .ic { width:29px; height:29px; }
+dialog h2 { margin:.32em 0; font-size:clamp(31px,5.3vh,40px); line-height:1.15; font-weight:400; }
+dialog p { margin:.5em 0; }
+dialog b { color:#aa351d; font-weight:400; }
+#instructions p { max-width:19em; margin:.4em auto; }
+.demo { display:flex; justify-content:space-evenly; border-block:1px dashed #d09861; margin:16px 0; padding:12px 0; }
+.demo .ball { font-size:48px; margin:0 auto .12em; }
+.demo kbd { font-size:13px; }
+.dialog-actions { display:flex; flex-wrap:wrap; gap:14px 10px; justify-content:center; align-items:center; margin-top:20px; }
+.dialog-actions .primary { min-width:7.8em; font-size:clamp(22px,3.3vh,27px); padding-inline:1em; }
+.dialog-actions .secondary { min-width:6.8em; font-size:21px; background:linear-gradient(#fff8dc,#ffe6ac); box-shadow:inset 0 .09em #fff, inset 0 -.16em #e3a061,0 .13em #6f311b; border:2px solid #742d16; padding:.6em .7em; }
+.dialog-actions .plain { width:100%; align-self:center; text-decoration:underline; text-underline-offset:4px; color:#72321c; padding:6px 0; }
+#result .total { font:400 32px/1 var(--title); color:#a22f1e; margin:8px auto 12px; }
+#result .total span { font-size:2.25em; line-height:1; margin-right:3px; }
+.medal { color:#913719; font-size:21px; }
+#record { color:#6a401b; padding:8px 0; border-block:1px dashed #bb7e52; }
+#message,#manual-copy { font-size:16px; color:#653023; }
+#manual-copy { width:94%; padding:6px; border:1px solid currentColor; border-radius:6px; }
+/* Portrait: an upright, separately painted cover and a stacked play field. */
+@media (max-aspect-ratio:9/10) {
+  .cover img { width:max(100%,56.28cqh); }
+  #stage { --side:max(4cqw,env(safe-area-inset-right)); --top:max(2.15cqh,env(safe-area-inset-top)); --tap:clamp(40px,10.8cqw,60px); }
+  .title-lockup { top:13.4%; }
+  h1 { font-size:min(15.55cqw,11.4cqh); }
+  .strap { font-size:clamp(17px,4.7cqw,30px); margin-top:.9em; }
+  #home-actions { bottom:max(3.4cqh,env(safe-area-inset-bottom)); gap:1.6cqh; }
+  #start { font-size:clamp(24px,min(8.65cqw,4.9cqh),54px); }
+  .home-sub { font-size:clamp(16px,4.5cqw,26px); padding-top:.12em; }
+  #best { left:var(--side); top:calc(var(--top) + .55em); bottom:auto; color:#ffe7a0; text-shadow:0 2px 3px #120d24; font-size:clamp(16px,4.35cqw,25px); }
+  #best .ic { width:1em; height:1em; }
+  #tools { gap:2cqw; }
+  .score { font-size:min(4.9cqw,3.5cqh); height:var(--tap); padding-inline:.4em; }
+  .score strong { font-size:1.38em; }
+  #timer { width:27.5cqw; }
+  .time-label { font-size:clamp(16px,4.5cqw,25px); }
+  .service { flex-direction:column-reverse; align-items:center; justify-content:space-between; height:46%; }
+  #guest { width:min(28cqh,57cqw); margin-bottom:-1.3cqh; position:absolute; bottom:0; }
+  .request { --cake:min(11.9cqw,6.7cqh); min-width:min(70cqw,41cqh); margin:0; border-radius:3cqh; padding:1.2cqh 2.85cqh 1.15cqh; position:absolute; top:0; }
+  .request:before,.request:after { width:3.6cqh; height:2.35cqh; left:60%; bottom:auto; top:100%; clip-path:polygon(0 0,100% 0,25% 100%); }
+  .request:after { top:calc(100% - .56cqh); width:3.1cqh; height:2.1cqh; left:calc(60% + .21cqh); background:#ffebc0; }
+  #order { margin:1cqh 0; }
+  .order-top { font-size:clamp(17px,2.75cqh,28px); }
+  .chain { font-size:clamp(14px,2.12cqh,22px); margin-top:.8cqh; padding-top:.69cqh; }
+  .piece .flavor { font-size:clamp(14px,min(3.75cqw,2cqh),22px); }
+  .piece { gap:.55cqh; }
+  #kitchen { width:min(58cqw,37cqh); bottom:21.65%; }
+  #controls { gap:2.4cqw; bottom:max(3.3cqh,env(safe-area-inset-bottom)); }
+  #controls button { flex-direction:column; width:min(29cqw,21cqh); gap:.55cqh; padding:1.1cqh .2cqw 1.37cqh; border-radius:min(5cqw,2.86cqh); }
+  #controls .ball { font-size:min(15cqw,7cqh); }
+  #controls .flavor { font-size:clamp(17px,2.8cqh,30px); }
+  #tip { bottom:max(17.8cqh,calc(14.75cqh + env(safe-area-inset-bottom))); font-size:clamp(15px,2.42cqh,27px); }
+  #bonus { top:49%; }
+}
+@media (max-aspect-ratio:9/10) and (max-height:690px) {
+  #stage { --tap:39px; }
+  .service { height:46.6%; }
+  #guest { width:25.7cqh; }
+  .request { --cake:min(12.3cqw,6.2cqh); padding:.8cqh 2.3cqh .73cqh; }
+  #order { margin:.95cqh 0 0; }
+  .order-top { font-size:17px; }
+  .chain { font-size:13px; }
+  .piece .flavor { font-size:13px; }
+  #controls { bottom:max(2.4cqh,env(safe-area-inset-bottom)); }
+  #home-actions { bottom:max(2.25cqh,env(safe-area-inset-bottom)); }
+}
+@media (min-aspect-ratio:901/1000) and (max-aspect-ratio:12/10) {
+  #stage { --side:2cqw; --tap:5.4cqw; }
+  #guest { width:34cqw; }
+  .request { --cake:8cqw; padding-inline:2.8cqw; }
+  .strap { font-size:2.85cqw; }
+  #controls .flavor { font-size:min(3.6cqw,3.4cqh); }
+  #best { font-size:2.2cqw; }
+}
+@media (min-aspect-ratio:901/1000) and (max-height:570px) {
+  #stage { --tap:clamp(34px,9.3cqh,45px); --top:2.6cqh; }
+  .title-lockup { top:1.95%; }
+  h1 { font-size:11.75cqh; }
+  .strap { font-size:clamp(13px,3.55cqh,17px); margin-top:.3em; }
+  #home-actions { bottom:max(.2cqh,env(safe-area-inset-bottom)); gap:.48cqh; }
+  #start { min-height:1.9em; font-size:clamp(18px,5.35cqh,28px); }
+  .home-sub { font-size:clamp(13px,3.55cqh,18px); }
+  .text-button { padding:.32em .05em; }
+  .service { height:42%; }
+  #guest { width:37cqh; }
+  .score, .time-label { font-size:clamp(14px,4.3cqh,22px); }
+  .track { height:5px; }
+  .request { --cake:8.25cqh; margin-bottom:9.4cqh; padding:1.22cqh 3.5cqh; min-width:43cqh; border-width:2px; }
+  #order { margin:1.1cqh auto .8cqh; gap:2.3cqh; }
+  .order-top { font-size:clamp(14px,4cqh,20px); }
+  .piece .flavor,.chain { font-size:clamp(12px,3.2cqh,15px); }
+  .chain { margin-top:.6cqh; padding-top:.55cqh; }
+  .piece.next .ball { outline-width:1px; }
+  #kitchen { width:44cqh; bottom:21%; }
+  #tip { bottom:17.5%; font-size:clamp(13px,3.4cqh,17px); }
+  #controls { bottom:max(2.5cqh,env(safe-area-inset-bottom)); gap:3.4cqh; }
+  #controls button { width:min(33cqh,29cqw); }
+  #controls .flavor { font-size:clamp(14px,4.45cqh,20px); }
+  #controls kbd { font-size:11px; }
+}
+@media (max-width:450px) {
+  .paper { padding:23px 18px 16px; }
+  .dialog-actions { gap:12px 8px; }
+  .dialog-actions .primary { font-size:22px; min-width:6.3em; padding-inline:.78em; }
+  .dialog-actions .secondary { min-width:5.9em; font-size:19px; padding:.56em .6em; }
+}
+@media (max-height:620px) {
+  dialog { font-size:16px; width:min(94vw,570px); border-radius:23px; max-height:92dvh; }
+  .paper { border-radius:18px; padding:15px 20px; }
+  .badge { display:none; }
+  dialog h2 { font-size:26px; margin:0 0 4px; }
+  .demo { margin:6px 0; padding:6px 0; }
+  .demo .ball { font-size:30px; }
+  #instructions p { max-width:90%; }
+  .dialog-actions { margin-top:8px; gap:8px 15px; }
+  .dialog-actions .plain { width:auto; }
+  #result p { margin:.34em auto; }
+  #result .total span { font-size:1.25em; }
+  #record { padding:3px 0; }
+  #dismiss { top:8px; right:8px; width:36px; height:36px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  *, *:before, *:after { animation:none !important; transition:none !important; }
+}
+@media (scripting:none) { #home-actions,#tools { display:none; } }
+@media (min-aspect-ratio:19/10) {
+  main { background-color:#201327; background-image:repeating-linear-gradient(90deg,#331e20 0 3px,transparent 3px 26px),repeating-linear-gradient(0deg,#332022 0 3px,transparent 3px 50px),linear-gradient(#6c3521,#261726 60%); }
+  #stage { max-width:188svh; margin-inline:auto; box-shadow:0 0 0 6px #481f19,0 0 60px #080312; }
+}
+@media (max-aspect-ratio:9/10) and (min-aspect-ratio:3/5) {
+  .cover img { width:100%; height:min(136cqh,177.69cqw); top:75%; transform:translate(-50%,-74%); }
+  .title-lockup { top:max(calc(var(--top) + var(--tap) + 1.6cqh),10.6cqh); }
+  h1 { font-size:min(14cqw,9.1cqh); }
+  .strap { font-size:clamp(16px,2.75cqh,34px); margin-top:.48em; }
+}
+</style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@graph":[
+      {"@type":"WebSite","@id":"https://po-mato.github.io/#site","name":"Mato Po Tech Blog","url":"https://po-mato.github.io/","inLanguage":"ko-KR"},
+      {"@type":"WebPage","@id":"https://po-mato.github.io/games/2026-12-22/#page","name":"달빛 팥죽집 | 45초 동지 팥죽 만들기 게임","url":"https://po-mato.github.io/games/2026-12-22/","inLanguage":"ko-KR","isPartOf":{"@id":"https://po-mato.github.io/#site"},"mainEntity":{"@id":"https://po-mato.github.io/games/2026-12-22/#game"}},
+      {"@type":"VideoGame","@id":"https://po-mato.github.io/games/2026-12-22/#game","name":"달빛 팥죽집","url":"https://po-mato.github.io/games/2026-12-22/","inLanguage":"ko-KR","datePublished":"2026-12-22","description":"45초 동안 찹쌀, 단호박, 쑥 새알심을 손님이 주문한 순서대로 담아 동지 팥죽을 나누는 무료 요리 게임입니다.","image":"https://po-mato.github.io/games/2026-12-22/art/share.jpg","genre":["요리","캐주얼"],"gamePlatform":"웹 브라우저","operatingSystem":"Android, iOS, macOS, Windows, Linux","applicationCategory":"GameApplication","playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
+    ]
+  }
+  </script>
+  <script defer src="round.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="winter.js"></script>
+</head>
+<body>
+  <svg id="icons" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="paw" viewBox="0 0 44 40">
+        <g fill="currentColor" stroke="none">
+          <ellipse cx="6.7" cy="17" rx="4.6" ry="6.7" transform="rotate(-25 6.7 17)"/>
+          <ellipse cx="16" cy="9" rx="5" ry="7" transform="rotate(-8 16 9)"/>
+          <ellipse cx="28" cy="9" rx="5" ry="7" transform="rotate(8 28 9)"/>
+          <ellipse cx="37.3" cy="17" rx="4.6" ry="6.7" transform="rotate(25 37.3 17)"/>
+          <path d="M22 18c-7 0-8 5-12 10-5 9 2 12 9 9 2-1 4-1 6 0 7 3 14 0 9-9-4-5-5-10-12-10Z"/>
+        </g>
+      </symbol>
+      <symbol id="spark" viewBox="0 0 20 26"><path stroke="none" fill="currentColor" d="M10 0Q11 11 20 13Q11 15 10 26Q9 15 0 13Q9 11 10 0Z"/></symbol>
+      <symbol id="sound-on" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 7.5h3l5-4q2-1.6 2 1.2v14.6q0 2.8-2 1.2l-5-4H3q-2 0-2-2v-5q0-2 2-2"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+      <symbol id="sound-off" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 7.5h3l5-4q2-1.6 2 1.2v14.6q0 2.8-2 1.2l-5-4H3q-2 0-2-2v-5q0-2 2-2"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+      <symbol id="clock" viewBox="0 0 32 32"><circle cx="16" cy="17" r="12"/><path d="M13 2h6m-3 9v6l5 3M24 6l2-2"/></symbol>
+      <symbol id="pot" viewBox="0 0 36 32"><path d="M3 14q1 11 15 12 13 0 15-12Zm10 15h10M11 10q-3-2 0-6m7 6q-3-3 0-8m7 8q-3-2 0-6"/></symbol>
+      <symbol id="share-glyph" viewBox="0 0 24 24"><path d="M5 12v7q0 2 2 2h10q2 0 2-2v-7M12 15V3m-5 5 5-5 5 5"/></symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></symbol>
+      <symbol id="pause-glyph" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14m10-14v14"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path stroke-width="3" d="m5 5 14 14m0-14L5 19"/></symbol>
+      <symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v5q0 8-6 8T6 8Zm0 2H2q0 7 6 7m10-7h4q0 7-6 7m-4 4v5m-4 0h8"/></symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path stroke-width="4" d="m4 12 5.5 5.5L20 6"/></symbol>
+    </defs>
+  </svg>
+  <main>
+    <section id="stage" aria-label="달빛 팥죽집 요리 게임" data-screen="home">
+      <div id="cover" class="cover">
+        <picture>
+          <source media="(max-aspect-ratio: 9/10)" sizes="max(100vw, 56.28svh)" srcset="art/phone.webp 822w, art/portrait.webp 941w">
+          <img src="art/cover.webp" width="1672" height="941" alt="눈이 내리는 한옥 마을에서 고양이 요리사가 토끼에게 새알심을 띄운 팥죽을 건넵니다." fetchpriority="high">
+        </picture>
+      </div>
+      <div id="counter" hidden></div>
+      <canvas id="weather" aria-hidden="true"></canvas>
+      <div id="home">
+        <div class="title-lockup">
+          <h1 aria-label="달빛 팥죽집"><span class="gold">달빛</span> <span>팥죽집</span></h1>
+          <p class="strap"><svg class="ic"><use href="#spark"/></svg><span id="tagline">동짓밤 45초 요리 게임</span><svg class="ic"><use href="#spark"/></svg></p>
+        </div>
+        <div id="home-actions">
+          <button class="primary" id="start" type="button"><svg class="ic"><use href="#paw"/></svg><span>게임 시작</span></button>
+          <div class="home-sub">
+            <button type="button" class="text-button" id="practice">연습하기</button>
+            <span class="dot" aria-hidden="true"></span>
+            <a href="#story" class="text-button"><svg class="ic"><use href="#book"/></svg>동지 이야기</a>
+          </div>
+        </div>
+        <p id="best" hidden><svg class="ic"><use href="#cup"/></svg>최고 <b></b>그릇</p>
+        <noscript>게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 아래에서 동지 이야기와 게임 방법을 읽을 수 있어요.</noscript>
+      </div>
+      <div id="play" hidden>
+        <div id="hud">
+          <div class="score"><svg class="ic"><use href="#pot"/></svg><strong id="bowls">0</strong><span>그릇</span></div>
+          <div id="timer">
+            <div class="time-label"><svg class="ic"><use href="#clock"/></svg><strong id="seconds">45</strong><span id="unit">초</span></div>
+            <div class="track" aria-hidden="true"><i id="remaining"></i></div>
+          </div>
+        </div>
+        <div class="service">
+          <div id="guest" aria-hidden="true"></div>
+          <div class="request" id="request">
+            <div class="order-top"><span id="order-title">이 순서로 주세요!</span></div>
+            <div id="order" aria-label="새알심 주문"></div>
+            <div class="chain"><span id="combo">연속 성공</span><span id="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+          </div>
+        </div>
+        <div id="kitchen" aria-hidden="true">
+          <div id="bowl"><img src="art/food.webp" width="960" height="640" alt="" fetchpriority="low"><div id="rice"></div></div>
+        </div>
+        <div id="bonus" aria-hidden="true"></div>
+        <div id="tip">왼쪽부터 순서대로 담아요</div>
+        <div id="controls" role="group" aria-label="새알심 넣기">
+          <button data-type="0" aria-label="찹쌀 새알심" aria-keyshortcuts="A 1" type="button">
+            <span class="ball b0" aria-hidden="true"></span><span class="flavor">찹쌀</span><kbd>A</kbd>
+          </button>
+          <button data-type="1" aria-label="단호박 새알심" aria-keyshortcuts="S 2" type="button">
+            <span class="ball b1" aria-hidden="true"></span><span class="flavor">단호박</span><kbd>S</kbd>
+          </button>
+          <button data-type="2" aria-label="쑥 새알심" aria-keyshortcuts="D 3" type="button">
+            <span class="ball b2" aria-hidden="true"></span><span class="flavor">쑥</span><kbd>D</kbd>
+          </button>
+        </div>
+        <div id="particles" aria-hidden="true"></div>
+        <div id="spoken" class="sr" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <div id="tools">
+        <button id="sound" class="round" type="button" aria-label="소리" aria-pressed="true" title="소리 끄기"><svg class="ic"><use href="#sound-on"/></svg></button>
+        <button id="help" class="round" type="button" aria-label="게임 방법" title="게임 방법"><span aria-hidden="true">?</span></button>
+        <button id="pause" class="round" type="button" hidden aria-label="잠시 멈추기" title="잠시 멈추기 (Esc)"><svg class="ic"><use href="#pause-glyph"/></svg></button>
+      </div>
+    </section>
+
+    <article id="story" aria-labelledby="story-title">
+      <div class="story-inner">
+        <div class="headnote"><svg class="ic"><use href="#spark"/></svg><time datetime="2026-12-22">2026년 12월 22일</time> 동지<svg class="ic"><use href="#spark"/></svg></div>
+        <h2 id="story-title">가장 긴 밤에 나누는 팥죽 한 그릇</h2>
+        <p>눈 쌓인 마을에 작은 팥죽집이 문을 열었어요. 첫 손님은 초록 목도리를 두른 토끼예요. “찹쌀 하나, 단호박 하나요!” 토끼가 몸을 녹이는 동안, 다음 손님을 위해 부지런히 새알심을 빚어 볼까요?</p>
+        <h3>동지에는 왜 팥죽을 먹을까요?</h3>
+        <p>동지는 한 해 중 밤이 가장 긴 절기예요. 우리 조상들은 붉은 팥이 나쁜 기운을 막아 준다고 여겨 동짓날 팥죽을 쑤고 이웃과 나눴어요. 찹쌀가루를 새알처럼 작고 둥글게 빚어 팥죽에 넣은 게 바로 새알심이에요.</p>
+        <p>2026년 동짓날에도 서울 곳곳에서 따뜻한 팥죽을 나누는 행사가 열렸어요. 달빛 팥죽집은 그 풍경에서 시작한 무료 요리 게임이에요. 다섯 번 연달아 주문을 맞히면 이웃에게 한 그릇 더 건넬 수 있어요.</p>
+        <h3>동지 팥죽 만들기 게임 방법</h3>
+        <ol>
+          <li>손님의 말풍선을 왼쪽부터 읽고 찹쌀, 단호박, 쑥 새알심을 순서대로 눌러요. 첫 새알심을 누르면 45초가 시작돼요.</li>
+          <li>마지막 새알심까지 맞히면 팥죽이 손님에게 자동으로 나가요. 다른 재료를 누르면 1초가 줄고 연속 성공이 끊겨요. 앞서 넣은 새알심은 그대로예요.</li>
+          <li>실수 없이 다섯 그릇을 연속으로 완성할 때마다 이웃에게 나눈 한 그릇도 기록에 더해져요. 시간이 끝날 때까지 얼마나 나눌 수 있을까요?</li>
+        </ol>
+        <p>휴대폰에서는 재료를 터치하세요. PC에서는 왼쪽부터 <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 또는 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>을 써도 돼요. <kbd>Esc</kbd>로 잠시 멈출 수 있어요. 연습하기에서는 시간 제한 없이 손님 다섯 명을 맞이해요.</p>
+        <p>친구와 겨루고 싶다면 한 판을 마친 뒤 ‘기록 공유’를 눌러 보세요. 링크를 연 친구에게도 같은 순서로 주문이 들어와요. 누가 더 많은 이웃에게 팥죽을 나눌 수 있을까요?</p>
+        <a class="back" href="#stage"><svg class="ic"><use href="#paw"/></svg>팥죽집으로 돌아가기</a>
+        <footer>
+          <p>설치나 회원가입은 필요 없어요. 최고 기록과 소리 설정은 이 브라우저에만 저장해요.</p>
+          <p><a href="https://po-mato.github.io/games/">다른 데일리 미니게임 보기</a></p>
+          <p class="refs"><a href="https://astro.kasi.re.kr/file/astro_almanac_pdf/20260325110341610.pdf#page=34" target="_blank" rel="noopener noreferrer">한국천문연구원 12월 일력</a> · <a href="https://www.ibulgyo.com/news/articleView.html?idxno=445377" target="_blank" rel="noopener noreferrer">동지 팥죽 나눔 소식</a> · <a href="https://folkency.nfm.go.kr/topic/detail/3649" target="_blank" rel="noopener noreferrer">국립민속박물관 동지팥죽</a></p>
+        </footer>
+      </div>
+    </article>
+  </main>
+
+  <dialog id="modal" aria-labelledby="dialog-title">
+    <div class="paper">
+      <button id="dismiss" class="round" type="button" aria-label="닫기"><svg class="ic"><use href="#close"/></svg></button>
+      <div class="badge"><svg class="ic"><use href="#paw"/></svg></div>
+      <h2 id="dialog-title">게임 방법</h2>
+      <div id="instructions">
+        <p>말풍선을 <b>왼쪽부터</b> 보고 같은 순서로 새알심을 눌러요.</p>
+        <div class="demo">
+          <span><i class="ball b0"></i>찹쌀 <kbd>A</kbd></span>
+          <span><i class="ball b1"></i>단호박 <kbd>S</kbd></span>
+          <span><i class="ball b2"></i>쑥 <kbd>D</kbd></span>
+        </div>
+        <p id="rules">첫 입력부터 <b>45초</b>예요. 다 담으면 한 그릇 완성! 틀리면 1초가 줄고, 다섯 번 연속으로 성공하면 한 그릇을 더 나눠요.</p>
+      </div>
+      <div id="result" hidden>
+        <p class="medal" id="medal"></p>
+        <p class="total"><span id="total">0</span>그릇</p>
+        <p id="breakdown"></p>
+        <p id="record"></p>
+        <p id="challenge-result" hidden></p>
+      </div>
+      <div class="dialog-actions">
+        <button id="main-action" class="primary" type="button">게임 시작</button>
+        <button id="share" class="secondary" type="button" hidden><svg class="ic"><use href="#share-glyph"/></svg>기록 공유</button>
+        <button id="alt-action" class="plain" type="button">연습하기</button>
+      </div>
+      <p id="message" role="status" hidden></p>
+      <input id="manual-copy" readonly hidden aria-label="공유할 기록과 주소">
+    </div>
+  </dialog>
+</body>
+</html>

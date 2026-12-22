@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-export type GameType = "quiz" | "memory" | "phaser";
+export type GameType = "quiz" | "memory" | "phaser" | "standalone";
 
 export type QuizChoice = {
   id: string;
@@ -41,6 +41,14 @@ export type DailyGame = {
   description?: string;
 } & (QuizGame | MemoryGame | PhaserDodgerGame);
 
+// Standalone games ship their own complete HTML at public/games/<date>/.
+type StandaloneGame = {
+  date: string;
+  type: "standalone";
+  title: string;
+  description: string;
+};
+
 const gamesDirectory = path.join(process.cwd(), "content", "games");
 
 export async function getGameDates(): Promise<string[]> {
@@ -57,12 +65,21 @@ export async function getGameDates(): Promise<string[]> {
     .sort((a, b) => (a < b ? 1 : -1));
 }
 
-export async function getGameByDate(date: string): Promise<DailyGame | null> {
+export async function getGameByDate(date: string): Promise<DailyGame | StandaloneGame | null> {
   const filePath = path.join(gamesDirectory, `${date}.json`);
   try {
     const raw = await fs.readFile(filePath, "utf8");
-    return JSON.parse(raw) as DailyGame;
+    return JSON.parse(raw) as DailyGame | StandaloneGame;
   } catch {
     return null;
   }
+}
+
+export async function getGameCatalog() {
+  const dates = await getGameDates();
+  return Promise.all(dates.map(async (date) => {
+    const entry = await getGameByDate(date);
+    // Older games can lack a date in the JSON. Their public route is the filename.
+    return { date, standalone: entry?.type === "standalone" ? entry : null };
+  }));
 }
