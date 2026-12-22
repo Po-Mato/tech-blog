@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <title>슈퍼문 한 컷 | 12월 23~25일 달 뜨는 시간과 사진 게임</title>
+  <meta name="description" content="크리스마스 슈퍼문을 배경으로 달과 비행기를 한 장에 담아 보세요. 2026년 12월 23~25일 서울, 부산, 제주 등 8개 도시의 달 뜨는 시간과 방향도 확인할 수 있어요.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://po-mato.github.io/games/2026-12-23/">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="슈퍼문 한 컷">
+  <meta property="og:title" content="슈퍼문 한 컷 · 달을 가로지르는 비행기를 포착하세요">
+  <meta property="og:description" content="12월 23~25일, 도시와 시간을 골라 크리스마스 슈퍼문을 찍어 보세요. 달 한가운데를 노리면 100점!">
+  <meta property="og:url" content="https://po-mato.github.io/games/2026-12-23/">
+  <meta property="og:image" content="https://po-mato.github.io/games/2026-12-23/art/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="금빛 달 앞에 비행기가 지나고 아래로 다리와 도시의 불빛이 반짝이는 사진 게임">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="슈퍼문 한 컷 | 크리스마스 달 사진 게임">
+  <meta name="twitter:description" content="달 한가운데로 비행기가 지나는 순간에 셔터를 누르세요.">
+  <meta name="twitter:image" content="https://po-mato.github.io/games/2026-12-23/art/share.jpg">
+  <link rel="icon" type="image/svg+xml" href="art/lens.svg">
+  <link rel="preload" href="fonts/lens.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="art/moon.8557.jpg" as="image">
+  <link rel="modulepreload" href="model.js">
+  <link rel="modulepreload" href="scene.js">
+  <link rel="modulepreload" href="sky-data.js">
+  <style>@font-face{
+  font-family:Lens;
+  src:url(fonts/lens.woff2) format("woff2");
+  font-weight:100 900;
+  font-display:swap
+}
+@font-face{
+  font-family:Meter;
+  src:url(fonts/meter.woff2) format("woff2");
+  font-weight:500;
+  font-display:swap
+}
+:root {
+  color-scheme:dark;
+  --ink:#101114;
+  --text:#f8f7f4;
+  --dim:#bcc0c8;
+  --orange:#ff824e;
+  --mono:Meter,monospace;
+  --gutter:clamp(14px,2.5vw,38px);
+  --round:14px;
+  font:500 16px/1.45 Lens,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  color:var(--text);
+  background:var(--ink);
+  -webkit-text-size-adjust:100%;
+  word-break:keep-all;
+}
+*{ box-sizing:border-box }
+body,h1,h2,h3,p,ol{margin:0}
+button,input,select,a{-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button,a{transition:background-color .15s,color .15s,box-shadow .15s}
+button:disabled{cursor:wait;opacity:.55}
+button:focus-visible,input:focus-visible,a:focus-visible,.settings label:focus-within{outline:3px solid #ffad79;outline-offset:3px}
+button:active{transform:scale(.97)}
+button svg,.hud svg,#hint svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.symbols,[hidden]{display:none!important}
+a{color:inherit;text-underline-offset:4px}
+a:hover{color:var(--orange)}
+.camera{
+  --bar:clamp(60px,8.6svh,86px);
+  --disc:clamp(66px,9.6svh,88px);
+  width:min(100%,1480px,179svh);
+  height:100vh;
+  height:100svh;
+  min-height:580px;
+  max-height:1120px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  padding:env(safe-area-inset-top) var(--gutter) max(env(safe-area-inset-bottom),14px);
+}
+header,.controls,.settings,.settings label,.hud,.lower,.direction,.tools,.clock,.time-control,.labels,.caption,.dialog-head,.row,.back{
+  display:flex;align-items:center
+}
+header{
+  flex:none;justify-content:space-between;
+  height:var(--bar)
+}
+h1{display:flex;gap:11px;align-items:center;font-size:clamp(21px,2.15vw,28px);font-weight:820;letter-spacing:-.045em}
+h1 img{width:1.17em;height:1.17em}
+.controls{gap:8px}
+.icon{min-height:44px;min-width:44px;border-radius:12px;font-weight:650}
+#guide{padding:0 9px;font-size:.95rem}
+#sound[aria-pressed="false"]{color:var(--dim)}
+.view{
+  position:relative;isolation:isolate;
+  flex:1;min-width:0;min-height:0;
+  overflow:hidden;border-radius:var(--round);
+  background:linear-gradient(#0b1833,#5354a2 60%,#653845 72%,#11152a 90%)
+}
+.view canvas,.shade,#flash{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.shade{background:linear-gradient(180deg,#040918b5 0%,transparent 22%,transparent 74%,#050b1dd6 100%)}
+.hud,.lower{position:absolute;left:clamp(15px,2.3vw,34px);right:clamp(15px,2.3vw,34px);justify-content:space-between;color:#fff;text-shadow:0 1px 7px #000a}
+.hud{top:clamp(10px,2svh,24px);gap:8px}
+.settings{gap:6px;margin-left:-8px}
+.settings label{gap:6px;position:relative;min-height:44px;border-radius:9px;padding:0 8px;font-size:1.08rem;font-weight:670}
+.settings select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;appearance:none}
+.settings svg{width:19px;height:19px;stroke-width:2}
+.settings svg:first-child{width:20px;height:20px}
+.direction{gap:9px;font-size:.95rem;font-variant-numeric:tabular-nums}
+.direction #bearing{width:18px;height:18px;color:var(--orange)}
+.direction span:last-child{border-left:1px solid #fff6;margin-left:5px;padding-left:14px}
+.lower{bottom:clamp(12px,2.4svh,25px)}
+.record{font-size:15px;line-height:1.2;font-weight:600;display:flex;align-items:center;gap:2px}
+.record b{font:500 20px var(--mono);margin-left:6px;color:#ffba81}
+#freeze{border:1px solid #ffffff70;border-radius:50%;background:#090d18a3}
+#freeze svg{width:19px}
+#hint{
+  position:absolute;z-index:1;pointer-events:none;
+  bottom:clamp(20px,3.6svh,40px);left:50%;transform:translateX(-50%);
+  background:#080a14dc;border:1px solid #ffffff24;
+  padding:9px 18px;font-size:clamp(15px,1.45vw,18px);font-weight:660;
+  border-radius:30px;letter-spacing:-.02em;text-align:center;white-space:nowrap;
+  text-shadow:0 1px 3px #000
+}
+#hint.paused{background:#fbf8ef;color:#151921;text-shadow:none}
+#target{
+  position:absolute;left:43%;top:46%;
+  transform:translate(-50%,-50%);opacity:.85;pointer-events:none;
+  filter:drop-shadow(0 0 2px #01030ba8)
+}
+#target i{position:absolute;width:clamp(12px,2.2svh,20px);aspect-ratio:1;border:2px solid #fff;border-width:2px 0 0 2px;border-radius:4px 0 0 0}
+#target i:nth-child(2){right:0;transform:rotate(90deg)}
+#target i:nth-child(3){right:0;bottom:0;transform:rotate(180deg)}
+#target i:nth-child(4){left:0;bottom:0;transform:rotate(-90deg)}
+#flash{background:#fff;animation:flash .18s both}
+@keyframes flash{from{opacity:.72}to{opacity:0}}
+.panel{
+  display:flex;flex:none;flex-direction:column;justify-content:center;gap:clamp(8px,1.45svh,19px);
+  width:min(100%,1010px);margin:0 auto;
+  padding:clamp(9px,1.45svh,17px) 0 5px
+}
+.time-control{gap:clamp(20px,4.5vw,70px);justify-content:space-between}
+.clock{gap:9px;position:relative;align-items:baseline}
+.clock output{font:500 clamp(28px,2.8vw,43px)/1 var(--mono);letter-spacing:-.07em;color:var(--orange)}
+.clock small{font:500 .82rem var(--mono);color:var(--dim)}
+#rollover{position:absolute;top:100%;font-size:12px;color:var(--dim);width:100%}
+.timeline{flex:1;min-width:0}
+#moment{
+  display:block;position:relative;
+  margin:0;width:100%;height:38px;
+  background:
+    repeating-linear-gradient(to right,#a7acb7 0 1px, transparent 1px 5%) center / calc(100% - 20px) 20px no-repeat,
+    repeating-linear-gradient(to right,#767b86 0 1px,transparent 1px 1%) center / calc(100% - 20px) 10px no-repeat;
+  appearance:none;touch-action:pan-y
+}
+#moment::-webkit-slider-thumb{
+  appearance:none;height:28px;width:6px;
+  border-radius:4px;background:var(--orange);box-shadow:0 0 0 3px var(--ink)
+}
+#moment::-moz-range-thumb{height:28px;width:6px;border:0;border-radius:4px;background:var(--orange);box-shadow:0 0 0 3px var(--ink)}
+#moment::-moz-range-track{background:transparent;height:38px}
+.labels{justify-content:space-between;position:relative}
+.labels button{gap:6px;font-size:14px;color:#c8cbd2;min-height:30px}
+.labels b{font:500 14px var(--mono)}
+.labels button[aria-pressed="true"]{color:var(--orange)}
+.tools{justify-content:center;gap:clamp(38px,6.7vw,85px)}
+.tool{flex-direction:column;gap:5px;width:64px;font-size:13px;font-weight:590;color:#d7d8dd}
+.thumbnail,#magnification{
+  display:grid;place-items:center;height:43px;width:43px;border:1px solid #4f5055;
+  border-radius:10px;color:#f6f7fa;background:#25262b;overflow:hidden
+}
+.thumbnail svg{width:23px;height:23px}
+.thumbnail canvas{width:100%;height:100%;object-fit:cover}
+#magnification{font:500 14px var(--mono);border-radius:50%;letter-spacing:-.055em}
+#shutter{
+  flex:none;width:var(--disc);height:var(--disc);border-radius:50%;
+  padding:5px;border:3px solid #faf9f6;background:#131413;
+  box-shadow:0 3px 12px #0005;
+}
+#shutter span{background:#faf9f6;width:100%;height:100%;border-radius:50%;display:block;transition:transform .14s}
+#shutter:active span{transform:scale(.82)}
+#shutter:focus-visible{outline-offset:6px}
+@media (hover:hover){
+  #shutter:hover{box-shadow:0 0 0 4px #ffffff26}
+  .icon:hover,.settings label:hover{background:#ffffff1c}
+  .tool:hover>*:first-child,.soft:hover{background:#373a41}
+  .labels button:hover{color:white}
+  .primary:hover{background:#ff9c6c}
+}
+#story{
+  width:min(calc(100% - 44px),700px);
+  margin:clamp(36px,7svh,90px) auto 0;border-top:1px solid #303136;
+  padding:clamp(38px,5svh,62px) 0 84px;
+  color:#d2d4da;line-height:1.78;font-size:17px;
+}
+#story .date{color:var(--orange);font-weight:680;font-size:15px;margin:0 0 16px}
+#story h2{color:#fff;font-size:clamp(27px,4vw,41px);line-height:1.27;font-weight:760;letter-spacing:-.045em}
+#story h3{font-size:23px;font-weight:690;line-height:1.4;margin:38px 0 15px;color:#fff}
+#story p{margin-top:18px}
+table{text-align:left;border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:10px 4px;border-bottom:1px solid #37383e;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child{text-align:left;padding-left:0}
+th{font-weight:630}
+td:last-child{padding-right:0}
+thead th{color:#fff}
+tr[data-current]{color:var(--orange)}
+#cities{margin-top:18px}
+#cities summary{cursor:pointer;padding:10px 0;color:var(--orange);font-weight:650}
+#cities summary:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+#time-note,#story footer{color:var(--dim);font-size:.9rem}
+#story footer{margin-top:32px;border-top:1px solid #303136;padding-top:10px}
+.back{justify-content:space-between;font-weight:680;color:var(--text)}
+html:has(dialog[open]){overflow:hidden}
+dialog{
+  display:none;position:fixed;padding:0;
+  max-width:calc(100vw - 24px);width:450px;
+  max-height:calc(100dvh - 24px);
+  color:#fafafa;background:#1b1d22;
+  border:1px solid #ffffff22;border-radius:22px;
+  box-shadow:0 24px 90px #0009;overscroll-behavior:contain;
+}
+dialog[open]{display:block}
+dialog::backdrop{background:#050613bd;backdrop-filter:blur(8px)}
+dialog.photo{width:min(640px,calc(100% - 28px))}
+dialog.upright{width:min(410px,calc(100% - 28px))}
+.paper{padding:18px 24px 24px}
+.dialog-head,.caption,.row{justify-content:space-between}
+.dialog-head{margin:0 -8px 13px 0}
+.dialog-head h2{font-size:1.45rem;letter-spacing:-.035em}
+#help-body ol{padding:0;counter-reset:tasks;list-style:none}
+#help-body li{position:relative;padding-left:35px;margin:8px 0 22px}
+#help-body li::before{
+  content:counter(tasks);counter-increment:tasks;position:absolute;left:0;top:0;
+  background:#3a322d;color:#ffa37b;border-radius:50%;width:24px;height:24px;
+  display:grid;place-items:center;font:500 14px var(--mono)
+}
+#help-body li p,#album-body p{font-size:15px;line-height:1.55;color:#c5c7ce;margin:5px 0}
+#to-story{display:block;width:max-content;margin:18px auto 0;text-align:center;color:#dedee4;font-size:14px}
+.primary,.soft{font-weight:700;width:100%;min-height:48px;border-radius:11px}
+.primary{background:var(--orange);color:#1c100a}
+.soft{background:#303239}
+.soft svg,.primary svg{width:19px;height:19px}
+.row{gap:10px;margin-bottom:10px}
+#snapshot{overflow:hidden;display:grid;place-items:center;border-radius:12px;background:#0c0c10}
+#snapshot canvas{display:block;max-height:min(46dvh,440px);max-width:100%;width:auto;object-fit:contain}
+.caption{margin:12px 0 4px;gap:6px;font-size:15px;line-height:1.1;color:#d6d8df;font-variant-numeric:tabular-nums}
+#value{color:var(--orange);font-size:25px;font-weight:800}
+#feedback,#status{text-align:center;font-size:15px}
+#feedback{margin:10px 0 18px}
+#status:not(:empty){margin-top:14px;color:#ffb080}
+#copy{background:#26282d;border:0;border-radius:6px;width:100%;margin:0 0 10px;padding:10px}
+#album-body #empty{padding:36px 0;text-align:center;font-size:1rem;color:var(--text)}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#grid button{position:relative;border-radius:7px;overflow:hidden;aspect-ratio:1}
+#grid canvas{width:100%;height:100%;object-fit:cover}
+#grid span{position:absolute;bottom:4px;right:5px;font-size:13px;font-weight:660;text-shadow:0 1px 3px #000}
+#album-body #local-note{font-size:14px;text-align:center;margin:14px 0}
+@media(max-width:760px) and (orientation:portrait), (max-width:560px) {
+  .camera{--disc:clamp(63px,9.7svh,84px);min-height:520px;--bar:clamp(52px,7.5svh,67px);width:100%;padding:env(safe-area-inset-top) 0 max(env(safe-area-inset-bottom),10px)}
+  header{padding:0 10px 0 18px}
+  .controls{gap:0}
+  #guide span{display:none}
+  .view{border-radius:0}
+  .hud{align-items:flex-start;left:15px;right:15px;top:10px}
+  .settings{gap:0}
+  .settings label{gap:3px;padding:0 6px;font-size:15px}
+  .settings svg{width:16px;height:16px}
+  .settings svg:first-child{width:17px;height:17px}
+  .direction{position:relative;font-size:13px;display:grid;grid-template-columns:16px auto;gap:0 4px;text-align:right;padding-top:5px;line-height:1.5}
+  .direction #bearing{width:15px;height:15px}
+  .direction span:last-child{grid-column:1/-1;padding:0;border:0;margin:0}
+  .lower{bottom:60px}
+  #freeze{width:40px;height:40px;min-width:40px;min-height:40px}
+  .record{font-size:13px}
+  .record b{font-size:16px}
+  #hint{bottom:14px;font-size:clamp(13px,3.6vw,16px);padding:8px 14px}
+  .panel{padding:9px 19px 0;gap:clamp(8px,1.45svh,17px)}
+  .time-control{gap:14px;align-items:flex-start}
+  .clock{min-width:64px}
+  .clock output{font-size:24px;line-height:38px}
+  .clock small{display:none}
+  #rollover{top:92%}
+  .labels button{font-size:12px;gap:3px;min-height:26px;flex-wrap:wrap}
+  .labels b{font-size:12px}
+  .tools{gap:clamp(30px,12vw,72px)}
+  .tool{gap:4px}
+  .thumbnail,#magnification{width:40px;height:40px}
+  .paper{padding:12px 16px 17px}
+  .dialog-head{margin-bottom:10px}
+  #story{font-size:16px}
+  #story h2{font-size:clamp(22px,6.45vw,34px)}
+  #story h3{font-size:20px}
+  table{font-size:clamp(12px,3.57vw,16px)}
+  th,td{padding:9px 1px}
+  .caption{font-size:14px}
+  #value{font-size:22px}
+}
+@media(max-width:369px){
+  .panel{padding-left:12px;padding-right:12px}
+  .time-control{gap:8px}
+  .labels button,.labels b{font-size:11px}
+  .clock{min-width:56px}
+  .clock output{font-size:21px}
+}
+@media(orientation:landscape) and (max-height:590px) {
+  .camera{width:100%;min-height:300px;display:grid;gap:0 10px;grid-template-columns:1fr 94px;grid-template-rows:46px 1fr 60px;padding:0 max(9px,env(safe-area-inset-right)) 4px max(9px,env(safe-area-inset-left))}
+  header{grid-column:1/-1;height:46px}
+  h1{font-size:19px}
+  .view{grid-column:1;grid-row:2}
+  .panel{display:contents}
+  .tools{grid-column:2;grid-row:2/4;flex-direction:column;gap:clamp(12px,5svh,28px)}
+  .thumbnail,#magnification{height:34px;width:34px}
+  #magnification{font-size:12px}
+  .tool{font-size:12px;gap:2px}
+  .time-control{grid-row:3;grid-column:1;gap:15px}
+  .clock output{font-size:21px}
+  .clock small{display:none}
+  #moment{height:30px}
+  .labels button,.labels b{font-size:12px}
+  .hud{top:0;left:12px;right:13px}
+  .settings label,.direction{font-size:13px}
+  .settings label{gap:3px;padding:0 4px}
+  .settings svg,.settings svg:first-child{width:15px}
+  .direction{gap:4px}
+  .direction span:last-child{margin-left:1px;padding-left:6px}
+  #hint{font-size:12px;padding:5px 10px;bottom:9px}
+  .lower{bottom:5px;left:12px;right:8px}
+  #freeze{min-width:36px;min-height:36px}
+  .record{font-size:12px}
+  .record b{font-size:15px;margin-left:2px}
+  dialog.photo{width:94vw}
+  .photo .paper{padding:6px 14px 14px}
+  .photo .dialog-head{margin-bottom:5px}
+  #photo-body:not([hidden]){display:grid;grid-template-columns:1.4fr 1fr;column-gap:12px}
+  #snapshot{grid-column:1;grid-row:1/6}
+  #snapshot canvas{max-height:58dvh}
+  #feedback,.soft,.primary,.caption{font-size:13px}
+  #feedback,.caption{margin:4px 0}
+  #value{font-size:18px}
+  .soft svg{display:none}
+  .soft,.primary{min-height:39px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  #flash{display:none}
+}
+</style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@graph":[
+      {"@type":"WebSite","@id":"https://po-mato.github.io/#site","name":"Mato Po Tech Blog","url":"https://po-mato.github.io/","inLanguage":"ko-KR"},
+      {"@type":"WebPage","@id":"https://po-mato.github.io/games/2026-12-23/#page","name":"슈퍼문 한 컷 | 12월 23~25일 달 뜨는 시간과 사진 게임","url":"https://po-mato.github.io/games/2026-12-23/","inLanguage":"ko-KR","isPartOf":{"@id":"https://po-mato.github.io/#site"},"mainEntity":{"@id":"https://po-mato.github.io/games/2026-12-23/#game"}},
+      {"@type":"VideoGame","@id":"https://po-mato.github.io/games/2026-12-23/#game","name":"슈퍼문 한 컷","url":"https://po-mato.github.io/games/2026-12-23/","inLanguage":"ko-KR","datePublished":"2026-12-23","description":"한국 8개 도시의 12월 23~25일 달 뜨는 시간과 방향을 확인하고 비행기가 슈퍼문 한가운데를 지날 때 촬영하는 무료 사진 게임입니다.","image":"https://po-mato.github.io/games/2026-12-23/art/share.jpg","genre":["사진","타이밍"],"gamePlatform":"웹 브라우저","operatingSystem":"Android, iOS, macOS, Windows, Linux","applicationCategory":"GameApplication","playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
+    ]
+  }
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.5-8 12-8 12s-8-6.5-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+      <symbol id="caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9 9a3 3 0 1 1 4.6 2.5Q12 12.5 12 14M12 17h.01"/></symbol>
+      <symbol id="on" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8c2 2 2 6 0 8M19 5c4 3 4 11 0 14"/></symbol>
+      <symbol id="off" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6M22 9l-6 6"/></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+      <symbol id="frame" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.6" cy="9.2" r="1.5"/><path d="m4 17 4-4 3 3 5-6 5 6"/></symbol>
+      <symbol id="plane" viewBox="0 0 24 24"><path d="m3 10 5 1 8-8 2 1-4 7h6q4 1 0 2h-6l4 7-2 1-8-8-5 1-2 2 1-4-1-4z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="4"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="refresh" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 1 9M3 4v6h6"/></symbol>
+      <symbol id="share-glyph" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></symbol>
+      <symbol id="save" viewBox="0 0 24 24"><path d="M12 16V2M7 11l5 5 5-5M3 16v5h18v-5"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></symbol>
+      <symbol id="compass" viewBox="0 0 24 24"><path d="m12 2 7 19-7-5-7 5Z" fill="currentColor" stroke="none"/></symbol>
+    </defs>
+  </svg>
+  <main>
+    <section class="camera" id="camera" aria-label="슈퍼문 사진 촬영">
+      <header>
+        <h1><img src="art/lens.svg" width="32" height="32" alt="">슈퍼문 한 컷</h1>
+        <div class="controls">
+          <button id="sound" class="icon" aria-label="셔터 소리" aria-pressed="true"><svg><use href="#on"/></svg></button>
+          <button id="guide" class="icon" aria-label="촬영 방법"><svg><use href="#help"/></svg><span>촬영 방법</span></button>
+        </div>
+      </header>
+      <div class="view" id="view">
+        <canvas id="land" width="1280" height="720" role="img" aria-label="강변 도시 위에 떠 있는 슈퍼문"></canvas>
+        <canvas id="air" width="1280" height="720" aria-hidden="true"></canvas>
+        <div class="shade"></div>
+        <div class="hud">
+          <div class="settings">
+            <label><svg><use href="#pin"/></svg><span id="city-name">서울</span><svg><use href="#caret"/></svg>
+              <select id="city" aria-label="도시 선택">
+                <option value="seoul">서울</option><option value="incheon">인천</option>
+                <option value="gangneung">강릉</option><option value="daejeon">대전</option>
+                <option value="daegu">대구</option><option value="gwangju">광주</option>
+                <option value="busan">부산</option><option value="jeju">제주</option>
+              </select>
+            </label>
+            <label><span id="night-name">12월 23일</span><svg><use href="#caret"/></svg>
+              <select id="night" aria-label="관측을 시작할 저녁">
+                <option value="23">12월 23일 수요일 밤</option>
+                <option value="24">12월 24일 목요일 밤</option>
+                <option value="25">12월 25일 금요일 밤</option>
+              </select>
+            </label>
+          </div>
+          <div class="direction"><svg id="bearing"><use href="#compass"/></svg><span id="azimuth">동북동 69°</span><span id="altitude">고도 18°</span></div>
+        </div>
+        <div id="target" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="lower">
+          <span id="record" class="record"><span>최고</span> <b id="best">0</b>점</span>
+          <button id="freeze" class="icon" aria-label="비행기 멈추기"><svg><use href="#pause"/></svg></button>
+        </div>
+        <p id="hint" aria-live="polite">비행기가 달 한가운데 올 때 셔터를 누르세요</p>
+        <div id="flash" hidden></div>
+      </div>
+      <div class="panel">
+        <div class="time-control">
+          <div class="clock"><span id="rollover" hidden>다음 날</span><output id="when" for="moment">18:00</output><small>KST</small></div>
+          <div class="timeline">
+            <input type="range" min="969" max="1918" value="1080" id="moment" step="1" aria-label="달을 볼 시간" aria-describedby="time-note">
+            <div class="labels">
+              <button id="rise"><span>월출</span><b>16:09</b></button>
+              <button id="transit"><span>남중</span><b>00:04</b></button>
+              <button id="set"><span>월몰</span><b>07:58</b></button>
+            </div>
+          </div>
+        </div>
+        <div class="tools">
+          <button class="tool" id="album" aria-label="내 사진첩"><span class="thumbnail"><svg><use href="#frame"/></svg></span><span>사진첩</span></button>
+          <button id="shutter" aria-label="사진 촬영" aria-keyshortcuts="Space" disabled><span></span></button>
+          <button class="tool" id="lens" aria-label="줌 배율 변경"><b id="magnification">1×</b><span>줌</span></button>
+        </div>
+      </div>
+      <noscript>셔터와 시간 조절 기능을 사용하려면 자바스크립트를 켜 주세요. 아래에 서울의 월출과 월몰 시간을 적어 두었습니다.</noscript>
+    </section>
+    <article id="story">
+      <p class="date"><time datetime="2026-12-23">2026.12.23</time> · 크리스마스 슈퍼문</p>
+      <h2>달이 가장 둥근 시각에는<br>서울에서 달을 볼 수 없어요.</h2>
+      <p>12월 보름달이 가장 둥근 순간은 24일 오전 10시 28분입니다. 서울에서는 그날 아침 7시 58분쯤 이미 달이 지죠. 달이 지구와 가까워져 평소보다 커 보이는 이번 슈퍼문은 23일 저녁부터 24일 아침 사이, 또는 24일 해가 진 뒤에 만나 보세요.</p>
+      <h3 id="table-title">서울에서 달이 뜨고 지는 시각</h3>
+      <table aria-labelledby="table-title">
+        <thead><tr><th scope="col">저녁 날짜</th><th scope="col">월출</th><th scope="col">남중</th><th scope="col">월몰</th></tr></thead>
+        <tbody id="times">
+          <tr><th scope="row">12월 23일</th><td>16:09</td><td>다음 날 00:04</td><td>다음 날 07:58</td></tr>
+          <tr><th scope="row">12월 24일</th><td>17:19</td><td>다음 날 01:11</td><td>다음 날 08:56</td></tr>
+          <tr><th scope="row">12월 25일</th><td>18:37</td><td>다음 날 02:15</td><td>다음 날 09:42</td></tr>
+        </tbody>
+      </table>
+      <p id="time-note">한국 표준시 기준입니다. 남중은 달이 남쪽 자오선을 지나는 순간입니다. 도시 중심 부근의 위도와 경도, 해발 0m를 기준으로 계산한 근삿값이라 지형과 대기 상태에 따라 실제로 보이는 시각은 달라질 수 있습니다.</p>
+      <details id="cities">
+        <summary id="compare-title">8개 도시의 달 뜨는 시간 비교</summary>
+        <table aria-labelledby="compare-title">
+          <thead><tr><th scope="col">도시</th><th scope="col">12월 23일</th><th scope="col">12월 24일</th><th scope="col">12월 25일</th></tr></thead>
+          <tbody id="comparison">
+            <tr><th scope="row">서울</th><td>16:09</td><td>17:19</td><td>18:37</td></tr>
+            <tr><th scope="row">인천</th><td>16:10</td><td>17:21</td><td>18:39</td></tr>
+            <tr><th scope="row">강릉</th><td>16:00</td><td>17:11</td><td>18:29</td></tr>
+            <tr><th scope="row">대전</th><td>16:11</td><td>17:22</td><td>18:39</td></tr>
+            <tr><th scope="row">대구</th><td>16:08</td><td>17:19</td><td>18:36</td></tr>
+            <tr><th scope="row">광주</th><td>16:18</td><td>17:28</td><td>18:45</td></tr>
+            <tr><th scope="row">부산</th><td>16:08</td><td>17:19</td><td>18:36</td></tr>
+            <tr><th scope="row">제주</th><td>16:25</td><td>17:35</td><td>18:51</td></tr>
+          </tbody>
+        </table>
+      </details>
+      <h3>비행기를 달 한가운데 담아 보세요</h3>
+      <p>도시와 저녁 날짜를 고르고 눈금을 움직여 원하는 하늘을 찾으세요. 비행기가 달의 중심을 지날 때 셔터나 스페이스바를 누르면 100점입니다. 찍은 사진은 저장하거나 링크로 공유할 수 있어요.</p>
+      <p>게임 속 풍경과 비행 경로는 상상으로 그렸습니다. 화면에는 각 날짜의 밤 9시 월면 자료를 확대해 보여 줍니다. 각도와 시간은 계산한 값이며 달의 크기나 화면 위치는 실제 관측 시야와 다릅니다. 기기의 카메라와 위치 권한을 사용하지 않습니다.</p>
+      <footer>
+        <p><a href="https://astro.kasi.re.kr/file/astro_almanac_pdf/20260325110341610.pdf#page=35" rel="noopener" target="_blank">한국천문연구원 12월 천문력</a> · <a href="https://www.ytn.co.kr/_ln/0105_202612211213253065" rel="noopener" target="_blank">슈퍼문 보도</a> · <a href="https://github.com/cosinekitty/astronomy" rel="noopener" target="_blank">Astronomy Engine</a></p>
+        <p>월면 자료 <a href="https://svs.gsfc.nasa.gov/5587/" rel="noopener" target="_blank" lang="en">NASA Scientific Visualization Studio / Ernie Wright</a></p>
+        <p class="back"><a href="#camera">촬영 화면으로</a><a href="https://po-mato.github.io/games/">데일리 미니게임 목록</a></p>
+      </footer>
+    </article>
+  </main>
+  <dialog id="overlay" aria-labelledby="modal-title">
+    <div class="paper">
+      <div class="dialog-head">
+        <h2 id="modal-title">촬영 방법</h2>
+        <button id="close" aria-label="닫기" class="icon" autofocus><svg><use href="#cross"/></svg></button>
+      </div>
+      <div id="help-body" hidden>
+        <ol>
+          <li><strong>도시와 시간을 고르세요.</strong><p>화면 위에서 장소와 날짜를 바꾸고, 아래 눈금을 밀어 저녁부터 이튿날 아침까지 하늘을 살펴보세요.</p></li>
+          <li><strong>달과 비행기를 겹쳐 보세요.</strong><p>가운데 하얀 셔터나 스페이스바로 찍어요. 비행기가 달 한가운데 오는 순간이 100점! 배율 버튼으로 달을 더 크게 볼 수 있어요.</p></li>
+          <li><strong>사진을 저장하거나 공유하세요.</strong><p>최근 아홉 장은 이 브라우저 사진첩에 남아요. 공유 주소에는 장면을 다시 그릴 숫자와 도시 코드만 담깁니다.</p></li>
+        </ol>
+        <button class="primary" id="understood">찍어 볼게요</button>
+        <a href="#story" id="to-story">슈퍼문 관측 시각과 자료 보기</a>
+      </div>
+      <div id="photo-body" hidden>
+        <div id="snapshot"></div>
+        <div class="caption"><span id="taken"></span><span id="value"></span></div>
+        <p id="feedback"></p>
+        <div class="row">
+          <button class="soft" id="download"><svg><use href="#save"/></svg>사진 저장</button>
+          <button class="soft" id="share"><svg><use href="#share-glyph"/></svg>공유하기</button>
+        </div>
+        <input type="text" id="copy" aria-label="공유 링크" readonly hidden>
+        <button class="primary" id="again"><svg><use href="#refresh"/></svg><span>다시 찍기</span></button>
+      </div>
+      <div id="album-body" hidden>
+        <p id="empty">아직 사진이 없어요. 첫 장을 찍어 보세요.</p>
+        <div id="grid"></div>
+        <p id="local-note">이 브라우저에 최근 아홉 장을 보관합니다.</p>
+        <button class="primary" id="to-camera">촬영 화면으로</button>
+      </div>
+      <div id="status" role="status"></div>
+    </div>
+  </dialog>
+</body>
+</html>
