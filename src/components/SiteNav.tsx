@@ -24,12 +24,16 @@ function isActive(pathname: string, href: string) {
 
 export default function SiteNav() {
   const pathname = usePathname();
+  // The daily catalog links to standalone documents. Avoid fetching other
+  // routes just before the browser leaves this page.
+  const prefetch = pathname === '/daily/' || pathname === '/daily' ? false : null;
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-black/45 backdrop-blur-2xl transition duration-300">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:justify-between md:px-8">
         <Link
           href="/"
+          prefetch={prefetch}
           className="w-fit text-sm font-semibold tracking-[0.16em] text-white/90 transition duration-300 hover:text-cyan-100"
         >
           PO-MATO DEVLOG
@@ -45,6 +49,7 @@ export default function SiteNav() {
               <Link
                 key={it.href}
                 href={it.href}
+                prefetch={prefetch}
                 aria-current={active ? 'page' : undefined}
                 className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium transition duration-200 ${
                   active

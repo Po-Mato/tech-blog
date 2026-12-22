@@ -63,7 +63,7 @@ export default async function DailyProjectsPage() {
           );
         })}
       </ol>
-      <Link className="mt-8 inline-block py-2 text-cyan-100 underline underline-offset-4" href="/games/">
+      <Link prefetch={false} className="mt-8 inline-block py-2 text-cyan-100 underline underline-offset-4" href="/games/">
         전체 게임 목록 보기
       </Link>
     </main>
