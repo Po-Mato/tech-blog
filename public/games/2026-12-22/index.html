@@ -399,6 +399,27 @@ dialog b { color:#aa351d; font-weight:400; }
   h1 { font-size:min(14cqw,9.1cqh); }
   .strap { font-size:clamp(16px,2.75cqh,34px); margin-top:.48em; }
 }
+.daily-views{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;text-decoration:none;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;line-height:1.4}
+.daily-views:hover,.daily-views:focus-visible{text-decoration:underline;text-underline-offset:.24em}
+.daily-views svg{flex:none;width:1.2em;height:1.2em}
+.daily-views{position:absolute;left:var(--side);top:var(--top);min-height:var(--tap);padding:0 .45em;color:#fff3d4;font:400 clamp(15px,2.15cqh,21px)/1.3 var(--title);text-shadow:0 1px 4px #071332,0 1px 2px #071332}
+.daily-views svg{margin-top:-.1em;filter:drop-shadow(0 1px 2px #071332)}
+#home:before{position:absolute;inset:0;pointer-events:none;content:"";background:radial-gradient(ellipse max(135px,14cqw) max(60px,10cqh) at 4% 4%,#0811278a,transparent)}
+@media (max-aspect-ratio:9/10){
+  .daily-views{padding:0;font-size:clamp(14px,3.8cqw,19px)}
+  #best:not([hidden]){top:calc(var(--top) + var(--tap) * .67)}
+  #home:has(#best:not([hidden])) .daily-views{min-height:calc(var(--tap) * .67)}
+}
+@media (min-aspect-ratio:901/1000) and (max-aspect-ratio:12/10){
+  .daily-views{top:auto;bottom:2.5cqh;min-height:4cqw;padding:0;font-size:clamp(12px,2cqw,18px)}
+  #home:has(#best:not([hidden])) .daily-views{bottom:6.6cqh}
+  .daily-word{display:none}
+  #home:before{background:radial-gradient(ellipse 25% 13% at 4% 96%,#36150991,transparent)}
+}
+@media (min-aspect-ratio:901/1000) and (max-width:580px){
+  .daily-views{padding:0;font-size:13px}
+  .daily-word{display:none}
+}
 </style>
   <script type="application/ld+json">
   {
@@ -414,6 +435,7 @@ dialog b { color:#aa351d; font-weight:400; }
   <script defer src="sound.js"></script>
   <script defer src="game.js"></script>
   <script defer src="winter.js"></script>
+  <script type="module">import { startDetailViews } from "./views.js"; startDetailViews();</script>
 </head>
 <body>
   <svg id="icons" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -463,6 +485,7 @@ dialog b { color:#aa351d; font-weight:400; }
             <a href="#story" class="text-button"><svg class="ic"><use href="#book"/></svg>동지 이야기</a>
           </div>
         </div>
+        <a class="daily-views" data-daily-work="games-2026-12-22" data-nosnippet href="https://po-mato.github.io/privacy/#daily-views" title="누적 조회수 집계 기준" aria-label="조회수 집계 기준 보기" rel="noreferrer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.4-7 10-7 10 7 10 7-3.4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><span class="daily-word">조회</span><span data-daily-value>—</span></a>
         <p id="best" hidden><svg class="ic"><use href="#cup"/></svg>최고 <b></b>그릇</p>
         <noscript>게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 아래에서 동지 이야기와 게임 방법을 읽을 수 있어요.</noscript>
       </div>

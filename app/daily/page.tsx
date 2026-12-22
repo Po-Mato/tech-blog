@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
+import { DailyViewCount, DailyViewCounts } from "../../src/components/DailyViewCounts";
 import { getDailySites } from "../../src/lib/daily";
 import { getGameCatalog } from "../../src/lib/games";
 import { site } from "../../src/lib/site";
@@ -33,39 +34,45 @@ export default async function DailyProjectsPage() {
     <main className="mx-auto max-w-4xl px-5 py-10 text-white sm:px-10">
       <h1 className="text-4xl font-bold">{title}</h1>
       <p className="mt-3 mb-10 text-lg leading-relaxed break-keep text-white/85">{description}</p>
-      <ol className="grid gap-6 sm:grid-cols-2">
-        {projects.map(({ date, title, description, section }, i) => {
-          const href = `/${section}/${date}/`;
-          return (
-            <li className={i === 0 ? "sm:col-span-2" : ""} key={href}>
-              {/* These documents have no Next.js route payload. */}
-              <a
-                href={href}
-                className="group block h-full overflow-hidden rounded-xl border border-white/20 bg-black/50 transition-colors hover:border-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-200"
-              >
-                <Image
-                  src={`${href}art/share.jpg`}
-                  width={1200}
-                  height={630}
-                  alt=""
-                  className="w-full"
-                  loading={i === 0 ? "eager" : "lazy"}
-                />
-                <div className="p-5 sm:p-6">
-                  <div className="text-sm text-white/75">
-                    <time dateTime={date}>{date}</time> · {section === "games" ? "게임" : "웹 도구"}
+      <DailyViewCounts>
+        <ol className="grid gap-6 sm:grid-cols-2">
+          {projects.map(({ date, title, description, section }, i) => {
+            const href = `/${section}/${date}/`;
+            return (
+              <li className={i === 0 ? "sm:col-span-2" : ""} key={href}>
+                {/* These documents have no Next.js route payload. */}
+                <a
+                  href={href}
+                  className="group block h-full overflow-hidden rounded-xl border border-white/20 bg-black/50 transition-colors hover:border-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-200"
+                >
+                  <Image
+                    src={`${href}art/share.jpg`}
+                    width={1200}
+                    height={630}
+                    alt=""
+                    className="w-full"
+                    loading={i === 0 ? "eager" : "lazy"}
+                  />
+                  <div className="p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-white/75">
+                      <span><time dateTime={date}>{date}</time> · {section === "games" ? "게임" : "웹 도구"}</span>
+                      <DailyViewCount work={`${section}-${date}`} />
+                    </div>
+                    <h2 className="mt-1 text-xl font-semibold break-keep group-hover:underline sm:text-2xl">{title}</h2>
+                    <p className="mt-2 leading-relaxed break-keep text-white/85">{description}</p>
                   </div>
-                  <h2 className="mt-1 text-xl font-semibold break-keep group-hover:underline sm:text-2xl">{title}</h2>
-                  <p className="mt-2 leading-relaxed break-keep text-white/85">{description}</p>
-                </div>
-              </a>
-            </li>
-          );
-        })}
-      </ol>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </DailyViewCounts>
       <Link prefetch={false} className="mt-8 inline-block py-2 text-cyan-100 underline underline-offset-4" href="/games/">
         전체 게임 목록 보기
       </Link>
+      <a className="ml-5 inline-block py-2 text-sm text-white/75 underline underline-offset-4" href="/privacy/#daily-views">
+        조회수 집계 기준
+      </a>
     </main>
   );
 }

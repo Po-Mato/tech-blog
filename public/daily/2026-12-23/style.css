@@ -284,3 +284,12 @@ noscript p{padding:16px 0}
   .school{break-inside:avoid}
   body{background:white}
 }
+.daily-views{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;text-decoration:none;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;line-height:1.4}
+.daily-views:hover,.daily-views:focus-visible{text-decoration:underline;text-underline-offset:.24em}
+.daily-views svg{flex:none;width:1.2em;height:1.2em}
+.daily-views{min-height:30px;padding:0 0 0 14px;position:relative;color:var(--muted)}
+.daily-views:before{content:"";height:.9em;width:1px;position:absolute;left:2px;background:#a6b7ae}
+.edition{flex-wrap:wrap}
+@media(max-width:680px){.daily-views{font-size:13px;min-height:26px;gap:4px;padding-left:11px}}
+@media(max-width:359px){.daily-word{display:none}}
+@media print{.daily-views{display:none}}

@@ -347,6 +347,20 @@ dialog.upright{width:min(410px,calc(100% - 28px))}
   *{animation:none!important;transition:none!important}
   #flash{display:none}
 }
+.daily-views{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;text-decoration:none;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;line-height:1.4}
+.daily-views:hover,.daily-views:focus-visible{text-decoration:underline;text-underline-offset:.24em}
+.daily-views svg{flex:none;width:1.2em;height:1.2em}
+.daily-views{min-height:44px;color:var(--dim);margin-right:7px}
+@media(max-width:560px){
+  .daily-views{margin-right:3px;font-size:13px;gap:4px}
+  .daily-word{display:none}
+}
+@media(max-width:369px){
+  header{padding:0 5px 0 10px}
+  h1{gap:6px;font-size:18px}
+  .daily-views{font-size:12px;gap:3px}
+}
+@media(max-width:339px){h1 img{display:none}}
 </style>
   <script type="application/ld+json">
   {
@@ -359,6 +373,7 @@ dialog.upright{width:min(410px,calc(100% - 28px))}
   }
   </script>
   <script type="module" src="app.js"></script>
+  <script type="module">import { startDetailViews } from "./views.js"; startDetailViews();</script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -386,6 +401,7 @@ dialog.upright{width:min(410px,calc(100% - 28px))}
       <header>
         <h1><img src="art/lens.svg" width="32" height="32" alt="">슈퍼문 한 컷</h1>
         <div class="controls">
+          <a class="daily-views" data-daily-work="games-2026-12-23" data-nosnippet href="https://po-mato.github.io/privacy/#daily-views" title="누적 조회수 집계 기준" aria-label="조회수 집계 기준 보기" rel="noreferrer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.4-7 10-7 10 7 10 7-3.4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><span class="daily-word">조회</span><span data-daily-value>—</span></a>
           <button id="sound" class="icon" aria-label="셔터 소리" aria-pressed="true"><svg><use href="#on"/></svg></button>
           <button id="guide" class="icon" aria-label="촬영 방법"><svg><use href="#help"/></svg><span>촬영 방법</span></button>
         </div>
