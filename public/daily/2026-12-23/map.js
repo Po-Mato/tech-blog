@@ -1,4 +1,4 @@
-import {stageIndex} from "./find.js?v=atlas4";
+import {stageIndex} from "./find.js?v=atlas7";
 
 const $ = selector => document.querySelector(selector);
 const all = (s, parent=document) => [...parent.querySelectorAll(s)];
@@ -287,9 +287,9 @@ export function connectMap(schools) {
     if(legend.firstElementChild!==keys[0])legend.replaceChildren(...keys);
     let seoul=0,rest=0;
     for(const link of allLinks){
-      const {el,records,lines}=byId.get(link.dataset.school);
+      const {el,records,lines,focusArea}=byId.get(link.dataset.school);
       const index=stageIndex(records,selected,link.dataset.area);
-      link.hidden=el.hidden || (area && area!==link.dataset.area) || index===-1;
+      link.hidden=el.hidden || (focusArea && focusArea!==link.dataset.area) || index===-1;
       if(link.hidden)continue;
       if(link.dataset.area==="서울")seoul++;else rest++;
       const record=records[index];

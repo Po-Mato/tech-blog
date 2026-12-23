@@ -53,6 +53,8 @@ select{min-height:46px;font-size:15px;padding:0 35px 0 38px}
 .filters{padding-top:0;gap:7px}
 .filters button{min-height:39px;font-size:14px;padding-inline:13px;gap:7px}
 .result-bar{padding:8px 0 10px;gap:13px}
+#meetings{scroll-margin-top:clamp(8px,100svh - 675px,126px)}
+@media(max-width:680px){#meetings{scroll-margin-top:clamp(6px,100svh - 659px,146px)}}
 .result-bar h2{font-size:20px}
 .view-mode{border:1px solid #c4d3ca;border-radius:8px;padding:2px;background:#eef1ea;gap:2px}
 .view-mode button{border:none;min-height:32px;background:transparent;padding:0 13px;color:var(--muted);border-radius:5px}

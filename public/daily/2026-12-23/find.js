@@ -19,6 +19,29 @@ export function matches({name, aliases, area}, input, region) {
   return tokens.length > 1 && !tokens.some(t => /^(대|대학|대학교|학교)$/.test(t)) &&
     tokens.every(part => words.some(s => normalize(s).includes(part)));
 }
+// Match a named campus without exposing an unrelated campus's vote as its result.
+export function campusQuery(school, sites, input) {
+  const raw=input.trim();
+  if (!sites.length || !raw || (sites.length===1 && !raw.includes("캠퍼스"))) return {query:input,area:""};
+  const names=[school.name,school.name+"학교",...school.aliases.split(" ")].map(normalize);
+  const tokens=raw.split(/\s+/);
+  if (tokens.some(t=>/^(대|대학|대학교|학교)$/u.test(t)))return {query:input,area:""};
+  for (const [index,token] of tokens.entries()) {
+    const word=normalize(token).replace(/캠퍼스$/u,"");
+    if (!word) continue;
+    for (const site of sites) {
+      for (const term of site.terms) {
+        if (!word.endsWith(term)) continue;
+        const prefix=word.slice(0,-term.length);
+        if (prefix && !names.includes(prefix)) continue;
+        const rest=tokens.slice();
+        rest[index]=prefix;
+        return {query:rest.join(" ").trim(),area:site.area};
+      }
+    }
+  }
+  return {query:input,area:""};
+}
 export function stageIndex(records, selected, area="") {
   const relevant = r=>!area || !r.areas || r.areas.split("·").includes(area);
   if(selected==="joint" || selected==="rally")return records.findIndex(r=>relevant(r) && r[selected]);

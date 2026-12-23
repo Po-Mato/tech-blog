@@ -1,5 +1,5 @@
-import {matches, stageIndex, pastLabel} from "./find.js?v=atlas4";
-import {connectMap} from "./map.js?v=atlas6";
+import {matches, stageIndex, pastLabel, campusQuery, normalize} from "./find.js?v=atlas7";
+import {connectMap} from "./map.js?v=atlas7";
 
 const $ = selector => document.querySelector(selector);
 const q = $("#q");
@@ -7,7 +7,9 @@ const region = $("#region");
 const filterButtons = [...document.querySelectorAll("[data-filter]")];
 const schools = [...document.querySelectorAll(".school")].map(el => {
   const lines = [...el.querySelectorAll(".record-line")];
-  return {el, lines, records:lines.map(x=>x.dataset), entries:[...el.querySelectorAll(".entry")]};
+  const sites=[...document.querySelectorAll(`.map-school[data-school="${el.id}"]`)]
+    .map(({dataset:d})=>({area:d.area,terms:d.terms.split(" ").map(normalize).filter(Boolean)}));
+  return {el, lines, sites, records:lines.map(x=>x.dataset), entries:[...el.querySelectorAll(".entry")]};
 });
 const shared = new Map([["#meetings","day"],["#declaration","joint"],["#rally","rally"]]);
 let selected = "all";
@@ -22,14 +24,17 @@ function refresh() {
   let visible = 0;
   const progress={result:0,opened:0,process:0,meeting:0};
   const counts = new Map(filterButtons.map(btn=>[btn.dataset.filter,0]));
-  for (const {el,lines,records,entries} of schools) {
-    const match = matches(el.dataset,q.value,region.value);
+  for (const school of schools) {
+    const {el,lines,records,entries,sites}=school;
+    const {query,area}=campusQuery(el.dataset,sites,q.value);
+    school.focusArea=area || region.value;
+    const match = (!area || !region.value || area===region.value) && matches(el.dataset,query,school.focusArea);
     if (match) {
       for (const key of counts.keys()) {
-        if (stageIndex(records,key,region.value)!==-1) counts.set(key,counts.get(key)+1);
+        if (stageIndex(records,key,school.focusArea)!==-1) counts.set(key,counts.get(key)+1);
       }
     }
-    const index = stageIndex(records,selected,region.value);
+    const index = stageIndex(records,selected,school.focusArea);
     el.hidden = !match || index===-1;
     if (el.hidden) {el.open=false;continue;}
     visible++;
@@ -93,7 +98,7 @@ function openFromHash() {
     refresh();
     $("#mode-map").click();
     $("[data-map=korea]").click();
-    $(location.hash==="#atlas" ? "#atlas" : "#meetings").scrollIntoView({block:"start"});
+    $(selected==="joint" || selected==="rally" ? ".joint-bar" : location.hash).scrollIntoView({block:"start"});
     return;
   }
   const row=schools.find(({el})=>"#"+el.id===location.hash);
