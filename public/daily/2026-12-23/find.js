@@ -20,11 +20,15 @@ export function matches({name, aliases, area}, input, region) {
     tokens.every(part => words.some(s => normalize(s).includes(part)));
 }
 export function stageIndex(records, selected, area="") {
-  return records.findIndex(r => {
-    if (area && r.areas && !r.areas.split("·").includes(area)) return false;
-    if (selected === "day") return r.kind === "meeting" && r.date.startsWith("23 ");
-    return selected === "all" || r.kind === selected;
-  });
+  const relevant = r=>!area || !r.areas || r.areas.split("·").includes(area);
+  if(selected==="day"){
+    const meeting=records.findIndex(r=>relevant(r) && r.kind==="meeting" && r.date.startsWith("23 "));
+    if(meeting===-1)return -1;
+    // Only explicitly linked reports can supersede that day's advertised time.
+    const latest=records.findIndex(r=>relevant(r) && r.forMeeting==="23");
+    return latest<0?meeting:latest;
+  }
+  return records.findIndex(r=>relevant(r) && (selected==="all" || r.kind===selected));
 }
 // Never promote a reported time into an actual outcome.
 export function pastLabel(timestamp, deadline, now = Date.now()) {

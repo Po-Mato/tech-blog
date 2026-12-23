@@ -1,4 +1,4 @@
-import {stageIndex} from "./find.js?v=atlas1";
+import {stageIndex} from "./find.js?v=atlas3";
 
 const $ = selector => document.querySelector(selector);
 const all = (s, parent=document) => [...parent.querySelectorAll(s)];

@@ -1,5 +1,5 @@
-import {matches, stageIndex, pastLabel} from "./find.js?v=atlas1";
-import {connectMap} from "./map.js?v=atlas2";
+import {matches, stageIndex, pastLabel} from "./find.js?v=atlas3";
+import {connectMap} from "./map.js?v=atlas3";
 
 const $ = selector => document.querySelector(selector);
 const q = $("#q");
@@ -19,6 +19,7 @@ function updateDates() {
 }
 function refresh() {
   let visible = 0;
+  const progress={result:0,process:0,meeting:0};
   const counts = new Map(filterButtons.map(btn=>[btn.dataset.filter,0]));
   for (const {el,lines,records,entries} of schools) {
     const match = matches(el.dataset,q.value,region.value);
@@ -31,6 +32,7 @@ function refresh() {
     el.hidden = !match || index===-1;
     if (el.hidden) {el.open=false;continue;}
     visible++;
+    if(selected==="day")progress[records[index].kind]++;
     lines.forEach((line,i)=>{line.hidden = i!==index;});
     const parent = el.querySelector(".entries");
     // Promote the selected stage, leaving the school's other records readable.
@@ -41,6 +43,11 @@ function refresh() {
     btn.setAttribute("aria-pressed", String(btn.dataset.filter === selected));
     const badge=btn.querySelector("span");
     if (badge) badge.textContent=counts.get(btn.dataset.filter);
+  }
+  const day=$("#day-summary");
+  day.hidden=selected!=="day" || visible===0;
+  if(!day.hidden){
+    for(const item of day.children)item.querySelector("b").textContent=progress[item.dataset.view]+"곳";
   }
   synchronize(selected,region.value,visible);
   $("#count").textContent=visible+"곳";
