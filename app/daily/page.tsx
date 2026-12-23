@@ -9,17 +9,28 @@ import { site } from "../../src/lib/site";
 
 export const dynamic = "force-static";
 const title = "일일 프로젝트";
-const description = "그날 화제가 된 주제로 만든 웹 도구와 게임을 날짜별로 만나 보세요.";
+const searchTitle = "일일 프로젝트 – 오늘의 화제로 만든 웹 도구와 게임";
+const description = "그날 화제가 된 주제로 만든 웹 도구와 게임을 날짜별로 만나 보세요. 설치 없이 브라우저에서 바로 열 수 있습니다.";
+const url = `${site.url}/daily/`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [latest] = await getDailySites();
-  const images = [latest ? `/daily/${latest.date}/art/share.jpg` : site.ogImage];
+  const images = [latest ? {
+    url: `/daily/${latest.date}/art/share.jpg`,
+    width: 1200,
+    height: 630,
+    alt: latest.title,
+  } : { url: site.ogImage, alt: title }];
   return {
-    title,
+    title: searchTitle,
     description,
-    alternates: { canonical: "/daily/" },
-    openGraph: { type: "website", title, description, images, url: `${site.url}/daily/` },
-    twitter: { card: "summary_large_image", title, description, images },
+    alternates: { canonical: url },
+    robots: { index: true, follow: true, "max-image-preview": "large" },
+    openGraph: {
+      type: "website", title: searchTitle, description, images, url,
+      siteName: site.title, locale: site.locale.replace("-", "_"),
+    },
+    twitter: { card: "summary_large_image", title: searchTitle, description, images },
   };
 }
 
@@ -30,8 +41,33 @@ export default async function DailyProjectsPage() {
     ...games.flatMap(({ standalone }) => standalone ? [{ ...standalone, section: "games" }] : []),
   ].sort((a, b) => b.date.localeCompare(a.date));
 
+  const collection = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": url + "#page",
+    name: title,
+    description,
+    url,
+    inLanguage: site.locale,
+    isPartOf: { "@type": "WebSite", "@id": site.url + "/#site", name: site.title, url: site.url + "/" },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: projects.length,
+      itemListElement: projects.map(({ title, section, date }, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: title,
+        url: `${site.url}/${section}/${date}/`,
+      })),
+    },
+  };
+
   return (
     <main className="mx-auto max-w-4xl px-5 py-10 text-white sm:px-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collection).replace(/</g, "\\u003c") }}
+      />
       <h1 className="text-4xl font-bold">{title}</h1>
       <p className="mt-3 mb-10 text-lg leading-relaxed break-keep text-white/85">{description}</p>
       <DailyViewCounts>

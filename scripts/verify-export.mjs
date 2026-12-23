@@ -26,12 +26,40 @@ for (const post of posts.slice(0, 10)) {
 }
 const sitemap = await fs.readFile('out/sitemap.xml', 'utf8');
 const games = markup(await read('games'));
-const daily = markup(await read('daily'));
+const dailyDocument = await read('daily');
+const daily = markup(dailyDocument);
 const dailyUrl = 'https://po-mato.github.io/daily/';
 assert(home.includes('href="/daily/"') && games.includes('href="/daily/"'));
 assert(daily.includes(`rel="canonical" href="${dailyUrl}"`));
 assert(sitemap.includes(`<loc>${dailyUrl}</loc>`));
 assert(daily.includes('href="/privacy/#daily-views"') && markup(await read('privacy')).includes('id="daily-views"'));
+const readSchema = (html) => {
+  const match = html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i);
+  assert(match, 'Missing JSON-LD in the initial HTML');
+  return JSON.parse(match[1]);
+};
+const collection = readSchema(dailyDocument);
+assert.equal(collection['@type'], 'CollectionPage');
+assert.equal(collection.url, dailyUrl);
+assert.equal(collection.mainEntity['@type'], 'ItemList');
+const projectLinks = [...daily.matchAll(/href="(\/(?:games|daily)\/\d{4}-\d{2}-\d{2}\/)"/g)]
+  .map(match => new URL(match[1], dailyUrl).href);
+assert.equal(collection.mainEntity.numberOfItems, projectLinks.length);
+assert.equal(new Set(projectLinks).size, projectLinks.length);
+assert.deepEqual(collection.mainEntity.itemListElement.map(({position, url}) => [position, url]),
+  projectLinks.map((url, i) => [i + 1, url]), 'Structured project list must follow the order shown on screen');
+assert(!/noindex/i.test(daily));
+const checkTrail = (html, url, title) => {
+  const doc = readSchema(html);
+  const page = (doc['@graph'] || [doc]).find(row => row.url === url && row.breadcrumb);
+  assert(page, url + ' missing search path');
+  assert.equal(page.breadcrumb['@type'], 'BreadcrumbList');
+  assert.deepEqual(page.breadcrumb.itemListElement.map(({position, name, item}) => [position, name, item]),
+    [[1, '일일 프로젝트', dailyUrl], [2, title, url]]);
+  assert(collection.mainEntity.itemListElement.some(item => item.url === url && item.name === title));
+  assert(/<a\b[^>]*href="(?:https:\/\/po-mato\.github\.io)?\/daily\/"/.test(markup(html)));
+  assert(!/noindex/i.test(markup(html)));
+};
 const publicCounter = await fs.readFile('src/lib/daily-views.js','utf8');
 const checkCounter = async (route) => {
   const key = route.replace('/', '-');
@@ -50,6 +78,7 @@ for (const file of await fs.readdir('content/daily')) {
   assert(daily.includes(`href="/daily/${date}/"`) && daily.includes(title));
   await checkCounter(`daily/${date}`);
   const standalone = await read(`daily/${date}`);
+  checkTrail(standalone, url, title);
   assert(standalone.includes(`rel="canonical" href="${url}"`));
   assert(standalone.includes(title) && !/noindex/i.test(standalone));
   assert(standalone.includes(`"dateModified":"${modified}"`));
@@ -70,7 +99,9 @@ for (const file of await fs.readdir('content/games')) {
   assert(daily.includes(`href="/${route}/"`), `${date}: missing from daily projects`);
   assert.equal(game.date, date);
   const url = `https://po-mato.github.io/${route}/`;
-  const html = markup(await read(route));
+  const gameDocument = await read(route);
+  checkTrail(gameDocument, url, game.title);
+  const html = markup(gameDocument);
   assert(html.includes(`rel="canonical" href="${url}"`), `${date}: game canonical missing`);
   assert(html.includes(game.title), `${date}: game title missing`);
   assert(sitemap.includes(`<loc>${url}</loc>`), `${date}: game missing from sitemap`);

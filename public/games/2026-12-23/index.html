@@ -212,7 +212,8 @@ tr[data-current]{color:var(--orange)}
 #cities summary:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 #time-note,#story footer{color:var(--dim);font-size:.9rem}
 #story footer{margin-top:32px;border-top:1px solid #303136;padding-top:10px}
-.back{justify-content:space-between;font-weight:680;color:var(--text)}
+.back{justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-weight:680;color:var(--text)}
+.back a{padding:10px 0;white-space:nowrap}
 html:has(dialog[open]){overflow:hidden}
 dialog{
   display:none;position:fixed;padding:0;
@@ -367,7 +368,7 @@ dialog.upright{width:min(410px,calc(100% - 28px))}
     "@context":"https://schema.org",
     "@graph":[
       {"@type":"WebSite","@id":"https://po-mato.github.io/#site","name":"Mato Po Tech Blog","url":"https://po-mato.github.io/","inLanguage":"ko-KR"},
-      {"@type":"WebPage","@id":"https://po-mato.github.io/games/2026-12-23/#page","name":"슈퍼문 한 컷 | 12월 23~25일 달 뜨는 시간과 사진 게임","url":"https://po-mato.github.io/games/2026-12-23/","inLanguage":"ko-KR","isPartOf":{"@id":"https://po-mato.github.io/#site"},"mainEntity":{"@id":"https://po-mato.github.io/games/2026-12-23/#game"}},
+      {"@type":"WebPage","@id":"https://po-mato.github.io/games/2026-12-23/#page","name":"슈퍼문 한 컷 | 12월 23~25일 달 뜨는 시간과 사진 게임","url":"https://po-mato.github.io/games/2026-12-23/","inLanguage":"ko-KR","isPartOf":{"@id":"https://po-mato.github.io/#site"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"일일 프로젝트","item":"https://po-mato.github.io/daily/"},{"@type":"ListItem","position":2,"name":"슈퍼문 한 컷","item":"https://po-mato.github.io/games/2026-12-23/"}]},"mainEntity":{"@id":"https://po-mato.github.io/games/2026-12-23/#game"}},
       {"@type":"VideoGame","@id":"https://po-mato.github.io/games/2026-12-23/#game","name":"슈퍼문 한 컷","url":"https://po-mato.github.io/games/2026-12-23/","inLanguage":"ko-KR","datePublished":"2026-12-23","description":"한국 8개 도시의 12월 23~25일 달 뜨는 시간과 방향을 확인하고 비행기가 슈퍼문 한가운데를 지날 때 촬영하는 무료 사진 게임입니다.","image":"https://po-mato.github.io/games/2026-12-23/art/share.jpg","genre":["사진","타이밍"],"gamePlatform":"웹 브라우저","operatingSystem":"Android, iOS, macOS, Windows, Linux","applicationCategory":"GameApplication","playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
     ]
   }
@@ -494,7 +495,7 @@ dialog.upright{width:min(410px,calc(100% - 28px))}
       <footer>
         <p><a href="https://astro.kasi.re.kr/file/astro_almanac_pdf/20260325110341610.pdf#page=35" rel="noopener" target="_blank">한국천문연구원 12월 천문력</a> · <a href="https://www.ytn.co.kr/_ln/0105_202612211213253065" rel="noopener" target="_blank">슈퍼문 보도</a> · <a href="https://github.com/cosinekitty/astronomy" rel="noopener" target="_blank">Astronomy Engine</a></p>
         <p>월면 자료 <a href="https://svs.gsfc.nasa.gov/5587/" rel="noopener" target="_blank" lang="en">NASA Scientific Visualization Studio / Ernie Wright</a></p>
-        <p class="back"><a href="#camera">촬영 화면으로</a><a href="https://po-mato.github.io/games/">데일리 미니게임 목록</a></p>
+        <p class="back"><a href="#camera">촬영 화면으로</a><a href="https://po-mato.github.io/daily/">일일 프로젝트</a><a href="https://po-mato.github.io/games/">게임 목록</a></p>
       </footer>
     </article>
   </main>
