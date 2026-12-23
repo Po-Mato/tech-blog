@@ -1,22 +1,23 @@
+import { cache } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 import { DailyViewCount, DailyViewCounts } from "../../src/components/DailyViewCounts";
-import { getDailySites } from "../../src/lib/daily";
-import { getGameCatalog } from "../../src/lib/games";
+import { checkedAtText, getDailyCatalog } from "../../src/lib/daily";
 import { site } from "../../src/lib/site";
 
 export const dynamic = "force-static";
+const getCatalog = cache(getDailyCatalog);
 const title = "일일 프로젝트";
 const searchTitle = "일일 프로젝트 – 오늘의 화제로 만든 웹 도구와 게임";
 const description = "그날 화제가 된 주제로 만든 웹 도구와 게임을 날짜별로 만나 보세요. 설치 없이 브라우저에서 바로 열 수 있습니다.";
 const url = `${site.url}/daily/`;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [latest] = await getDailySites();
+  const { projects: [latest] } = await getCatalog();
   const images = [latest ? {
-    url: `/daily/${latest.date}/art/share.jpg`,
+    url: `/${latest.section}/${latest.date}/art/share.jpg`,
     width: 1200,
     height: 630,
     alt: latest.title,
@@ -35,11 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DailyProjectsPage() {
-  const [sites, games] = await Promise.all([getDailySites(), getGameCatalog()]);
-  const projects = [
-    ...sites.map(item => ({ ...item, section: "daily" })),
-    ...games.flatMap(({ standalone }) => standalone ? [{ ...standalone, section: "games" }] : []),
-  ].sort((a, b) => b.date.localeCompare(a.date));
+  const { projects, modified } = await getCatalog();
 
   const collection = {
     "@context": "https://schema.org",
@@ -49,6 +46,7 @@ export default async function DailyProjectsPage() {
     description,
     url,
     inLanguage: site.locale,
+    dateModified: modified,
     isPartOf: { "@type": "WebSite", "@id": site.url + "/#site", name: site.title, url: site.url + "/" },
     mainEntity: {
       "@type": "ItemList",
@@ -72,7 +70,8 @@ export default async function DailyProjectsPage() {
       <p className="mt-3 mb-10 text-lg leading-relaxed break-keep text-white/85">{description}</p>
       <DailyViewCounts>
         <ol className="grid gap-6 sm:grid-cols-2">
-          {projects.map(({ date, title, description, section }, i) => {
+          {projects.map((project, i) => {
+            const { date, title, description, section } = project;
             const href = `/${section}/${date}/`;
             return (
               <li className={i === 0 ? "sm:col-span-2" : ""} key={href}>
@@ -91,7 +90,10 @@ export default async function DailyProjectsPage() {
                   />
                   <div className="p-5 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-white/75">
-                      <span><time dateTime={date}>{date}</time> · {section === "games" ? "게임" : "웹 도구"}</span>
+                      <span>
+                        <time dateTime={date}>{date}</time> · {section === "games" ? "게임" : "웹 도구"}
+                        {project.section === "daily" && <> · <time dateTime={project.modified} title="한국 시간">{checkedAtText(project)} 기준</time></>}
+                      </span>
                       <DailyViewCount work={`${section}-${date}`} />
                     </div>
                     <h2 className="mt-1 text-xl font-semibold break-keep group-hover:underline sm:text-2xl">{title}</h2>

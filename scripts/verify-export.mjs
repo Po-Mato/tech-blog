@@ -41,10 +41,21 @@ const readSchema = (html) => {
 const collection = readSchema(dailyDocument);
 assert.equal(collection['@type'], 'CollectionPage');
 assert.equal(collection.url, dailyUrl);
+const dailyKeyFiles = (await fs.readdir('out/daily')).filter(name => /^[0-9a-f]{32}\.txt$/.test(name));
+assert(dailyKeyFiles.length, 'IndexNow verification missing under /daily/');
+for (const name of dailyKeyFiles) {
+  assert.equal((await fs.readFile('out/daily/' + name, 'utf8')).trim(), name.slice(0,-4));
+}
+const listingEntry = sitemap.split('</url>').find(entry => entry.includes(`<loc>${dailyUrl}</loc>`));
+assert(listingEntry?.includes(`<lastmod>${collection.dateModified}</lastmod>`), 'Check the listing modification date');
 assert.equal(collection.mainEntity['@type'], 'ItemList');
 const projectLinks = [...daily.matchAll(/href="(\/(?:games|daily)\/\d{4}-\d{2}-\d{2}\/)"/g)]
   .map(match => new URL(match[1], dailyUrl).href);
 assert.equal(collection.mainEntity.numberOfItems, projectLinks.length);
+if (projectLinks.length) {
+  assert(daily.includes(`property="og:image" content="${projectLinks[0]}art/share.jpg"`));
+  assert(Number.isFinite(Date.parse(collection.dateModified)));
+}
 assert.equal(new Set(projectLinks).size, projectLinks.length);
 assert.deepEqual(collection.mainEntity.itemListElement.map(({position, url}) => [position, url]),
   projectLinks.map((url, i) => [i + 1, url]), 'Structured project list must follow the order shown on screen');
@@ -76,6 +87,8 @@ for (const file of await fs.readdir('content/daily')) {
   const url = `${dailyUrl}${date}/`;
   assert.equal(date, file.slice(0, 10));
   assert(daily.includes(`href="/daily/${date}/"`) && daily.includes(title));
+  assert(daily.includes(`datetime="${modified}"`), 'Missing data timestamp on the project card');
+  assert(Date.parse(collection.dateModified) >= Date.parse(modified), 'Stale listing date');
   await checkCounter(`daily/${date}`);
   const standalone = await read(`daily/${date}`);
   checkTrail(standalone, url, title);
