@@ -1,5 +1,5 @@
 import {matches, stageIndex, pastLabel} from "./find.js?v=atlas4";
-import {connectMap} from "./map.js?v=atlas4";
+import {connectMap} from "./map.js?v=atlas6";
 
 const $ = selector => document.querySelector(selector);
 const q = $("#q");
@@ -63,7 +63,7 @@ function reset() {
   refresh();
 }
 function unfocusHash() {
-  if (shared.has(location.hash) || schools.some(({el})=>location.hash==="#"+el.id)) {
+  if (location.hash==="#atlas" || shared.has(location.hash) || schools.some(({el})=>location.hash==="#"+el.id)) {
     history.replaceState(null,"",location.pathname+location.search);
   }
 }
@@ -86,14 +86,14 @@ $("#clear").addEventListener("click",()=>{q.value="";q.focus();change();});
 $("#reset").addEventListener("click",()=>{unfocusHash();reset();$("#finder").scrollIntoView();q.focus({preventScroll:true});});
 
 function openFromHash() {
-  if (shared.has(location.hash)) {
-    selected=shared.get(location.hash);
+  if (location.hash==="#atlas" || shared.has(location.hash)) {
+    selected=shared.get(location.hash) || "all";
     region.value="";
     q.value="";
     refresh();
     $("#mode-map").click();
     $("[data-map=korea]").click();
-    $("#meetings").scrollIntoView({block:"start"});
+    $(location.hash==="#atlas" ? "#atlas" : "#meetings").scrollIntoView({block:"start"});
     return;
   }
   const row=schools.find(({el})=>"#"+el.id===location.hash);

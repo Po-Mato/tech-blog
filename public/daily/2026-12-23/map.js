@@ -78,14 +78,14 @@ function draw(surface){
   }
   for(const rail of all(".rail",surface)){
     const left=rail.classList.contains("west");
-    const edge=rail.getBoundingClientRect();
-    const x=(left?edge.right:edge.left)-box.left+(left?3:-3);
     const items=all(".map-group:not([hidden])",rail).map(group=>{
       const points=all(".map-school:not([hidden])",group).map(link=>({...position(link),link}));
-      return {group,points,cx:mean(points,"x"),cy:mean(points,"y"),h:group.offsetHeight};
+      const edge=group.getBoundingClientRect();
+      const x=(left?edge.right:edge.left)-box.left+(left?3:-3);
+      return {group,points,cx:mean(points,"x"),cy:mean(points,"y"),h:group.offsetHeight,x};
     });
     const starts=layout(items,box.height-12);
-    items.forEach(({group,points,cx,cy,h},i)=>{
+    items.forEach(({group,points,cx,cy,h,x},i)=>{
       const top=6+starts[i];
       group.style.top=top+"px";
       const y=top+h/2;
@@ -310,6 +310,7 @@ export function connectMap(schools) {
     panels[1].querySelector(".map-none").hidden=seoul>0;
     $("#map-count").textContent=visible+"개 대학 · "+(seoul+rest)+"개 캠퍼스";
     pair.classList.toggle("few",visible<=4);
+    pair.classList.toggle("packed",selected==="all" && visible===schools.length && rest>40);
     pair.dataset.only=seoul && rest?"":seoul?"seoul":"korea";
     if(!seoul)setScope("korea");
     else if(!rest || area==="서울")setScope("seoul");

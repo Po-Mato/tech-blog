@@ -67,7 +67,7 @@ select{min-height:46px;font-size:15px;padding:0 35px 0 38px}
   .day-summary span{gap:4px;white-space:nowrap}
   .day-summary span .status-mark{flex-shrink:0}
 }
-.atlas{margin-bottom:16px}
+.atlas{margin-bottom:16px;scroll-margin-top:clamp(6px,100svh - 664px,187px)}
 .map-switch{display:none}
 .map-pair{display:grid;grid-template-columns:1.08fr 1fr;border:1px solid #c4d6cb;border-radius:15px;background:#eef5f0;overflow:hidden}
 .map-panel{min-width:0;padding:14px 14px 8px;position:relative;background-image:radial-gradient(#678d791c .85px, transparent 1px);background-size:13px 13px}
@@ -183,6 +183,7 @@ html:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:680px){
   .wrap{width:calc(100% - 32px)}
+  .atlas{scroll-margin-top:clamp(6px,100svh - 664px,141px)}
   .mast{height:50px}
   .hero{padding:10px 0 12px}
   .edition .updated{display:inline;font:inherit;font-weight:650;color:var(--muted)}
@@ -257,6 +258,27 @@ html:has(dialog[open]){overflow:hidden}
   .result-bar{padding-block:5px}
   .map-panel{padding-block:9px 4px}
   .map-surface{height:475px}
+}
+/* In the unfiltered national view, use the corners for two columns of names.
+   Keep the center free on phones, with the same 24px minimum hit height. */
+.map-pair.packed #map-korea .map-surface{container:country / inline-size}
+@container country (min-width:278px){
+  .map-base{top:25%;height:57%}
+  .map-school{min-height:24px}
+  .map-group strong{grid-column:1/-1;line-height:16px;font-size:11px}
+  .map-group[data-pair]{display:grid;grid-template-columns:repeat(2,minmax(max-content,1fr));column-gap:3px;border-radius:6px;background:#f9fbf6}
+  .west .map-group{right:auto;width:100%}
+  .east .map-group{left:auto;width:100%}
+  .rail .map-group[data-pair]{width:min(47cqw,177px)}
+  .map-group[data-pair] .map-school{padding-inline:3px}
+  .east .map-group[data-pair] .map-school[data-area=경기]:last-child:nth-child(even){grid-column:2}
+}
+@container country (min-width:548px){
+  .map-base{top:4%;height:92%}
+  .rail{width:min(29.5cqw,179px)}
+  .rail .map-group,.rail .map-group[data-pair]{width:100%;background:#f9fbf6;border-radius:6px;display:grid;grid-template-columns:repeat(2,minmax(max-content,1fr));column-gap:3px}
+  .rail .map-group .map-school{padding-inline:3px;gap:4px;font-size:clamp(13px,2.36cqw,14px)}
+  .west .map-group .map-school:last-child:nth-child(even){grid-column:2}
 }
 /* Expanded maps reuse the live labels and their buttons. */
 .open-zoom{position:absolute;right:16px;top:6px;min-height:34px;display:flex;align-items:center;gap:5px;color:var(--green);font-weight:640;font-size:13px;z-index:1;padding-inline:7px}
