@@ -1,5 +1,5 @@
 import {matches, stageIndex, pastLabel} from "./find.js?v=atlas1";
-import {connectMap} from "./map.js?v=atlas1";
+import {connectMap} from "./map.js?v=atlas2";
 
 const $ = selector => document.querySelector(selector);
 const q = $("#q");

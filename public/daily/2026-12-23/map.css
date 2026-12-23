@@ -46,10 +46,10 @@ select{min-height:46px;font-size:15px;padding:0 35px 0 38px}
 .panel-title{justify-content:center;gap:9px;line-height:1.4}
 .panel-title h3{font-size:18px;letter-spacing:-.04em;color:var(--green)}
 .map-tally{font-size:13px;font-weight:640;color:#506961}
-.map-surface{height:496px;position:relative;isolation:isolate}
+.map-surface{min-height:var(--label-floor,0px);height:496px;position:relative;isolation:isolate}
 .map-base,.leaders{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #map-seoul .map-base{width:66%;margin:0 auto}
-.pin-target{pointer-events:all;fill:transparent;cursor:pointer;touch-action:manipulation}
+.pin-target{-webkit-tap-highlight-color:transparent;pointer-events:all;fill:transparent;cursor:pointer;touch-action:manipulation}
 .leader,.twig{fill:none;stroke:#779b8d;stroke-linecap:round;stroke-width:1.1;stroke-linejoin:round}
 .twig{stroke-dasharray:2 2;stroke-width:.85}
 .leader.active{stroke:var(--green);stroke-width:2.2}
@@ -71,6 +71,7 @@ select{min-height:46px;font-size:15px;padding:0 35px 0 38px}
 .map-group strong{display:block;font-size:12px;font-weight:680;color:#46645d;padding:0 7px;line-height:17px}
 .map-school{-webkit-tap-highlight-color:transparent;min-height:25px;gap:7px;text-decoration:none;padding:2px 7px;line-height:1.25;font-size:14px;font-weight:705;border-radius:6px;letter-spacing:-.045em}
 .map-school span{white-space:nowrap}
+#map-korea .map-school span{text-shadow:0 0 2px #eef5f0,0 0 4px #eef5f0,0 0 6px #eef5f0}
 .map-school:is(:hover,:focus-visible,.active){background:var(--white);box-shadow:0 1px 5px #154e3826}
 .map-school:is(:hover,:focus-visible,.active) span{text-decoration:underline}
 .map-school .status-mark{flex-basis:9px;width:9px;height:9px}
@@ -239,8 +240,8 @@ html:has(dialog[open]){overflow:hidden}
 #map-zoom .zoom-body{overflow:auto;overscroll-behavior:contain}
 #map-zoom .map-surface{height:clamp(560px,96svh - 126px,865px);margin:auto;max-width:1110px}
 #map-zoom .rail{width:18%}
-#map-zoom .map-group strong{font-size:14px;line-height:20px}
-#map-zoom .map-school{font-size:17px;min-height:clamp(28px,3.7svh,40px);gap:10px}
+#map-zoom .map-group strong{font-size:14px;line-height:clamp(17px,2.2svh,20px)}
+#map-zoom .map-school{font-size:17px;min-height:clamp(25px,3.5svh,38px);gap:10px}
 #map-zoom .map-school .status-mark{width:11px;flex-basis:11px;height:11px}
 .zoom-legend,.zoom-legend span{display:flex;align-items:center;justify-content:center;gap:7px}
 .zoom-legend{background:var(--white);border-top:1px solid var(--line);padding:11px 12px;gap:12px 27px;flex-wrap:wrap;font-size:14px;font-weight:650}

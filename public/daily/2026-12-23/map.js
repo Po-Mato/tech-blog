@@ -105,6 +105,19 @@ function draw(surface){
   overlay.replaceChildren(...routes,...pins,...targets);
 }
 
+// A busy rail can outgrow the preferred map height as new schools are added.
+// Size the two visible panels together before projecting the pins.
+function fitLabels(container){
+  let floor=0;
+  for(const rail of all(".rail",container)){
+    if(!rail.offsetWidth)continue;
+    const groups=all(".map-group:not([hidden])",rail);
+    const needed=groups.reduce((n,g)=>n+g.getBoundingClientRect().height,0)+Math.max(0,groups.length-1)*4+12;
+    floor=Math.max(floor,Math.ceil(needed));
+  }
+  container.style.setProperty("--label-floor",floor+"px");
+}
+
 export function connectMap(schools) {
   const atlas=$("#atlas"),pair=$(".map-pair"),modal=$("#map-detail");
   const panels=all(".map-panel"),tabs=all("[data-map]");
@@ -119,6 +132,8 @@ export function connectMap(schools) {
     renderPending=true;
     requestAnimationFrame(()=>{
       renderPending=false;
+      fitLabels(pair);
+      if(zoom.open)fitLabels(zoomBody);
       for(const surface of surfaces)draw(surface);
     });
   };
