@@ -1,4 +1,4 @@
-import {stageIndex} from "./find.js?v=atlas3";
+import {stageIndex} from "./find.js?v=atlas4";
 
 const $ = selector => document.querySelector(selector);
 const all = (s, parent=document) => [...parent.querySelectorAll(s)];
@@ -36,12 +36,14 @@ function marker(p,r){
   const kind=p.link.dataset.view;
   const dot=svgItem("g",{class:"school-dot","data-view":kind,transform:`translate(${p.x} ${p.y})`});
   const sides={
+    opened:[[-r,-r],[r,-r],[r,r],[-r,r]],
     statement:[[-r,-r],[r,-r],[r,r],[-r,r]],
     signature:[[0,-1.28*r],[1.28*r,0],[0,1.28*r],[-1.28*r,0]],
     process:[[0,-1.3*r],[1.3*r,r],[-1.3*r,r]]
   };
   const outer=sides[kind]?svgItem("polygon",{points:sides[kind].join(" ")}):svgItem("circle",{r});
   dot.append(outer);
+  if(kind==="opened")dot.append(svgItem("rect",{x:-r*.44,y:-r*.44,width:r*.88,height:r*.88,fill:"#fffefa",stroke:"none"}));
   if(kind==="result")dot.append(svgItem("circle",{r:r*.42,fill:"#fffefa",stroke:"none"}));
   return dot;
 }
@@ -127,6 +129,14 @@ export function connectMap(schools) {
   const toSeoul=$("#to-seoul");
   let mode="map",renderPending=false;
   const zoom=$("#map-zoom"),zoomBody=zoom.querySelector(".zoom-body");
+  const legend=$(".zoom-legend");
+  const normalKeys=[...legend.children];
+  const meetingKeys=all("#day-summary span").map(item=>{
+    const label=item.cloneNode(true);
+    label.querySelector("b").remove();
+    return label;
+  });
+  const meetingLabels=Object.fromEntries(meetingKeys.map(k=>[k.dataset.view,k.textContent.trim()]));
   const drawMaps=()=>{
     if(renderPending || atlas.hidden)return;
     renderPending=true;
@@ -272,6 +282,9 @@ export function connectMap(schools) {
   }
   let previousCount=schools.length;
   return function synchronize(selected,area,visible){
+    const day=selected==="day";
+    const keys=day?meetingKeys:normalKeys;
+    if(legend.firstElementChild!==keys[0])legend.replaceChildren(...keys);
     let seoul=0,rest=0;
     for(const link of allLinks){
       const {el,records,lines}=byId.get(link.dataset.school);
@@ -279,8 +292,9 @@ export function connectMap(schools) {
       link.hidden=el.hidden || (area && area!==link.dataset.area) || index===-1;
       if(link.hidden)continue;
       if(link.dataset.area==="서울")seoul++;else rest++;
-      const category=lines[index].querySelector(".tag").textContent;
-      link.dataset.view=records[index].kind;
+      const record=records[index];
+      link.dataset.view=day && record.phase ? record.phase : record.kind;
+      const category=day ? meetingLabels[link.dataset.view] : lines[index].querySelector(".tag").textContent;
       link.dataset.index=String(index);
       const label=link.dataset.name+" "+link.dataset.place+" · "+category;
       link.setAttribute("aria-label",label);

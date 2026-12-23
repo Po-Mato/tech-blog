@@ -1,5 +1,5 @@
-import {matches, stageIndex, pastLabel} from "./find.js?v=atlas3";
-import {connectMap} from "./map.js?v=atlas3";
+import {matches, stageIndex, pastLabel} from "./find.js?v=atlas4";
+import {connectMap} from "./map.js?v=atlas4";
 
 const $ = selector => document.querySelector(selector);
 const q = $("#q");
@@ -9,6 +9,7 @@ const schools = [...document.querySelectorAll(".school")].map(el => {
   const lines = [...el.querySelectorAll(".record-line")];
   return {el, lines, records:lines.map(x=>x.dataset), entries:[...el.querySelectorAll(".entry")]};
 });
+const shared = new Map([["#meetings","day"],["#declaration","joint"],["#rally","rally"]]);
 let selected = "all";
 const synchronize=connectMap(schools);
 
@@ -19,7 +20,7 @@ function updateDates() {
 }
 function refresh() {
   let visible = 0;
-  const progress={result:0,process:0,meeting:0};
+  const progress={result:0,opened:0,process:0,meeting:0};
   const counts = new Map(filterButtons.map(btn=>[btn.dataset.filter,0]));
   for (const {el,lines,records,entries} of schools) {
     const match = matches(el.dataset,q.value,region.value);
@@ -32,7 +33,7 @@ function refresh() {
     el.hidden = !match || index===-1;
     if (el.hidden) {el.open=false;continue;}
     visible++;
-    if(selected==="day")progress[records[index].kind]++;
+    if(selected==="day")progress[records[index].phase || records[index].kind]++;
     lines.forEach((line,i)=>{line.hidden = i!==index;});
     const parent = el.querySelector(".entries");
     // Promote the selected stage, leaving the school's other records readable.
@@ -49,6 +50,7 @@ function refresh() {
   if(!day.hidden){
     for(const item of day.children)item.querySelector("b").textContent=progress[item.dataset.view]+"곳";
   }
+  $("#joint-note").hidden=!(selected==="joint" || selected==="rally") || !visible;
   synchronize(selected,region.value,visible);
   $("#count").textContent=visible+"곳";
   $(".empty").hidden=visible!==0;
@@ -61,12 +63,15 @@ function reset() {
   refresh();
 }
 function unfocusHash() {
-  if (schools.some(({el})=>location.hash==="#"+el.id)) {
+  if (shared.has(location.hash) || schools.some(({el})=>location.hash==="#"+el.id)) {
     history.replaceState(null,"",location.pathname+location.search);
   }
 }
 function change() {
-  unfocusHash();
+  const fragment = [...shared.keys()].find(key=>shared.get(key)===selected);
+  if (fragment && !region.value && !q.value) {
+    history.replaceState(null,"",fragment);
+  } else unfocusHash();
   refresh();
   if ($("#finder").getBoundingClientRect().top < -24) $("#finder").scrollIntoView({block:"start"});
 }
@@ -81,6 +86,16 @@ $("#clear").addEventListener("click",()=>{q.value="";q.focus();change();});
 $("#reset").addEventListener("click",()=>{unfocusHash();reset();$("#finder").scrollIntoView();q.focus({preventScroll:true});});
 
 function openFromHash() {
+  if (shared.has(location.hash)) {
+    selected=shared.get(location.hash);
+    region.value="";
+    q.value="";
+    refresh();
+    $("#mode-map").click();
+    $("[data-map=korea]").click();
+    $("#meetings").scrollIntoView({block:"start"});
+    return;
+  }
   const row=schools.find(({el})=>"#"+el.id===location.hash);
   if (!row) return;
   if (row.el.hidden) reset();
@@ -89,7 +104,7 @@ function openFromHash() {
   row.el.scrollIntoView({block:"start"});
 }
 window.addEventListener("hashchange",openFromHash);
-$('#guide a[href="#snu"]').addEventListener("click",event=>{
+for(const link of document.querySelectorAll('#guide a[href^="#"]')) link.addEventListener("click",event=>{
   if (event.currentTarget.hash===location.hash) {
     event.preventDefault();
     openFromHash();

@@ -21,6 +21,7 @@ export function matches({name, aliases, area}, input, region) {
 }
 export function stageIndex(records, selected, area="") {
   const relevant = r=>!area || !r.areas || r.areas.split("·").includes(area);
+  if(selected==="joint" || selected==="rally")return records.findIndex(r=>relevant(r) && r[selected]);
   if(selected==="day"){
     const meeting=records.findIndex(r=>relevant(r) && r.kind==="meeting" && r.date.startsWith("23 "));
     if(meeting===-1)return -1;
