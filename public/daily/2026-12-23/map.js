@@ -1,4 +1,4 @@
-import {stageIndex} from "./find.js?v=atlas7";
+import {stageIndex, inArea} from "./find.js?v=atlas8";
 
 const $ = selector => document.querySelector(selector);
 const all = (s, parent=document) => [...parent.querySelectorAll(s)];
@@ -214,7 +214,7 @@ export function connectMap(schools) {
     const {el,entries,records}=byId.get(link.dataset.school);
     modal.querySelector(".sheet-foot").hidden=false;
     const place=link.dataset.place;
-    const local=entries.filter((_,i)=>records[i].areas.split("·").includes(link.dataset.area));
+    const local=entries.filter((_,i)=>inArea(records[i].areas,link.dataset.site));
     const first=entries[Number(link.dataset.index)];
     const context=document.createElement("span");
     context.textContent=place;
@@ -237,9 +237,9 @@ export function connectMap(schools) {
     else modal.querySelector("button").focus({preventScroll:true});
     content.scrollTop=0;
   }
-  function chooseSchool(links){
+  function chooseSchool(links,title="가까운 학교 "+links.length+"곳"){
     const content=modal.querySelector(".sheet-body");
-    $("#map-heading").textContent="가까운 학교 "+links.length+"곳";
+    $("#map-heading").textContent=title;
     modal.querySelector(".sheet-foot").hidden=true;
     content.replaceChildren(...links.map(link=>{
       const b=document.createElement("button");
@@ -247,10 +247,21 @@ export function connectMap(schools) {
       b.type="button";
       b.dataset.view=link.dataset.view;
       b.append(link.querySelector("i").cloneNode(true),link.getAttribute("aria-label"));
-      b.addEventListener("click",()=>openCard(link));
+      b.addEventListener("click",()=>{
+        openCard(link);
+        const back=document.createElement("button");
+        back.className="back-to-group";
+        back.type="button";
+        back.textContent="← "+title;
+        back.addEventListener("click",()=>{
+          chooseSchool(links,title);
+          content.children[links.indexOf(link)].focus();
+        });
+        content.prepend(back);
+      });
       return b;
     }));
-    modal.showModal();
+    if (!modal.open) modal.showModal();
     content.scrollTop=0;
   }
   for(const surface of surfaces) surface.addEventListener("click",event=>{
@@ -280,6 +291,38 @@ export function connectMap(schools) {
     for(const name of ["mouseenter","focus"])link.addEventListener(name,()=>highlight(true));
     for(const name of ["mouseleave","blur"])link.addEventListener(name,()=>highlight(false));
   }
+  // Dense national views retain every pin. A region opens the same campus picker as nearby pins.
+  const density=$(".map-density"),showNames=$("#show-names"),country=panels[0];
+  const regions=all(".map-group",country).map(group=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="region-count";
+    button.setAttribute("aria-haspopup","dialog");
+    const name=group.querySelector("strong").textContent;
+    const count=document.createElement("b");
+    button.append(name,count);
+    group.append(button);
+    const campuses=()=>all(".map-school:not([hidden])",group);
+    button.addEventListener("click",()=>chooseSchool(campuses(),button.getAttribute("aria-label")));
+    return ()=>{
+      const n=campuses().length;
+      count.textContent=n;
+      button.setAttribute("aria-label",name+" 캠퍼스 "+n+"곳");
+    };
+  });
+  function updateDensity(){
+    const dense=!density.hidden;
+    const names=showNames.getAttribute("aria-pressed")==="true";
+    country.classList.toggle("regional",dense && !names);
+    country.classList.toggle("packed",dense && names);
+    density.querySelector("span").textContent=names?"캠퍼스별 현황":"지역별 캠퍼스 수";
+    showNames.textContent=names?"지역별로 보기":"학교명 보기";
+    drawMaps();
+  }
+  showNames.addEventListener("click",()=>{
+    showNames.setAttribute("aria-pressed",String(showNames.getAttribute("aria-pressed")!=="true"));
+    updateDensity();
+  });
   let previousCount=schools.length;
   return function synchronize(selected,area,visible){
     const day=selected==="day";
@@ -288,8 +331,8 @@ export function connectMap(schools) {
     let seoul=0,rest=0;
     for(const link of allLinks){
       const {el,records,lines,focusArea}=byId.get(link.dataset.school);
-      const index=stageIndex(records,selected,link.dataset.area);
-      link.hidden=el.hidden || (focusArea && focusArea!==link.dataset.area) || index===-1;
+      const index=stageIndex(records,selected,link.dataset.site);
+      link.hidden=el.hidden || !inArea(link.dataset.site,focusArea) || index===-1;
       if(link.hidden)continue;
       if(link.dataset.area==="서울")seoul++;else rest++;
       const record=records[index];
@@ -310,7 +353,9 @@ export function connectMap(schools) {
     panels[1].querySelector(".map-none").hidden=seoul>0;
     $("#map-count").textContent=visible+"개 대학 · "+(seoul+rest)+"개 캠퍼스";
     pair.classList.toggle("few",visible<=4);
-    pair.classList.toggle("packed",selected==="all" && visible===schools.length && rest>40);
+    density.hidden=rest<=40;
+    if (!density.hidden) for (const update of regions) update();
+    updateDensity();
     pair.dataset.only=seoul && rest?"":seoul?"seoul":"korea";
     if(!seoul)setScope("korea");
     else if(!rest || area==="서울")setScope("seoul");

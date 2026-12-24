@@ -1,5 +1,5 @@
-import {matches, stageIndex, pastLabel, campusQuery, normalize} from "./find.js?v=atlas7";
-import {connectMap} from "./map.js?v=atlas7";
+import {matches, stageIndex, inArea, pastLabel, campusQuery, normalize} from "./find.js?v=atlas8";
+import {connectMap} from "./map.js?v=atlas8";
 
 const $ = selector => document.querySelector(selector);
 const q = $("#q");
@@ -8,10 +8,13 @@ const filterButtons = [...document.querySelectorAll("[data-filter]")];
 const schools = [...document.querySelectorAll(".school")].map(el => {
   const lines = [...el.querySelectorAll(".record-line")];
   const sites=[...document.querySelectorAll(`.map-school[data-school="${el.id}"]`)]
-    .map(({dataset:d})=>({area:d.area,terms:d.terms.split(" ").map(normalize).filter(Boolean)}));
+    .map(({dataset:d})=>({area:d.site,terms:d.terms.split(" ").map(normalize).filter(Boolean)}));
   return {el, lines, sites, records:lines.map(x=>x.dataset), entries:[...el.querySelectorAll(".entry")]};
 });
 const shared = new Map([["#meetings","day"],["#declaration","joint"],["#rally","rally"]]);
+for (const btn of document.querySelectorAll("#schedule [data-filter]")) {
+  shared.set("#meetings-"+btn.dataset.filter.slice(3),btn.dataset.filter);
+}
 let selected = "all";
 const synchronize=connectMap(schools);
 
@@ -28,7 +31,7 @@ function refresh() {
     const {el,lines,records,entries,sites}=school;
     const {query,area}=campusQuery(el.dataset,sites,q.value);
     school.focusArea=area || region.value;
-    const match = (!area || !region.value || area===region.value) && matches(el.dataset,query,school.focusArea);
+    const match = inArea(area,region.value) && matches(el.dataset,query,school.focusArea.split("/")[0]);
     if (match) {
       for (const key of counts.keys()) {
         if (stageIndex(records,key,school.focusArea)!==-1) counts.set(key,counts.get(key)+1);
@@ -38,22 +41,31 @@ function refresh() {
     el.hidden = !match || index===-1;
     if (el.hidden) {el.open=false;continue;}
     visible++;
-    if(selected==="day")progress[records[index].phase || records[index].kind]++;
+    if (selected==="day") {
+      // One joint call can span two sites. Two separate calls at one university count twice.
+      for (const r of records) {
+        if (r.kind!=="meeting" || !r.date.startsWith("23 ") || !inArea(r.areas,school.focusArea)) continue;
+        const latest=records[stageIndex(records,"day",r.areas.split("·")[0])];
+        progress[latest.phase || latest.kind]++;
+      }
+    }
     lines.forEach((line,i)=>{line.hidden = i!==index;});
     const parent = el.querySelector(".entries");
     // Promote the selected stage, leaving the school's other records readable.
     const sorted = [entries[index], ...entries.filter((_, i)=>i!==index)];
     if (sorted.some((item,i)=>parent.children[i]!==item)) parent.replaceChildren(...sorted);
   }
+  const dated=selected.startsWith("on-");
+  $("#schedule").hidden=selected!=="meeting" && !dated;
   for (const btn of filterButtons) {
-    btn.setAttribute("aria-pressed", String(btn.dataset.filter === selected));
+    btn.setAttribute("aria-pressed", String(btn.dataset.filter===selected || (dated && btn.dataset.filter==="meeting")));
     const badge=btn.querySelector("span");
     if (badge) badge.textContent=counts.get(btn.dataset.filter);
   }
   const day=$("#day-summary");
   day.hidden=selected!=="day" || visible===0;
   if(!day.hidden){
-    for(const item of day.children)item.querySelector("b").textContent=progress[item.dataset.view]+"곳";
+    for(const item of day.children)item.querySelector("b").textContent=progress[item.dataset.view]+"건";
   }
   $("#joint-note").hidden=!(selected==="joint" || selected==="rally") || !visible;
   synchronize(selected,region.value,visible);
@@ -82,7 +94,8 @@ function change() {
 }
 
 for (const btn of filterButtons) btn.addEventListener("click",()=>{
-  selected=btn.dataset.filter===selected ? "all" : btn.dataset.filter;
+  const next=btn.dataset.filter;
+  selected=next===selected ? (next.startsWith("on-") ? "meeting" : "all") : next;
   change();
 });
 q.addEventListener("input", change);
@@ -98,7 +111,7 @@ function openFromHash() {
     refresh();
     $("#mode-map").click();
     $("[data-map=korea]").click();
-    $(selected==="joint" || selected==="rally" ? ".joint-bar" : location.hash).scrollIntoView({block:"start"});
+    $(selected==="joint" || selected==="rally" ? ".joint-bar" : selected.startsWith("on-") ? "#finder" : location.hash).scrollIntoView({block:"start"});
     return;
   }
   const row=schools.find(({el})=>"#"+el.id===location.hash);

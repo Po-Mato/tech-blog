@@ -14,7 +14,9 @@ export function matches({name, aliases, area}, input, region) {
   if (!q) return true;
   const words = [name, name+"학교", ...aliases.split(" "), ...area.split("·")];
   if (/^[ㄱ-ㅎ]+$/.test(q)) return words.some(s => chosung(s).includes(q));
-  if (words.some(s => normalize(s).includes(q))) return true;
+  // A full school name such as 서울대학교 must not match 남서울대학교.
+  const fullName=q.length>2 && /대(학교)?$/u.test(q);
+  if (words.some(s => fullName ? normalize(s)===q : normalize(s).includes(q))) return true;
   const tokens = input.trim().split(/\s+/).map(normalize);
   return tokens.length > 1 && !tokens.some(t => /^(대|대학|대학교|학교)$/.test(t)) &&
     tokens.every(part => words.some(s => normalize(s).includes(part)));
@@ -32,6 +34,7 @@ export function campusQuery(school, sites, input) {
     for (const site of sites) {
       for (const term of site.terms) {
         if (!word.endsWith(term)) continue;
+        if (site.area.includes("/") && term===site.area.split("/")[0]) continue;
         const prefix=word.slice(0,-term.length);
         if (prefix && !names.includes(prefix)) continue;
         const rest=tokens.slice();
@@ -42,8 +45,15 @@ export function campusQuery(school, sites, input) {
   }
   return {query:input,area:""};
 }
+// A site may be more specific than a province, e.g. 강원/삼척.
+export function inArea(areas, area) {
+  return !area || !areas || areas.split("·").some(site=>site===area || site.startsWith(area+"/"));
+}
 export function stageIndex(records, selected, area="") {
-  const relevant = r=>!area || !r.areas || r.areas.split("·").includes(area);
+  const relevant = r=>inArea(r.areas,area);
+  if (selected.startsWith("on-")) {
+    return records.findIndex(r=>relevant(r) && r.kind==="meeting" && r.date.startsWith(selected.slice(3)+" "));
+  }
   if(selected==="joint" || selected==="rally")return records.findIndex(r=>relevant(r) && r[selected]);
   if(selected==="day"){
     const meeting=records.findIndex(r=>relevant(r) && r.kind==="meeting" && r.date.startsWith("23 "));
