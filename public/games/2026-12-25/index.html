@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff1ce">
+  <meta name="referrer" content="no-referrer">
+  <title>딸기 한 층 더! | 딸기 케이크 쌓기 게임</title>
+  <meta name="description" content="대전의 성탄절 케이크 열풍에서 탄생한 딸기 케이크 쌓기 게임. 화면을 누르거나 스페이스바로 층을 맞춰 25층에 도전해 보세요.">
+  <link rel="canonical" href="https://po-mato.github.io/games/2026-12-25/">
+  <link rel="icon" type="image/png" href="art/berry.png">
+  <link rel="apple-touch-icon" href="art/berry.png">
+  <link rel="preload" as="font" href="fonts/Bagel.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="fonts/Jua.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="fonts/Sans.woff2" type="font/woff2" crossorigin>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="딸기 한 층 더! | 딸기 케이크 쌓기 게임">
+  <meta property="og:description" content="대전의 성탄절 케이크 열풍에서 탄생한 딸기 케이크 쌓기 게임. 화면을 누르거나 스페이스바로 층을 맞춰 25층에 도전해 보세요.">
+  <meta property="og:url" content="https://po-mato.github.io/games/2026-12-25/">
+  <meta property="og:image" content="https://po-mato.github.io/games/2026-12-25/art/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="딸기 캐릭터와 크림을 올린 딸기 케이크, 딸기 한 층 더!">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="딸기 한 층 더! | 딸기 케이크 쌓기 게임">
+  <meta name="twitter:description" content="대전의 성탄절 케이크 열풍에서 탄생한 딸기 케이크 쌓기 게임. 화면을 누르거나 스페이스바로 층을 맞춰 25층에 도전해 보세요.">
+  <meta name="twitter:image" content="https://po-mato.github.io/games/2026-12-25/art/share.jpg">
+  <meta name="twitter:image:alt" content="딸기 케이크 25층 쌓기 게임">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://po-mato.github.io/games/2026-12-25/#page","name":"딸기 한 층 더!","url":"https://po-mato.github.io/games/2026-12-25/","description":"대전의 성탄절 케이크 열풍에서 탄생한 딸기 케이크 쌓기 게임. 화면을 누르거나 스페이스바로 층을 맞춰 25층에 도전해 보세요.","datePublished":"2026-12-26","dateModified":"2026-12-26","temporalCoverage":"2026-12-25","image":"https://po-mato.github.io/games/2026-12-25/art/share.jpg","inLanguage":"ko-KR","isAccessibleForFree":true,"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"일일 프로젝트","item":"https://po-mato.github.io/daily/"},{"@type":"ListItem","position":2,"name":"딸기 한 층 더!","item":"https://po-mato.github.io/games/2026-12-25/"}]},"mainEntity":{"@id":"https://po-mato.github.io/games/2026-12-25/#game"}},{"@type":["VideoGame","WebApplication"],"@id":"https://po-mato.github.io/games/2026-12-25/#game","name":"딸기 한 층 더!","url":"https://po-mato.github.io/games/2026-12-25/","description":"대전의 성탄절 케이크 열풍에서 탄생한 딸기 케이크 쌓기 게임. 화면을 누르거나 스페이스바로 층을 맞춰 25층에 도전해 보세요.","inLanguage":"ko-KR","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","genre":"캐주얼","playMode":"https://schema.org/SinglePlayer","image":"https://po-mato.github.io/games/2026-12-25/art/share.jpg","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}]}</script>
+  <link rel="preload" href="art/town.svg" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script type="module">import{startDetailViews}from"./views.js";startDetailViews()</script>
+  <script type="module" src="app.js"></script>
+</head>
+<body data-screen="menu">
+  <svg width="0" height="0" id="icons" aria-hidden="true"><defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12h16M12 4l-8 8 8 8"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12c3-5 6.5-7 10-7s7 2 10 7c-3 5-6.5 7-10 7S5 17 2 12Z"/><circle cx="12" cy="12" r="3.1"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor" stroke-width="2.7"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 5q6-2 10 1 4-3 10-1v14q-6-2-10 1-4-3-10-1Zm10 1v14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2 5M4 5v7h7"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 12v9h16v-9"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 6 1 7-6-3-6 3 1-7-5-6 7-1Z" fill="#ffcb35"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 6H2q1 8 7 7M17 6h5q-1 8-7 7M12 16v3M7 21h10"/><path d="M6 3h12q0 13-6 13T6 3Z" fill="#ffcd3d"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><path d="M6 8c0-7 12-7 12 0 0 4-6 4-6 7" stroke-width="3.2"/><circle cx="12" cy="20" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V4a2 2 0 0 1 4 0v6c1-2 3-2 4 0q2-1 3.5 1Q22 11 22 14q0 4-3 8H10L3 14q-.5-4 5-1Z" fill="#fff5d5" stroke-width="1.8"/></symbol>
+  </defs></svg>
+  <div class="bakery" aria-hidden="true">
+    <div class="town"></div><div class="snow"></div><div class="cloth"></div><div class="awning"></div>
+  </div>
+  <header class="bar">
+    <a class="home" href="https://po-mato.github.io/daily/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-back"/></svg>일일 프로젝트</a>
+    <a class="views" data-daily-work="games-2026-12-25" href="/privacy/#daily-views" aria-label="누적 조회수 집계 기준"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-eye"/></svg><span data-daily-value>—</span></a>
+    <button class="round" id="sound" title="효과음 끄기" aria-label="효과음" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-volume"/></svg></button>
+    <button class="round" id="help" aria-label="게임 방법" title="게임 방법" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-help"/></svg></button>
+    <button class="round" id="pause" aria-label="잠시 멈추기" title="잠시 멈추기" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause"/></svg></button>
+  </header>
+  <main>
+    <section id="menu" aria-labelledby="title">
+      <div id="mast">
+        <div class="ticket"><span>대전</span><time datetime="2026-12-25">2026. 12. 25</time></div>
+        <h1 id="title"><span class="one" data-type="딸기">딸기</span> <span class="two" data-type="한 층 더!">한 층 더!</span></h1>
+        <p class="tag">타이밍을 맞춰 <strong>딸기 케이크 25층</strong>을 쌓아 보세요!</p>
+      </div>
+      <div class="dessert">
+        <img src="art/cake.webp" srcset="art/mini.webp 700w, art/cake.webp 1260w" sizes="(orientation: portrait) min(88vw, 40svh), (max-height: 670px) 46vw, min(49vw, 628px)" fetchpriority="high" width="1260" height="1314" alt="생크림과 초코 시트 사이에 딸기를 채우고 웃는 딸기를 올린 케이크">
+      </div>
+      <div id="choose">
+        <button id="start" class="primary" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg>게임 시작</button>
+        <div class="scoreboard"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cup"/></svg>최고 기록 <strong id="record">0층</strong></div>
+      </div>
+      <noscript>게임을 하려면 자바스크립트를 켜 주세요.</noscript>
+    </section>
+    <section id="play" aria-label="딸기 케이크 쌓기" hidden>
+      <div id="hud">
+        <div class="floors"><b id="floors">0</b><span>층</span></div>
+        <div id="goal">목표 25층</div>
+        <div id="streak" aria-label="연속 정확히 맞춘 횟수">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <canvas id="board" role="button" tabindex="0" aria-label="케이크 한 층 놓기" aria-describedby="hint" width="480" height="680"></canvas>
+      <div class="hit" id="hit" aria-hidden="true"></div>
+      <div id="hint"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-hand"/></svg><span>화면을 누르거나 스페이스바로 놓기</span></div>
+      <span class="sr" id="announce" role="status"></span>
+    </section>
+  </main>
+  <footer id="footer">
+    <button id="story-button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg>오늘의 이야기</button>
+    <button id="guide" aria-haspopup="dialog">게임 방법 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-out"/></svg></button>
+  </footer>
+  <dialog id="story" aria-labelledby="story-title">
+    <button class="round close" aria-label="닫기"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+    <img src="art/berry.png" class="fruit" alt="" width="64" height="64">
+    <h2 id="story-title">성탄절, 대전의 긴 줄</h2>
+    <p>2026년 12월 25일 아침, 대전 중구 성심당 앞에는 크리스마스 케이크를 사러 온 사람들의 줄이 길게 이어졌어요.</p>
+    <p>딸기와 크림을 켜켜이 올린 케이크를 보며 생각했어요. 기다리는 줄만큼 높이 쌓으면 몇 층이 될까요?</p>
+    <p>그래서 성탄절 날짜를 따서 목표를 25층으로 정했어요. 배경에서는 한빛탑과 엑스포다리도 찾아보세요.</p>
+    <nav aria-label="12월 25일 보도">
+      <a href="https://www.yna.co.kr/view/AKR20261225037000063" target="_blank" rel="noreferrer">연합뉴스 · 대전 성탄절 풍경 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-out"/></svg></a>
+      <a href="https://www.hankyung.com/article/2026122522267" target="_blank" rel="noreferrer">한국경제 · 새벽부터 이어진 대기 줄 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-out"/></svg></a>
+    </nav>
+    <p class="note">12월 25일 일일 프로젝트 · 12월 26일 공개<br>보도에서 착안해 만든 비공식 창작 게임입니다.</p>
+  </dialog>
+  <dialog id="rules" aria-labelledby="rules-title">
+    <button class="round close" aria-label="닫기"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+    <h2 id="rules-title">게임 방법</h2>
+    <ol>
+      <li><b>한 번에 한 층씩</b>좌우로 움직이는 케이크가 아래층과 겹칠 때 화면을 누르세요. 스페이스바나 Enter도 쓸 수 있어요.</li>
+      <li><b>가운데를 노려요</b>튀어나온 부분은 잘리고, 전혀 겹치지 않으면 끝나요. 가운데에 맞으면 폭을 그대로 지켜요.</li>
+      <li><b>딸기 3개를 모아요</b>세 번 연속 가운데를 맞추면 크림이 잘려 나간 폭을 일부 채워 줘요. 25층 뒤에도 계속 쌓을 수 있어요.</li>
+    </ol>
+    <p class="note">일시정지는 P 또는 Esc 키로도 할 수 있어요. 최고 기록은 이 브라우저에만 저장돼요.</p>
+    <button class="primary" id="understood">알겠어요</button>
+  </dialog>
+  <dialog id="rest" class="result" aria-labelledby="rest-title">
+    <h2 id="rest-title">잠시 멈췄어요</h2>
+    <p class="note" id="paused-at"></p>
+    <button class="primary" id="resume"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg>계속 쌓기</button>
+    <button class="secondary" id="leave">처음 화면으로</button>
+  </dialog>
+  <dialog class="result" id="finish" aria-labelledby="finish-title">
+    <img src="art/berry.png" class="fruit" alt="" width="72" height="72">
+    <h2 id="finish-title">오늘의 케이크</h2>
+    <p id="total"></p>
+    <p class="result-note" id="detail"></p>
+    <div class="medal"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cup"/></svg><b id="best"></b></div>
+    <button class="primary" id="again"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-retry"/></svg>다시 쌓기</button>
+    <button class="primary" id="more" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg>계속 쌓기</button>
+    <div class="extras">
+      <button id="save" class="secondary"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-save"/></svg>기록 저장</button>
+      <button id="share" class="secondary"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-share"/></svg>공유하기</button>
+    </div>
+    <label id="manual" hidden>기록과 링크를 복사하세요<textarea rows="3" readonly></textarea></label>
+    <button class="text" id="return">처음 화면으로</button>
+    <p role="status" id="share-status"></p>
+  </dialog>
+  <dialog class="result" id="download" aria-labelledby="save-title">
+    <button class="round close" aria-label="닫기"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+    <h2 id="save-title">나의 케이크</h2>
+    <img id="card" alt="완성한 케이크와 이번 게임 기록">
+    <a id="file" class="primary" download="딸기-한-층-더.png"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-save"/></svg>PNG 내려받기</a>
+    <p class="note">휴대폰에선 그림을 길게 눌러 저장할 수도 있어요.</p>
+  </dialog>
+</body>
+</html>
