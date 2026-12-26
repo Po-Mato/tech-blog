@@ -188,3 +188,50 @@
  .sections a{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.fill-bar:after{transition:none}}
+/* The five destinations fit in one row on phone and desktop. */
+.sections [data-view="flight"]{color:#ffe29c;gap:5px}
+.sections [data-view="flight"][aria-current],.sections [data-view="flight"]:hover{color:#fff4ad}
+.sections [data-view="flight"][aria-current]:after{background:currentColor}
+.sections [data-view="flight"] .icon{width:1.17em;height:1.17em}
+#quick-flight{color:#ffe099;font-weight:590}
+#quick-flight:hover{color:#fff1c4}
+@media(max-width:1120px) and (min-width:761px){
+  .mast-inner{gap:14px}.mast nav{gap:13px}
+  .mast nav .about span,.mast #share span{display:none}
+  .mast nav .about,.mast #share{width:34px;padding:0;border:0}
+  .sections{gap:19px}.sections a{font-size:14px}
+}
+@media(max-width:952px) and (min-width:761px){
+  .mast time span{display:none}.sections{gap:15px}
+  .mast-inner{gap:10px}.mast nav{gap:8px}
+  .mast-inner.many time{display:none}
+}
+@media(max-width:855px) and (min-width:761px){.mast time{display:none}}
+@media(max-width:760px){
+  .sections{justify-content:space-between;gap:0}
+  .sections a{font-size:clamp(13px,3.6vw,15px)}
+  .captions{display:grid;grid-template-columns:auto auto;gap:2px 10px}
+  .captions button{justify-content:flex-start;min-height:36px}
+}
+@media(max-width:454px){
+  .sections .nav-wide{display:none}
+  .captions{font-size:12px;grid-template-columns:auto auto}
+  .captions button{gap:4px;min-height:39px}
+  .captions button[data-about]{font-size:11px}
+  .captions button:not([data-about]) .icon:last-child{display:none}
+}
+@media(max-width:354px){
+  .sections a{font-size:12px}.sections [data-view="flight"]{gap:3px}
+  .captions{gap:0 5px}
+}
+@media(min-width:521px) and (max-height:496px) and (max-width:760px){
+  .sections{gap:15px;max-width:none;justify-content:space-evenly}
+  .sections .nav-wide{display:none}
+  .sections a{font-size:12px}
+  .mast time{display:none}
+  .mast nav{gap:5px}
+}
+@media(min-width:521px) and (max-width:615px) and (max-height:496px){
+  .sections{gap:7px}.sections .icon{display:none}.mast-inner{gap:6px}
+  .mast-inner.many .views{font-size:11px}
+}

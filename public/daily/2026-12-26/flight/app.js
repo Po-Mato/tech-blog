@@ -1,0 +1,412 @@
+import {dayTitle,windName,display} from "../model.js";
+import {buildPanel,icon} from "./panel.js";
+import {journal,alternate,$,fill,digits,number} from "./journal.js";
+import {liveries,logbook,progress,recordFlight} from "./pilot.js";
+import {missions,parseRoute,routeHash,routeFor,fromStation,flightName,weatherText} from "./missions.js";
+import {makeCourse,keyFor} from "./course.js";
+import {viewSize,frameView} from "./view.js";
+import {begin,pulse,results,stepFrame} from "./simulation.js";
+import {overlays} from "./effects.js";
+import {soundscape} from "./audio.js";
+import {controls} from "./controls.js";
+
+export function flight({stations,go,find,tease,remember,atMap}){
+  const root=document.getElementById("flight-app");
+  buildPanel(root);
+  const stage=$("stage"),audio=soundscape(),book=logbook(),pilot=book.data;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  const ui=journal({stations,book,select,paint});
+  const fx=overlays($("air"));
+  const color=()=>liveries[pilot.skin];
+  const active=()=>state==="play"||state==="count";
+  let open=false,state="lobby",chosen,course,run,story,custom,next;
+  let size,view,gfx,rendererId=0,loading=false,loaded=false,painting=false;
+  let raf=0,visible=true,dirty=true,frameTime,elapsed=0,clock=0,lastTick=0,notice=0;
+  let graphicsScale=1,samples=0,startSample=0,trace=null;
+  const isolated=[];
+  const control=controls(stage,{state:()=>state,view:()=>view,run:()=>run,boost,halt,resume,skip,home});
+  function listen(el,fn){$(el).onclick=fn}
+  function save(){book.save();$("storage").hidden=book.stored()}
+  function sounds(){
+    for(const el of [$("audio"),$("in-audio")]){
+      const label=pilot.sound?"소리 끄기":"소리 켜기";
+      el.title=label;el.setAttribute("aria-label",label);el.setAttribute("aria-pressed",pilot.sound);
+      el.innerHTML=icon(pilot.sound?"sound":"mute");
+    }
+  }
+  function sound(on){
+    pilot.sound=audio.toggle(on);sounds();
+    if(on&&!pilot.sound){
+      if(active())message("소리를 재생할 수 없어요.");else tease("소리를 재생할 수 없어요.");
+    }
+  }
+  function switchSound(){
+    sound(!pilot.sound);audio.event({type:"switch"});save();
+    if(active())stage.focus({preventScroll:true});
+  }
+  function ready(){
+    const waiting=!loaded||!course?.weather;
+    $("start").disabled=waiting;$("practice").disabled=waiting;
+    $("start").querySelector("span").textContent=loaded?"비행 시작":"출발 준비 중";
+  }
+  function replaceSurface(){
+    const old=$("world"),copy=old.cloneNode(false);
+    copy.removeAttribute("width");copy.removeAttribute("height");
+    old.removeEventListener("webglcontextlost",lost);
+    old.replaceWith(copy);return copy;
+  }
+  function lost(e){
+    e.preventDefault();
+    if(open)void prepare(true);
+  }
+  function release(){
+    rendererId++;loading=false;loaded=false;
+    if(gfx){
+      const isGl=gfx.kind==="webgl";
+      const canvas=$("world");
+      const gl=isGl?canvas.getContext("webgl2"):null;
+      try{gfx.dispose()}catch{/* A lost context may already be detached. */}
+      gfx=null;replaceSurface();
+      if(gl&&!gl.isContextLost())gl.getExtension("WEBGL_lose_context")?.loseContext();
+    }
+    delete stage.dataset.renderer;
+  }
+  async function prepare(flat=false){
+    if(flat){
+      halt();release();replaceSurface();
+    }
+    if(gfx||loading||!open)return;
+    const id=++rendererId;
+    const alive=()=>open&&id===rendererId;
+    loading=true;loaded=false;ready();
+    fill("status","");
+    try{
+      const canvas=$("world");
+      if(flat)throw new Error("2D");
+      const context=canvas.getContext("webgl2",{alpha:false,antialias:true,powerPreference:"high-performance"});
+      if(!context)throw new Error("WebGL unavailable");
+      const {hardware}=await import("./renderer.js");
+      if(!alive())return;
+      canvas.addEventListener("webglcontextlost",lost);
+      gfx=hardware(canvas,context);
+    }catch{
+      if(!alive())return;
+      try{
+        const {software}=await import("./software.js");
+        if(!alive())return;
+        gfx=software(replaceSurface());
+      }catch{
+        if(!alive())return;
+        loading=false;
+        fill("status","비행 화면을 불러오지 못했어요. 다시 시도해 주세요.");
+        $("start").disabled=false;$("start").querySelector("span").textContent="다시 불러오기";
+        return;
+      }
+    }
+    if(!alive())return;
+    loading=false;loadScene();
+  }
+  function loadScene(){
+    if(!gfx||!course)return;
+    try{
+      gfx.load(course,color());
+      graphicsScale=1;
+      resize();render();
+      if(!gfx)return;
+      loaded=true;stage.dataset.renderer=gfx.kind;
+      ready();wake();
+    }catch{
+      if(gfx?.kind==="webgl")void prepare(true);
+      else fill("status","비행 화면을 준비할 수 없습니다.");
+    }
+  }
+  function resize(){
+    const width=stage.clientWidth,height=stage.clientHeight;
+    if(!width||!height)return;
+    size=viewSize(width,height);
+    view=frameView(size,run?.x,run?.y,run?"play":"lobby");
+    dirty=true;
+  }
+  function render(){
+    if(!gfx||!size||!open)return;
+    view=frameView(size,run?.x,run?.y,run?"play":"lobby");
+    const maxPixels=gfx.kind==="webgl"?2400000:1450000;
+    const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(maxPixels/(view.width*view.height)));
+    const t=run?.time??(reduced.matches?0:elapsed);
+    try{
+      gfx.frame(view,run,t,pilot.ghost?trace:null,Math.max(.59,ratio*graphicsScale));
+      fx.frame(view,run,color(),Math.min(2,ratio),!reduced.matches);
+      dirty=false;
+    }catch(error){
+      if(gfx?.kind==="webgl")void prepare(true);
+      else throw error;
+    }
+  }
+  function wake(){
+    if(!raf&&open&&gfx&&!document.hidden)raf=requestAnimationFrame(animate);
+  }
+  function stop(){
+    cancelAnimationFrame(raf);raf=0;frameTime=undefined;
+  }
+  function budget(timestamp){
+    if(!samples){startSample=timestamp;samples=1;return}
+    if(timestamp-startSample<2250){samples++;return}
+    const rate=1000*samples/(timestamp-startSample);
+    if(rate<33&&graphicsScale>.54)graphicsScale=Math.max(.53,graphicsScale*.83);
+    else if(rate>55&&graphicsScale<1)graphicsScale=Math.min(1,graphicsScale+.057);
+    samples=0;
+  }
+  function animate(timestamp){
+    raf=0;
+    if(!open||!gfx||document.hidden)return;
+    const delta=frameTime===undefined?0:Math.max(0,(timestamp-frameTime)*.001);
+    const idle=state==="lobby";
+    if(idle&&!dirty&&(!visible||reduced.matches)){frameTime=undefined;return}
+    if(!dirty&&idle&&delta<.04){wake();return}
+    frameTime=timestamp;
+    if(idle)elapsed+=Math.min(.1,delta);
+    if(state==="count"){
+      clock-=Math.min(delta,.1);
+      if(clock<=0)skip();else tick();
+    }else if(state==="play"){
+      if(delta>.7){halt();return}
+      budget(timestamp);
+      stepFrame(run,control.read(),delta);
+      for(const e of run.signals.splice(0)){
+        fx.add(run,e);audio.event(e);
+        if(e.type==="pulse")message("집중 비행 · 1회 보호");
+        else if(e.type==="ready")message("집중 충전 완료");
+        else if(e.type==="restore")message("연습용 열 보충");
+      }
+      audio.update(run);meters();
+      if(notice&&run.elapsed>=notice){notice=0;$("notice").hidden=true}
+    }
+    if(dirty||idle||state==="play")render();
+    if(state==="play"&&run.status!=="flying")finish();
+    if(active()||idle&&visible&&!reduced.matches)wake();
+  }
+  function switchState(value){
+    state=value;stage.dataset.screen=state;
+    $("home").hidden=state!=="lobby";
+    $("instruments").hidden=!active();
+    $("counting").hidden=state!=="count";
+    $("break").hidden=state!=="pause";
+    $("end").hidden=state!=="end";
+    document.body.classList.toggle("f-active",state!=="lobby");
+    if(state==="lobby"){
+      for(const el of isolated.splice(0))el.inert=false;
+    }else if(!isolated.length){
+      for(let node=stage;node&&node!==document.body;node=node.parentElement){
+        for(const el of node.parentElement.children){
+          if(el===node||el.inert||el.matches("script,link,dialog,style"))continue;
+          el.inert=true;isolated.push(el);
+        }
+      }
+    }
+    samples=0;frameTime=undefined;
+    resize();wake();
+  }
+  function select(route,update=true){
+    if(!open||state!=="lobby")return;
+    chosen=route;
+    if(chosen.index>=0)story=route;else custom=route;
+    course=makeCourse(stations,route);
+    ui.lobby(course);ready();
+    loadScene();
+    if(update){remember();audio.event({type:"switch"})}
+  }
+  function paint(index){
+    if(liveries[index]?.count>progress(pilot).count||!liveries[index])return;
+    pilot.skin=index;save();ui.lobby(course);loadScene();
+    audio.event({type:"switch"});
+  }
+  function meters(){
+    const c=run.course,w=c.weather;
+    const ratio=run.distance/c.length;
+    fill("count",run.caught);
+    fill("goal","/ "+c.rings.length+(run.caught>=c.need?" ✓":""));
+    $("goal").classList.toggle("met",run.caught>=c.need);
+    fill("score",number(run.score));
+    fill("chain",run.chain>=2?run.chain+" 연속":"");
+    fill("left",Math.ceil(run.energy)+"%");
+    $("energy").style.transform="scaleX("+(run.energy/100)+")";
+    $("energy").parentElement.classList.toggle("low",run.energy<=23);
+    $("completion").style.transform="scaleX("+ratio+")";
+    $("completion").nextElementSibling.style.left=(ratio*100)+"%";
+    const ready=run.focus>=100&&run.boost===0;
+    const meter=$("boost");
+    meter.style.setProperty("--charge",run.focus+"%");
+    meter.setAttribute("aria-disabled",!ready);
+    meter.classList.toggle("engaged",run.boost>0);
+    const label=ready?"집중":run.boost>0?Math.ceil(run.boost)+"초":Math.floor(run.focus)+"%";
+    const caption=meter.querySelector("span");
+    if(caption.textContent!==label)caption.textContent=label;
+    const direction=Math.abs(w.cross)<.7?"":run.wind>0?" →":" ←";
+    fill("flow",windName(w.dir)+" "+display(w.speed,"m/s")+direction);
+    fill("distance-title",(run.practice?"연습 · ":"")+(c.quick?dayTitle(c.route.day):"임무 "+digits(c.index+1))+" · "+Math.floor(ratio*100)+"%");
+  }
+  function message(text){
+    fill("notice",text);$("notice").hidden=false;notice=run.elapsed+1.23;
+  }
+  function boost(){
+    if(state!=="play")return;
+    if(!pulse(run)&&run.boost===0)message("집중 충전 중 · "+Math.floor(run.focus)+"%");
+    stage.focus({preventScroll:true});
+  }
+  function start(practice=false){
+    if(!loaded){void prepare();return}
+    if(!course.weather)return;
+    if(pilot.sound)sound(true);
+    ui.hideAll();control.reset();fx.reset();
+    run=begin(course,{practice});
+    trace=pilot.records[keyFor(course)]?.trace||null;
+    const {station,hour,weather,need}=course;
+    fill("at",station.name+" "+hour+"시 · "+display(weather.air,"°C"));
+    fill("how",(practice?"연습 · ":"")+"드래그 또는 방향키로 조종 · 고리 "+need+"개 통과");
+    fill("aim",course.title+" · 고리 "+need+"개 통과 후 완주");
+    notice=0;$("notice").hidden=true;
+    meters();
+    switchState("count");
+    render();clock=2.96;lastTick=0;tick();
+    stage.focus({preventScroll:true});
+  }
+  function tick(){
+    const value=Math.ceil(clock);
+    if(value===lastTick)return;
+    lastTick=value;fill("tick",value);
+    audio.event({type:"tick"});
+  }
+  function skip(){
+    if(state!=="count")return;
+    switchState("play");
+    stage.focus({preventScroll:true});
+    audio.event({type:"tick",go:true});
+  }
+  function halt(){
+    if(!open||!active())return;
+    control.reset();audio.silence();
+    switchState("pause");
+    $("ghost").setAttribute("aria-pressed",pilot.ghost);
+    $("break").scrollTop=0;
+    $("resume").focus({preventScroll:true});
+  }
+  function resume(){
+    if(state!=="pause"||!loaded)return;
+    if(pilot.sound)sound(true);
+    clock=1;lastTick=0;control.reset();
+    fill("how",weatherText(course.weather));
+    switchState("count");tick();stage.focus({preventScroll:true});
+  }
+  function finish(){
+    control.reset();audio.silence();
+    const result=results(run),entry=recordFlight(pilot,run);
+    if(entry)save();
+    if(course.quick)next=alternate(course);
+    else if(course.index<missions.length-1)next=routeFor(course.index+1);
+    else next=entry?.after.count<missions.length?routeFor(entry.after.next):null;
+    ui.receipt(run,result,entry,next);
+    audio.event({type:result.clear?"win":"finish"});
+    switchState("end");
+    $("end").scrollTop=0;
+    $("end-title").focus({preventScroll:true});
+  }
+  function home(focus=true){
+    control.reset();audio.silence();
+    fx.reset();run=null;trace=null;
+    switchState("lobby");ui.lobby(course);ready();
+    if(focus)$("start").focus({preventScroll:true});
+  }
+  function forward(){
+    const {practice}=run,cleared=results(run).clear;
+    if(practice){start(false);return}
+    if(!cleared){start(true);return}
+    home(false);
+    if(next){select(next);$("start").focus({preventScroll:true})}
+    else ui.log(course);
+  }
+  function portrait(){
+    // The WebGL drawing buffer is ephemeral. Copy the selected craft and
+    // scenery synchronously, then restore the frozen game before painting.
+    const canvas=document.createElement("canvas");
+    canvas.width=1080;canvas.height=570;
+    const v=frameView(viewSize(canvas.width,canvas.height),0,0,"lobby");
+    try{
+      gfx.frame(v,null,.31,null,1);
+      canvas.getContext("2d").drawImage($("world"),0,0);
+      return canvas;
+    }finally{render()}
+  }
+  async function exportFlight(){
+    const flight=run;
+    if(!flight||painting)return;
+    painting=true;$("export").disabled=true;fill("file-note","기록 카드를 만들고 있어요.");
+    try{
+      const [{flightCard}]=await Promise.all([import("./flight-card.js"),document.fonts.ready]);
+      if(flight!==run||state!=="end")return;
+      await flightCard(flight,color(),portrait());
+      if(flight===run)fill("file-note","QR이 있는 기록 카드 저장을 요청했어요.");
+    }catch{
+      if(flight===run)fill("file-note","기록 카드를 저장하지 못했어요. 다시 시도해 주세요.");
+    }finally{painting=false;$("export").disabled=false}
+  }
+  function map(){
+    if(state!=="lobby")home(false);
+    go({id:chosen.id,hour:chosen.hour,metric:1,day:chosen.day});
+  }
+  function onVisibility(){
+    if(document.hidden){halt();stop();audio.silence()}
+    else {resize();wake()}
+  }
+  function onResize(){if(open){resize();wake()}}
+  const resizeObserver=new ResizeObserver(onResize);
+  const visibilityObserver=new IntersectionObserver(entries=>{
+    visible=entries.at(-1).isIntersecting;
+    if(visible)wake();
+  });
+  function enter(hash){
+    open=true;visible=true;
+    if(state!=="lobby")home(false);
+    ui.hideAll();control.enable();
+    window.addEventListener("blur",halt);
+    window.addEventListener("pagehide",halt);
+    window.addEventListener("resize",onResize);
+    document.addEventListener("visibilitychange",onVisibility);
+    reduced.addEventListener("change",onResize);
+    resizeObserver.observe(stage);visibilityObserver.observe(stage);
+    const route=parseRoute(hash,stations,progress(pilot).next);
+    sounds();select(route,false);void prepare();
+  }
+  function close(){
+    if(!open)return;
+    open=false;
+    control.off();ui.hideAll();
+    window.removeEventListener("blur",halt);
+    window.removeEventListener("pagehide",halt);
+    window.removeEventListener("resize",onResize);
+    document.removeEventListener("visibilitychange",onVisibility);
+    reduced.removeEventListener("change",onResize);
+    resizeObserver.disconnect();visibilityObserver.disconnect();
+    run=null;trace=null;switchState("lobby");stop();release();audio.dispose();
+    fx.reset();
+  }
+  listen("audio",switchSound);listen("in-audio",switchSound);
+  listen("guide",()=>ui.show("help"));listen("in-guide",()=>ui.show("help"));
+  listen("journal",()=>ui.log(course));listen("chooser",()=>ui.log(course));listen("hangar",ui.paintOptions);
+  listen("story",()=>select(story??routeFor(progress(pilot).next)));
+  listen("free",()=>select(custom??fromStation(chosen??atMap())));
+  listen("prev",()=>select(routeFor(course.index-1)));listen("next",()=>select(routeFor(course.index+1)));
+  listen("place",()=>find({title:"비행할 지점 선택",current:chosen.id,
+    view:{day:chosen.day,hour:chosen.hour,metric:1},done:id=>select({...chosen,id})}));
+  $("hour").onchange=()=>select({...chosen,hour:+$("hour").value});
+  $("day").onchange=()=>select({...chosen,day:$("day").value});
+  listen("start",()=>start());listen("practice",()=>start(true));
+  listen("skip",skip);listen("pause",halt);listen("resume",resume);
+  listen("boost",boost);listen("retry",()=>start(run.practice));listen("again",()=>start(run.practice));
+  listen("ghost",()=>{pilot.ghost=!pilot.ghost;$("ghost").setAttribute("aria-pressed",pilot.ghost);save();render()});
+  listen("leave",()=>home());listen("homeward",()=>home());
+  listen("continue",forward);listen("view-map",map);listen("atlas",map);listen("export",exportFlight);
+  return {
+    open:enter,close,hash:()=>routeHash(chosen),
+    text:()=>"한파 비행대 · "+course.title+" · "+flightName(course.station,chosen)+(course.weather?" · "+course.weather.desc:"")
+  };
+}

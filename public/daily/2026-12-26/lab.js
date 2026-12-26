@@ -116,6 +116,7 @@ export function lab({stations,find,go,remember,tease,atMap}){
     $("source").href=observation(state.day,state.hour);
     document.getElementById("source-now").href=$("source").href;
     document.getElementById("station-link").href=$("source").href;
+    $("fly").href="#flight/s/"+state.id+"/"+(state.day==="now"?26:25)+"/"+state.hour;
     say("actual-air",degree(row?.[0]));say("actual-speed",breeze(row?.[2]));say("actual-feel",degree(row?.[1]));
     say("direction",windName(row?.[3])||"풍속");
     const ok=available(row),near=site[opposite()][state.hour]?.[2];

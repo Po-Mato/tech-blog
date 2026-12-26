@@ -195,3 +195,7 @@
   .mast nav{gap:13px}.mast nav .about span{display:none}
   .mast-inner.many time span{display:none}
 }
+.lab-note>div{display:flex;align-items:center;gap:17px}
+#lab-fly{display:flex;align-items:center;gap:5px;min-height:40px;white-space:nowrap;font-weight:630;color:#ffe29c}
+#lab-fly:hover{color:#ffedbb}.lab-missing #lab-fly{display:none}
+@media(max-width:395px){.lab-note button{font-size:13px}}
