@@ -91,8 +91,8 @@ export function replay({stations,projection,find,go,remember,tease}){
     put("station",station.name);put("unit",time(hour)+" "+topic);
     put("prev-val",read(station.prev[hour]?.[metric]));put("now-val",read(station.now[hour]?.[metric]));
     press("prev-day",day==="prev");press("now-day",day==="now");
-    $("prev-day").setAttribute("aria-label","25일 "+time(hour)+" "+read(station.prev[hour]?.[metric])+" 선택");
-    $("now-day").setAttribute("aria-label","26일 "+time(hour)+" "+read(station.now[hour]?.[metric])+" 선택");
+    $("prev-day").setAttribute("aria-description",time(hour)+" "+topic+" 선택");
+    $("now-day").setAttribute("aria-description",time(hour)+" "+topic+" 선택");
     const diff=difference(station,hour,metric);
     put("diff",diff==null?"한쪽 기록이 없어 비교할 수 없어요.":diff===0?"두 날의 관측값이 같아요.":"26일이 "+deltaPhrase(diff)+".");
     $("diff").classList.toggle("up",diff>0);
@@ -134,8 +134,8 @@ export function replay({stations,projection,find,go,remember,tease}){
         const begin=point(a),end=point(b);
         const line="--a:"+begin.toFixed(3)+"%;--b:"+end.toFixed(3)+"%;";
         const change=(d>0?"+":"")+display(d,"°");
-        const name=s.name+" · 25일 "+read(a)+", 26일 "+read(b)+", 차이 "+delta(d)+" · 지도에서 보기";
-        return '<button data-place="'+s.id+'" aria-label="'+name+'"><b>'+s.name+'</b>'+
+        const note=measure+" · 25일, 26일, 차이 순 · 지도에서 보기";
+        return '<button data-place="'+s.id+'" aria-description="'+note+'"><b>'+s.name+'</b>'+
           '<span class="r-points" style="'+line+'" aria-hidden="true"><i></i><i></i></span>'+
           '<span>'+display(a,"°")+'</span><span>'+display(b,"°")+'</span>'+
           '<strong class="'+(d>0?"warmer":d<0?"cooler":"")+'">'+change+'</strong></button>';

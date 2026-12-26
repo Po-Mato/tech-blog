@@ -65,7 +65,7 @@ export async function createMap(data,choose,nearby){
       const node=marker(id),val=read(byId.get(id));
       node.hidden=false;node.classList.toggle("chosen",id===place.id);
       node.lastChild.textContent=display(val,"°");
-      node.setAttribute("aria-label",byId.get(id).name+" "+kind(state.metric)+" "+(val==null?"기록 없음":display(val,"°C")));
+      node.setAttribute("aria-description",kind(state.metric)+(val==null?" 기록 없음":" · 섭씨"));
       node.setAttribute("aria-pressed",String(id===place.id));
     }
     const origin=sheet.getBoundingClientRect();

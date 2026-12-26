@@ -1,6 +1,6 @@
 import {missions} from "./missions.js";
 import {keyFor} from "./course.js";
-import {packed,results} from "./simulation.js";
+import {packed,results} from "./simulation.js?v=5";
 
 const STORE="coldmap.sky.26.v1";
 const KEEP_FREE=40;
@@ -64,7 +64,7 @@ export function logbook(){
   return {data,save,stored:()=>stored};
 }
 export function recordFlight(pilot,run){
-  if(run.status==="flying"||run.practice)return null;
+  if(run.status==="flying"||run.practice||run.demo)return null;
   const key=keyFor(run.course),old=pilot.records[key];
   const {score,clear,stars}=results(run);
   const before=progress(pilot);

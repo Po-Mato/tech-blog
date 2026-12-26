@@ -1,8 +1,8 @@
 import {dayTitle,time,display,windName,observation} from "../model.js";
-import {icon,stars} from "./panel.js";
+import {icon,stars} from "./panel.js?v=5";
 import {missions,chapters,flightName,routeFor,routeHash,weatherText,parseRoute,conditions} from "./missions.js";
 import {keyFor,goalValue} from "./course.js";
-import {progress,liveries} from "./pilot.js";
+import {progress,liveries} from "./pilot.js?v=5";
 
 export const $=name=>document.getElementById("f-"+name);
 export const number=n=>n.toLocaleString("ko-KR");
@@ -10,6 +10,15 @@ export const digits=n=>String(n).padStart(2,"0");
 export function fill(name,value){
   const e=$(name);
   if(e.textContent!==String(value))e.textContent=value;
+}
+function prose(name,text){
+  const parts=text.split(/([−+]?\d+\.\d+\s*(?:m\/s|m|도|°C|cm|초|%))/g);
+  $(name).replaceChildren(...parts.map((segment,i)=>{
+    if(!(i%2))return segment;
+    const span=document.createElement("span");
+    span.className="f-numeric";span.textContent=segment;
+    return span;
+  }));
 }
 const starRow=n=>'<span class="f-stars" role="img" aria-label="별 '+n+'개">'+stars(n)+'</span>';
 function specimen({body,stripe,accent,glass}){
@@ -112,12 +121,11 @@ export function journal({stations,book,select,paint}){
       for(const option of $("hour").options){
         const valid=!!conditions(station,{...route,hour:+option.value});
         option.textContent=digits(+option.value)+"시"+(valid?"":" –");
-        option.setAttribute("aria-label",+option.value+"시"+(valid?"":" 기록 없음"));
+        option.setAttribute("aria-description",valid?"관측 기록 있음":"관측 기록 없음");
       }
     }else{
       fill("m-id",digits(index+1));
       fill("m-name",c.title);
-      $("chooser").setAttribute("aria-label",digits(index+1)+" "+c.title+" · 전체 임무에서 선택");
       $("prev").disabled=index===0;
       $("next").disabled=index===missions.length-1;
     }
@@ -126,6 +134,7 @@ export function journal({stations,book,select,paint}){
     $("wind").innerHTML=w?icon("wind")+windName(w.dir)+" "+display(w.speed,"m/s"):"";
     $("readings").hidden=!w;
     $("actions").hidden=!w;
+    $("demo").hidden=!w;
     $("nodata").hidden=!!w;
     if(!w){
       const valid=Array.from({length:24},(_,i)=>({...route,hour:i})).filter(r=>conditions(station,r));
@@ -134,7 +143,7 @@ export function journal({stations,book,select,paint}){
       if(near)fill("near",near.hour+"시 기록 보기");
     }
     fill("section-title",flightName(station,route)+" 관측");
-    fill("report",reportLine(c));
+    prose("report",reportLine(c));
     fill("impact",weatherText(w));
     fill("mission-heading","이번 비행의 목표"+(w?" · 약 "+c.duration+"초":""));
     fill("instructions",!quick?c.ref.lesson:"관측 지점과 시각이 같으면 두 날짜의 고리 배치도 같아요. 날짜를 바꿔 바람의 세기와 기온에 따라 비행이 어떻게 달라지는지 확인하세요.");
@@ -155,8 +164,10 @@ export function journal({stations,book,select,paint}){
     }).join("");
     const unlocked=entry?.unlock;
     fill("achieve",unlocked?unlocked.name+" 도색 개방":r.practice?"연습 결과는 일지에 남지 않아요.":!book.stored()?"이 탭에서만 기록을 유지합니다.":"최대 "+r.bestChain+"연속 · 정중앙 "+r.center+"회 · 충돌 "+r.hits+"회");
-    fill("brief-end",res.clear?reportLine(c):res.reached?"조준점을 따라 고리 "+c.need+"개를 지나세요. 연습 비행으로 속도를 늦출 수 있어요.":"주황 고리를 통과하면 열을 더 많이 보충할 수 있어요. 집중 비행으로 충돌을 한 번 막을 수 있어요.");
+    prose("brief-end",res.clear?reportLine(c):res.reached?"조준점을 따라 고리 "+c.need+"개를 지나세요. 연습 비행으로 속도를 늦출 수 있어요.":"주황 고리를 통과하면 열을 더 많이 보충할 수 있어요. 집중 비행으로 충돌을 한 번 막을 수 있어요.");
     const label=r.practice?"실전 비행":!res.clear?"연습 비행":next?(next.index<0?dayTitle(next.day)+"에 비행":"다음 임무"):"관측 일지";
+    const twin=alternate(c);
+    fill("compare-day",twin?dayTitle(twin.day)+"과 비교":"무풍과 비교");
     fill("continue",label);fill("file-note","");
   }
   return {log,paintOptions,show,hideAll,lobby,receipt};

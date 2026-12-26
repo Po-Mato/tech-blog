@@ -1,14 +1,16 @@
 import {dayTitle,windName,display} from "../model.js";
-import {buildPanel,icon} from "./panel.js";
-import {journal,alternate,$,fill,digits,number} from "./journal.js";
-import {liveries,logbook,progress,recordFlight} from "./pilot.js";
+import {buildPanel,icon} from "./panel.js?v=5";
+import {journal,alternate,$,fill,digits,number} from "./journal.js?v=5";
+import {liveries,logbook,progress,recordFlight} from "./pilot.js?v=5";
 import {missions,parseRoute,routeHash,routeFor,fromStation,flightName,weatherText} from "./missions.js";
 import {makeCourse,keyFor} from "./course.js";
 import {viewSize,frameView} from "./view.js";
-import {begin,pulse,results,stepFrame} from "./simulation.js";
-import {overlays} from "./effects.js";
+import {begin,results} from "./simulation.js?v=5";
+import {tape} from "./tape.js";
+import {demoHash,demoRoute,demonstrate} from "./demo.js";
+import {overlays} from "./effects.js?v=5";
 import {soundscape} from "./audio.js";
-import {controls} from "./controls.js";
+import {controls} from "./controls.js?v=5";
 
 export function flight({stations,go,find,tease,remember,atMap}){
   const root=document.getElementById("flight-app");
@@ -20,11 +22,12 @@ export function flight({stations,go,find,tease,remember,atMap}){
   const color=()=>liveries[pilot.skin];
   const active=()=>state==="play"||state==="count";
   let open=false,state="lobby",chosen,course,run,story,custom,next;
+  let recording,viewer,loadingReview=false,fromReview,pendingDemo=null;
   let size,view,gfx,rendererId=0,loading=false,loaded=false,painting=false;
   let raf=0,visible=true,dirty=true,frameTime,elapsed=0,clock=0,lastTick=0,notice=0;
   let graphicsScale=1,samples=0,startSample=0,trace=null;
   const isolated=[];
-  const control=controls(stage,{state:()=>state,view:()=>view,run:()=>run,boost,halt,resume,skip,home});
+  const control=controls(stage,{state:()=>state,view:()=>view,run:()=>run,boost,halt,resume,skip,home,reviewKey:e=>viewer?.key(e)});
   function listen(el,fn){$(el).onclick=fn}
   function save(){book.save();$("storage").hidden=book.stored()}
   function sounds(){
@@ -46,7 +49,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
   }
   function ready(){
     const waiting=!loaded||!course?.weather;
-    $("start").disabled=waiting;$("practice").disabled=waiting;
+    $("start").disabled=waiting;$("practice").disabled=waiting;$("demo").disabled=waiting;
     $("start").querySelector("span").textContent=loaded?"비행 시작":"출발 준비 중";
   }
   function replaceSurface(){
@@ -85,14 +88,14 @@ export function flight({stations,go,find,tease,remember,atMap}){
       if(flat)throw new Error("2D");
       const context=canvas.getContext("webgl2",{alpha:false,antialias:true,powerPreference:"high-performance"});
       if(!context)throw new Error("WebGL unavailable");
-      const {hardware}=await import("./renderer.js");
+      const {hardware}=await import("./renderer.js?v=5");
       if(!alive())return;
       canvas.addEventListener("webglcontextlost",lost);
       gfx=hardware(canvas,context);
     }catch{
       if(!alive())return;
       try{
-        const {software}=await import("./software.js");
+        const {software}=await import("./software.js?v=5");
         if(!alive())return;
         gfx=software(replaceSurface());
       }catch{
@@ -115,6 +118,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
       if(!gfx)return;
       loaded=true;stage.dataset.renderer=gfx.kind;
       ready();wake();
+      if(pendingDemo===chosen&&state==="lobby"){pendingDemo=null;void preview()}
     }catch{
       if(gfx?.kind==="webgl")void prepare(true);
       else fill("status","비행 화면을 준비할 수 없습니다.");
@@ -129,13 +133,22 @@ export function flight({stations,go,find,tease,remember,atMap}){
   }
   function render(){
     if(!gfx||!size||!open)return;
-    view=frameView(size,run?.x,run?.y,run?"play":"lobby");
+    const review=state==="review",shown=review?viewer.frame():run;
+    view=frameView(size,shown?.x,shown?.y,shown?"play":"lobby");
     const maxPixels=gfx.kind==="webgl"?2400000:1450000;
     const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(maxPixels/(view.width*view.height)));
-    const t=run?.time??(reduced.matches?0:elapsed);
+    const t=shown?.time??(reduced.matches?0:elapsed);
     try{
-      gfx.frame(view,run,t,pilot.ghost?trace:null,Math.max(.59,ratio*graphicsScale));
-      fx.frame(view,run,color(),Math.min(2,ratio),!reduced.matches);
+      const panes=review&&viewer.split();
+      const pixel=review&&!viewer.playing()?ratio:Math.max(.59,ratio*graphicsScale);
+      if(panes){
+        gfx.split(panes,pixel);
+        fx.split(panes,Math.min(2,ratio),!reduced.matches);
+      }else{
+        gfx.frame(view,shown,t,!review&&pilot.ghost?trace:null,pixel);
+        if(review)fx.review(shown,viewer.events());
+        fx.frame(view,shown,color(),Math.min(2,ratio),!reduced.matches);
+      }
       dirty=false;
     }catch(error){
       if(gfx?.kind==="webgl")void prepare(true);
@@ -171,7 +184,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     }else if(state==="play"){
       if(delta>.7){halt();return}
       budget(timestamp);
-      stepFrame(run,control.read(),delta);
+      recording.step(run,control.read(),delta);
       for(const e of run.signals.splice(0)){
         fx.add(run,e);audio.event(e);
         if(e.type==="pulse")message("집중 비행 · 1회 보호");
@@ -181,9 +194,13 @@ export function flight({stations,go,find,tease,remember,atMap}){
       audio.update(run);meters();
       if(notice&&run.elapsed>=notice){notice=0;$("notice").hidden=true}
     }
+    if(state==="review"&&viewer.playing()){
+      budget(timestamp);viewer.tick(Math.min(delta,.11));
+      dirty=true;
+    }
     if(dirty||idle||state==="play")render();
     if(state==="play"&&run.status!=="flying")finish();
-    if(active()||idle&&visible&&!reduced.matches)wake();
+    if(active()||idle&&visible&&!reduced.matches||state==="review"&&viewer.playing())wake();
   }
   function switchState(value){
     state=value;stage.dataset.screen=state;
@@ -192,6 +209,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     $("counting").hidden=state!=="count";
     $("break").hidden=state!=="pause";
     $("end").hidden=state!=="end";
+    $("review").hidden=state!=="review";
     document.body.classList.toggle("f-active",state!=="lobby");
     if(state==="lobby"){
       for(const el of isolated.splice(0))el.inert=false;
@@ -208,6 +226,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
   }
   function select(route,update=true){
     if(!open||state!=="lobby")return;
+    if(update)pendingDemo=null;
     chosen=route;
     if(chosen.index>=0)story=route;else custom=route;
     course=makeCourse(stations,route);
@@ -250,7 +269,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
   }
   function boost(){
     if(state!=="play")return;
-    if(!pulse(run)&&run.boost===0)message("집중 충전 중 · "+Math.floor(run.focus)+"%");
+    if(!recording.focus(run)&&run.boost===0)message("집중 충전 중 · "+Math.floor(run.focus)+"%");
     stage.focus({preventScroll:true});
   }
   function start(practice=false){
@@ -258,6 +277,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     if(!course.weather)return;
     if(pilot.sound)sound(true);
     ui.hideAll();control.reset();fx.reset();
+    viewer?.clear();recording=tape();
     run=begin(course,{practice});
     trace=pilot.records[keyFor(course)]?.trace||null;
     const {station,hour,weather,need}=course;
@@ -283,6 +303,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     audio.event({type:"tick",go:true});
   }
   function halt(){
+    if(state==="review")viewer.pause();
     if(!open||!active())return;
     control.reset();audio.silence();
     switchState("pause");
@@ -310,7 +331,58 @@ export function flight({stations,go,find,tease,remember,atMap}){
     $("end").scrollTop=0;
     $("end-title").focus({preventScroll:true});
   }
+  function leaveReview(){
+    if(run?.demo){home(false);remember();$("demo").focus({preventScroll:true});return}
+    viewer.leave();fx.reset();
+    switchState("end");
+    fromReview.focus({preventScroll:true});
+  }
+  async function reviewModule(){
+    if(viewer)return;
+    const {reviewRoom}=await import("./review.js");
+    viewer??=reviewRoom($("review"),{
+      close:leaveReview,reduced,
+      request:()=>{dirty=true;wake()},
+      follow:hash=>{home(false);go(hash)},
+      launch:()=>{if(run?.demo){home(false);remember();start(false)}}
+    });
+  }
+  async function preview(){
+    const reference=course;
+    try{
+      await reviewModule();
+      if(!open||course!==reference||state!=="lobby")return;
+      const sample=demonstrate(reference);
+      viewer.prepare(sample.run,sample.recording.frames);
+      run=sample.run;recording=sample.recording;
+      control.reset();fx.reset();ui.hideAll();audio.silence();
+      switchState("review");viewer.enter(false);
+    }catch{
+      if(!open||course!==reference)return;
+      if(run?.demo)home(false);
+      remember();tease("시범을 열 수 없어요. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+  async function review(analysis){
+    if(state!=="end"||loadingReview||!recording)return;
+    const current=run;
+    fromReview=$(analysis?"analyze":"rewatch");
+    loadingReview=true;
+    try{
+      await reviewModule();
+      if(state!=="end"||current!==run)return;
+      viewer.prepare(current,recording.frames);
+      fx.reset();switchState("review");
+      viewer.enter(analysis);
+    }catch{
+      if(current===run){
+        if(state==="review")leaveReview();
+        fill("file-note","다시 보기를 열지 못했어요. 잠시 후 다시 시도해 주세요.");
+      }
+    }finally{loadingReview=false}
+  }
   function home(focus=true){
+    viewer?.clear();recording=null;
     control.reset();audio.silence();
     fx.reset();run=null;trace=null;
     switchState("lobby");ui.lobby(course);ready();
@@ -341,7 +413,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     if(!flight||painting)return;
     painting=true;$("export").disabled=true;fill("file-note","기록 카드를 만들고 있어요.");
     try{
-      const [{flightCard}]=await Promise.all([import("./flight-card.js"),document.fonts.ready]);
+      const [{flightCard}]=await Promise.all([import("./flight-card.js?v=5"),document.fonts.ready]);
       if(flight!==run||state!=="end")return;
       await flightCard(flight,color(),portrait());
       if(flight===run)fill("file-note","QR이 있는 기록 카드 저장을 요청했어요.");
@@ -373,7 +445,8 @@ export function flight({stations,go,find,tease,remember,atMap}){
     document.addEventListener("visibilitychange",onVisibility);
     reduced.addEventListener("change",onResize);
     resizeObserver.observe(stage);visibilityObserver.observe(stage);
-    const route=parseRoute(hash,stations,progress(pilot).next);
+    pendingDemo=demoRoute(hash,stations);
+    const route=pendingDemo||parseRoute(hash,stations,progress(pilot).next);
     sounds();select(route,false);void prepare();
   }
   function close(){
@@ -386,6 +459,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     document.removeEventListener("visibilitychange",onVisibility);
     reduced.removeEventListener("change",onResize);
     resizeObserver.disconnect();visibilityObserver.disconnect();
+    viewer?.clear();recording=null;
     run=null;trace=null;switchState("lobby");stop();release();audio.dispose();
     fx.reset();
   }
@@ -399,14 +473,16 @@ export function flight({stations,go,find,tease,remember,atMap}){
     view:{day:chosen.day,hour:chosen.hour,metric:1},done:id=>select({...chosen,id})}));
   $("hour").onchange=()=>select({...chosen,hour:+$("hour").value});
   $("day").onchange=()=>select({...chosen,day:$("day").value});
+  listen("demo",()=>go(demoHash(chosen)));
   listen("start",()=>start());listen("practice",()=>start(true));
   listen("skip",skip);listen("pause",halt);listen("resume",resume);
   listen("boost",boost);listen("retry",()=>start(run.practice));listen("again",()=>start(run.practice));
   listen("ghost",()=>{pilot.ghost=!pilot.ghost;$("ghost").setAttribute("aria-pressed",pilot.ghost);save();render()});
   listen("leave",()=>home());listen("homeward",()=>home());
+  listen("rewatch",()=>review(false));listen("analyze",()=>review(true));
   listen("continue",forward);listen("view-map",map);listen("atlas",map);listen("export",exportFlight);
   return {
-    open:enter,close,hash:()=>routeHash(chosen),
+    open:enter,close,hash:()=>run?.demo?demoHash(chosen):routeHash(chosen),
     text:()=>"한파 비행대 · "+course.title+" · "+flightName(course.station,chosen)+(course.weather?" · "+course.weather.desc:"")
   };
 }

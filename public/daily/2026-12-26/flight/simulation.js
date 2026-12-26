@@ -29,18 +29,20 @@ function approach(input,position,axis){
   if(input.aim)return limit((input.aim[axis]-position)*8.9,-2.92,2.92);
   return norm(input[axis]||0)*2.03;
 }
-function pass(r,g,delta,elapsed,isStorm){
+function pass(r,g,delta,elapsed,dt,isStorm){
   const k=limit((g.at-r.distance)/delta),[x,y]=position(g,r.time+elapsed*k);
   const a=lerp(r.x,r.nx,k),b=lerp(r.y,r.ny,k);
   const u=(a-x)/g.rx,v=(b-y)/g.ry,dist=u*u+v*v;
+  // Keep the crossing time and normalized offsets for the debrief only.
+  const at=r.elapsed-dt*(1-k);
   if(isStorm){
     if(dist>1||r.freeze>0)return;
     if(r.guard){
-      r.guard=false;r.signals.push({type:"shield",x,y});return;
+      r.guard=false;r.signals.push({type:"shield",x,y,at,num:g.num});return;
     }
     r.hits++;r.freeze=.93;r.chain=0;r.combo=0;
     r.energy-=r.practice?6:16;
-    r.signals.push({type:"hit",x,y});
+    r.signals.push({type:"hit",x,y,at,num:g.num});
     return;
   }
   const centered=dist<=.385**2;
@@ -48,7 +50,7 @@ function pass(r,g,delta,elapsed,isStorm){
   if(!good){
     r.chain=0;r.combo=0;
     r.results.push(0);
-    r.signals.push({type:"miss",x,y,heat:g.heat,num:g.num});
+    r.signals.push({type:"miss",x,y,at,u,v,heat:g.heat,num:g.num});
     return;
   }
   r.caught++;r.chain++;
@@ -60,7 +62,7 @@ function pass(r,g,delta,elapsed,isStorm){
   const value=(centered?230:125)+Math.min(12,r.chain-1)*18+(g.heat?75:0);
   r.score+=value;r.flash=.5;r.combo=1;
   r.results.push(centered?2:1);
-  r.signals.push({type:"gate",x,y,heat:g.heat,centered,value,chain:r.chain,num:g.num});
+  r.signals.push({type:"gate",x,y,at,u,v,heat:g.heat,centered,value,chain:r.chain,num:g.num});
 }
 export function results(r){
   const {course:c}=r;
@@ -104,8 +106,8 @@ export function advance(r,input={},dt=STEP){
   r.bank=lerp(r.bank,limit(-r.vx*.22-r.wind*.17,-.65,.65),1-Math.exp(-dt*6.7));
   r.pitch=lerp(r.pitch,limit(r.vy*.122,-.33,.33),1-Math.exp(-dt*8.6));
   r.energy-=elapsed*(.807+.6*c.pressure+1.47*c.weather.chill)*(r.practice?.64:1);
-  while(c.rings[r.next]?.at<=r.distance+distance)pass(r,c.rings[r.next++],distance,elapsed,false);
-  while(c.hazards[r.threat]?.at<=r.distance+distance)pass(r,c.hazards[r.threat++],distance,elapsed,true);
+  while(c.rings[r.next]?.at<=r.distance+distance)pass(r,c.rings[r.next++],distance,elapsed,dt,false);
+  while(c.hazards[r.threat]?.at<=r.distance+distance)pass(r,c.hazards[r.threat++],distance,elapsed,dt,true);
   if(oldCharge<100&&r.focus>=100)r.signals.push({type:"ready"});
   const sample=r.trace.length*.5*TRACE_SPACING;
   if(r.distance+distance>=sample){

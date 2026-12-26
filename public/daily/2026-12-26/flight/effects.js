@@ -1,7 +1,7 @@
 import {limit,random,draw,TAU} from "../paint.js";
 import {position} from "./course.js";
 import {screen,span,craftSize} from "./view.js";
-import {aimForNext} from "./simulation.js";
+import {aimForNext} from "./simulation.js?v=5";
 
 function guide(d,v,r,motion,u){
   const {c}=d,g=r.course.rings[r.next];
@@ -154,5 +154,24 @@ export function overlays(canvas){
     while(visible.length&&r.elapsed-visible[0].start>.86)visible.shift();
     for(const message of visible)impact(d,v,p,r,u,message,motion);
   }
-  return {frame:drawFrame,reset,add};
+  function review(r,events){
+    visible.length=0;
+    if(history.length&&Math.abs(history.at(-1).t-r.elapsed)>.11||history.at(-1)?.t>r.elapsed)history.length=0;
+    for(const event of events)visible.push({event,start:event.elapsed});
+  }
+  function split({width:w,height:h,panes},pixel,motion){
+    const width=Math.round(w*pixel),height=Math.round(h*pixel);
+    if(canvas.width!==width||canvas.height!==height){
+      canvas.width=width;canvas.height=height;
+    }
+    c.setTransform(width/w,0,0,height/h,0,0);c.lineJoin="round";c.lineCap="round";
+    c.clearRect(0,0,w,h);
+    for(const {x,y,view:v,frame:r} of panes){
+      c.save();c.translate(x,y);c.beginPath();c.rect(0,0,v.width,v.height);c.clip();
+      warning(d,v,r);
+      guide(d,v,r,motion,limit(Math.min(v.width/710,v.height/470),.49,1.18));
+      c.restore();
+    }
+  }
+  return {frame:drawFrame,split,reset,add,review};
 }

@@ -316,7 +316,7 @@ export function scenery(scene,course,p){
     }
   }
   let first=-1,last=-1;
-  function update(distance,t){
+  function update(distance,t,speed=course.weather?.speed||0,peer=null){
     sea.update(distance,t);
     root.position.z=distance;
     const lo=Math.max(0,Math.floor((distance-29)/STEP)),hi=Math.floor((distance+216)/STEP);
@@ -325,13 +325,14 @@ export function scenery(scene,course,p){
       for(let i=lo;i<=hi;i++)ensure(i);
       for(const [i,{group}] of pieces){
         group.visible=i>=lo&&i<=hi;
-        if(!group.visible&&(i<lo-1||i>hi+1)){release(group);pieces.delete(i)}
+        const nearPeer=peer!=null&&i>=Math.floor((peer-29)/STEP)-1&&i<=Math.floor((peer+216)/STEP)+1;
+        if(!group.visible&&!nearPeer&&(i<lo-1||i>hi+1)){release(group);pieces.delete(i)}
       }
     }
     for(const [i,item] of pieces){
       let k=i*7;
       if(item.group.visible)for(const rotor of item.rotors){
-        rotor.rotation.z=k*1.185+t*(.18+Math.sqrt((course.weather?.speed||0)*.1)*.42);
+        rotor.rotation.z=k*1.185+t*(.18+Math.sqrt(speed*.1)*.42);
         k++;
       }
     }

@@ -69,7 +69,7 @@ export function comparison({stations,find,go,remember}){
       }
       c.style.setProperty("--tone",swatches[i]);
       const select=tag("button",null,"city-pick");
-      attr(select,"aria-label",site.name+" 지점 바꾸기");attr(select,"aria-haspopup","dialog");
+      attr(select,"aria-description","지점 바꾸기");attr(select,"aria-haspopup","dialog");
       select.append(tag("b",site.name),tag("span",null,"city-value"));select.onclick=()=>pick(i);
       c.append(select);
       if(sites.length>1){
@@ -122,7 +122,6 @@ export function comparison({stations,find,go,remember}){
     sites.forEach((site,i)=>{
       const v=site[view.day][view.hour]?.[view.metric];
       values[i].textContent=formatted(v,view.metric);
-      values[i].setAttribute("aria-label",site.name+" "+formatted(v,view.metric));
     });
     $("between").textContent=recentSpread(sites,view.day,h,view.metric);
     Array.from($("readings").tBodies[0].rows).forEach((row,i)=>row.classList.toggle("chosen-row",i===h));

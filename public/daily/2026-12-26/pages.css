@@ -266,3 +266,31 @@
   .map-bottom #breeze span{display:none}
   .map-bottom .key{width:52%}
 }
+
+.sky-preview{
+  position:relative;isolation:isolate;display:flex;align-items:center;overflow:hidden;
+  margin-top:clamp(28px,3.9vw,62px);min-height:clamp(270px,23vw,360px);border-radius:20px;
+  background:#102e4f;box-shadow:inset 0 0 0 1px #c2eaff36
+}
+.sky-preview img,.sky-preview:before{pointer-events:none;position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:67% 40%}
+.sky-preview:before{content:"";z-index:-1;background:linear-gradient(90deg,#03172ff5,#06233bde 29%,#05153600 62%)}
+.sky-copy{padding:clamp(25px,3.4vw,56px);display:flex;flex-direction:column;align-items:flex-start;font-size:clamp(15px,1.23vw,19px);font-weight:540;color:#edf7ff}
+.sky-copy small{font-size:.94em;color:#96f8ff;font-weight:710}
+.sky-copy strong{font-size:clamp(29px,3.1vw,48px);letter-spacing:-.055em;color:white;font-weight:790;display:block;margin:7px 0 12px;line-height:1.16}
+.sky-copy b{display:inline-flex;align-items:center;gap:8px;font-weight:720;border-radius:12px;padding:12px 19px;background:#ffe45e;color:#102440;margin-top:19px;font-size:17px}
+.sky-preview:hover b{background:#fff3a6}
+@media(max-width:810px){
+  .sky-copy{padding:23px}
+  .sky-copy b{font-size:16px;margin-top:13px;padding:10px 13px}
+  .sky-preview:before{background:linear-gradient(90deg,#03172ff5 1%,#06233be6 33%,#05153600 67%)}
+}
+@media(max-width:650px){
+  .sky-preview{display:block;min-height:0;background:linear-gradient(#0d2844 65%,#0c203a);border-radius:15px}
+  .sky-preview img,.sky-preview:before{height:clamp(178px,48vw,276px);object-position:81% 50%}
+  .sky-preview:before{background:linear-gradient(0deg,#0d2844 0,#0d2844c9 8%,transparent 36%)}
+  .sky-copy{padding:clamp(161px,43vw,246px) 20px 20px;font-size:15px}
+  .sky-copy small{color:#a1f6ff}
+  .sky-copy strong{font-size:27px;margin:6px 0 8px}
+  .sky-copy b{font-size:15px;margin-top:16px;padding:11px 14px}
+}
+@media(max-width:370px){.sky-copy{font-size:14px;padding-inline:15px}}

@@ -13,14 +13,17 @@
   linear-gradient(90deg,#061427ed,#071b34aa 24%,#091e3424 52%,#10315200 83%),
   linear-gradient(0deg,#06122988,transparent 35%,transparent 87%,#0a183840);color:white}
 .f-home button,.f-home label{pointer-events:auto}
-.f-access,.f-title,.f-console,#f-hangar{position:absolute}
+.f-access,.f-title,.f-console,#f-gear{position:absolute}
 .f-access{inset:25px 26px auto auto;display:flex;align-items:center;gap:9px;z-index:2}
 .f-square,#f-journal,#f-hangar{background:#06182ccd;backdrop-filter:blur(6px);border:1px solid #ebfaff47;min-height:44px;border-radius:28px}
 .f-square{width:44px;flex-shrink:0;font-size:17px;padding:0}
 #f-journal,#f-hangar{padding:0 16px;font-size:15px;gap:8px}
 #f-journal .icon,#f-total{color:var(--f-yellow)}
 #f-total{font:500 14px var(--mono);letter-spacing:-.05em;margin-left:1px}
-#f-hangar{bottom:26px;right:26px;color:white}
+#f-gear{bottom:26px;right:26px;display:flex;align-items:center;gap:9px}
+#f-demo{border:1px solid #abebffd6;background:#041936d9;border-radius:28px;color:var(--f-cyan);backdrop-filter:blur(6px);min-height:44px;padding-inline:15px;font-size:15px}
+#f-demo:hover{background:#123d60;color:white}
+#f-hangar{color:white}
 #f-hangar .icon:last-child{width:14px}
 #f-journal:hover,.f-square:not(:disabled):hover,#f-hangar:hover{color:var(--f-cyan);background-color:#0a2444}
 .f-title{top:clamp(43px,10%,82px);left:var(--edge);text-shadow:0 2px 12px #06162861}
@@ -190,7 +193,7 @@ html:has(.f-active),body.f-active{overflow:hidden;overscroll-behavior:none}
   .f-go,.f-soft{font-size:18px;padding:7px 18px;min-height:55px}
   .f-kind button{font-size:15px}#f-chooser{gap:7px}#f-m-name{font-size:21px}
   #f-readings{font-size:14px}.f-access{top:21px;right:20px}
-  #f-hangar{bottom:20px;right:20px}.f-access{gap:6px}
+  #f-gear{bottom:20px;right:20px}.f-access{gap:6px}
   #f-desk{gap:5%;padding-top:28px}#f-desk p{font-size:16px}
   .f-meter{gap:12px;padding:10px 13px}.f-tank{width:70px}
   .f-tally{min-width:120px;gap:9px;flex-direction:column;padding:8px 13px}
@@ -204,7 +207,7 @@ html:has(.f-active),body.f-active{overflow:hidden;overscroll-behavior:none}
   .f-title p:first-child{font-size:14px}
   .f-console{width:310px;bottom:34px}
   .f-access{top:16px;right:16px}
-  #f-hangar{right:16px;bottom:17px}
+  #f-gear{right:16px;bottom:17px;gap:6px}#f-demo{min-height:39px;font-size:13px;padding-inline:11px}
   #f-hangar,#f-journal{padding:0 12px;font-size:13px;gap:6px}
   .f-access .f-square,#f-hangar,#f-journal{min-height:39px}
   .f-access .f-square{width:39px}
@@ -233,8 +236,9 @@ html:has(.f-active),body.f-active{overflow:hidden;overscroll-behavior:none}
   .f-title p:first-child{font-size:12px;gap:7px}.f-title i{width:19px;height:11px}
   .f-title h2{margin:6px 0}
   .f-title p:last-child{font-size:14px;max-width:none}
-  .f-console{bottom:25px;right:var(--edge);width:auto}
-  #f-hangar{right:14px;bottom:233px}
+  .f-home{display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--edge) 25px;gap:11px}
+  .f-console,#f-gear{position:static;width:100%}
+  #f-hangar{margin-left:auto}
   .f-kind button{min-height:38px;font-size:15px;padding:0 8px 8px}
   #f-episode,#f-custom{gap:6px;min-height:53px}
   #f-custom select{padding-left:11px;padding-right:25px;font-size:16px}
@@ -360,10 +364,10 @@ html:has(.f-active),body.f-active{overflow:hidden;overscroll-behavior:none}
   .f-access{top:9px;left:10px;right:10px}
   #f-hangar,#f-journal,.f-access .f-square{min-height:35px}
   #f-hangar,#f-journal{font-size:12px}
-  .f-console{bottom:17px}
+  .f-home{padding-bottom:17px;gap:9px}
   .f-access .f-square{width:35px}
-  #f-hangar{bottom:165px;right:12px;width:36px;padding:0}
-  #f-hangar span,#f-hangar svg:last-child{display:none}
+  #f-demo{min-height:35px;font-size:12px}#f-hangar{width:36px;padding:0;justify-content:center}
+  #f-hangar span,#f-hangar svg:last-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
   .f-kind{gap:4px}
   .f-kind button{font-size:14px;padding:0 7px 6px}
   #f-episode,#f-custom{min-height:44px;margin:3px 0 0}
@@ -389,3 +393,4 @@ html:has(.f-active),body.f-active{overflow:hidden;overscroll-behavior:none}
   .f-receipt .f-actions,.f-receipt .f-options{margin-top:9px}
   .f-receipt .f-options button{min-height:39px}
 }
+.f-numeric{white-space:nowrap}

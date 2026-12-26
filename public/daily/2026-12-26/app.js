@@ -1,7 +1,7 @@
 import {stations} from "./data.js";
 import {CANONICAL,title,display,time,dayTitle,kind,observation,summary,windName,difference,rank,fragment,interpret} from "./model.js";
 import {chart} from "./chart.js";
-import {createMap} from "./map.js?v=4";
+import {createMap} from "./map.js?v=5";
 
 const $=id=>document.getElementById(id),all=selector=>[...document.querySelectorAll(selector)];
 const state=interpret(location.hash,stations);
@@ -12,11 +12,11 @@ let timer=0,toastTimer,options=null,finder=null,flow=!reduced.matches;
 let stage="map",navigation=0;
 const features={};
 const factories={
-  compare:()=>import("./compare.js").then(m=>m.comparison),
-  report:()=>import("./report.js").then(m=>m.report),
+  compare:()=>import("./compare.js?v=5").then(m=>m.comparison),
+  report:()=>import("./report.js?v=5").then(m=>m.report),
   lab:()=>import("./lab.js?v=3").then(m=>m.lab),
-  replay:()=>Promise.all([import("./replay.js"),loadStyle("replay.css")]).then(([m])=>m.replay),
-  flight:()=>Promise.all([import("./flight/app.js"),loadStyle("flight/flight.css")]).then(([m])=>m.flight)
+  replay:()=>Promise.all([import("./replay.js?v=5"),loadStyle("replay.css")]).then(([m])=>m.replay),
+  flight:()=>Promise.all([import("./flight/app.js?v=5"),loadStyle("flight/flight.css?v=5"),loadStyle("flight/review.css")]).then(([m])=>m.flight)
 };
 function loadStyle(href){
   const previous=document.querySelector('link[href="'+href+'"]');
@@ -225,6 +225,11 @@ async function navigate(initial=false){
   }
   if(current!==navigation)return;
   if(stage!==name)features[stage]?.close?.();
+  if(stage!==name){
+    const masthead=document.querySelector("h1");
+    masthead.classList.toggle("sr",name!=="map");
+    (name==="map"?document.querySelector("#map-page .heading"):$("main")).prepend(masthead);
+  }
   stage=name;
   document.body.dataset.page=stage;
   for(const section of ["map",...Object.keys(factories)])$(section+"-page").hidden=section!==stage;
@@ -243,6 +248,10 @@ async function navigate(initial=false){
   if(tab&&tab.parentElement.scrollWidth>tab.parentElement.clientWidth)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12;
   document.title=stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
 }
+$("skip-content").onclick=()=>{
+  $("main").focus({preventScroll:true});
+  $("main").scrollIntoView({block:"start",behavior:"instant"});
+};
 $("quick-replay").onclick=()=>go("#replay/"+state.id+"/25/14/0");
 $("quick-split").onclick=()=>go("#replay/"+state.id+"/"+(state.day==="now"?26:25)+"/"+state.hour+"/"+state.metric+"/50");
 $("quick-flight").onclick=()=>go("#flight/s/"+state.id+"/"+(state.day==="now"?26:25)+"/"+state.hour);

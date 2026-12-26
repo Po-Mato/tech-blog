@@ -9,7 +9,7 @@ export function dragged(v,origin,dx,dy){
   const scaleY=Math.min(v.height*(portrait?.177:.238),v.width*.327,187);
   return {x:limit(origin.x+dx/scaleX,-1,1),y:limit(origin.y-dy/scaleY,-1,1)};
 }
-export function controls(stage,{state,view,run,boost,halt,resume,skip,home}){
+export function controls(stage,{state,view,run,boost,halt,resume,skip,home,reviewKey}){
   const keys=new Set();
   const axes={
     ArrowRight:[1,0],KeyD:[1,0],ArrowLeft:[-1,0],KeyA:[-1,0],
@@ -58,7 +58,7 @@ export function controls(stage,{state,view,run,boost,halt,resume,skip,home}){
   stage.addEventListener("contextmenu",e=>{if(accepts())e.preventDefault()});
   function trap(e){
     const panel=stage.querySelector('.f-overlay:not([hidden])')||stage;
-    const available=[...panel.querySelectorAll("button:not([disabled])")].filter(el=>el.getClientRects().length);
+    const available=[...panel.querySelectorAll("button:not([disabled]),input:not([disabled]),a[href],select:not([disabled])")].filter(el=>el.getClientRects().length);
     if(!available.length)return;
     const first=available[0],last=available.at(-1);
     if(!available.includes(document.activeElement)){
@@ -70,6 +70,7 @@ export function controls(stage,{state,view,run,boost,halt,resume,skip,home}){
   function down(e){
     if(state()==="lobby"||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||document.querySelector("dialog[open]"))return;
     if(e.code==="Tab"){trap(e);return}
+    if(state()==="review"){reviewKey(e);return}
     if(e.code==="Escape"||e.code==="KeyP"){
       e.preventDefault();if(e.repeat)return;
       if(accepts())halt();

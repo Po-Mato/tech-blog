@@ -352,3 +352,11 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:380px){.mast nav:has([data-daily-value]:not(:empty)){gap:1px}.mast time{letter-spacing:-.035em}}
 @media(max-width:470px){.mast-inner.many time{display:none}}
 @media(max-width:354px){.mast-inner.many .views{letter-spacing:-.025em}}
+
+#skip-content{
+  position:fixed;top:12px;left:12px;z-index:98;background:#081a32;color:var(--accent);
+  border:2px solid currentColor;padding:8px 14px;border-radius:10px;font-weight:700;
+  transform:translateY(calc(-100% - 24px))
+}
+#skip-content:focus{transform:none}
+main[tabindex="-1"]:focus{outline:none}

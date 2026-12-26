@@ -15,7 +15,7 @@ export function report({stations,go,remember}){
     for(const row of values){
       const a=tag("a",null,"stat-bar");
       a.target="_blank";a.rel="noreferrer";a.href=observation("now",h).replace(".26.", "."+row.day+".");
-      a.setAttribute("aria-label","12월 "+row.day+"일 "+time(h)+", "+row.count+"곳 중 영하 "+row.cold+"곳, 기상청 원문");
+      a.setAttribute("aria-description","12월 "+row.day+"일 "+time(h)+", "+row.count+"곳 중 영하 "+row.cold+"곳, 기상청 원문");
       const bar=tag("div",null,"fill-bar");
       bar.style.setProperty("--p",(row.cold/row.count*100)+"%");
       const count=tag("span",null,"week-count");count.append(tag("b",row.cold),tag("small","/"+row.count));

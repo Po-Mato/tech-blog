@@ -1,10 +1,10 @@
 import * as T from "./engine.js";
 import {aircraft} from "./aircraft.js";
 import {obstacles} from "./markers.js";
-import {scenery} from "./scenery.js";
+import {scenery} from "./scenery.js?v=5";
 import {skyLayer,colorsFor} from "./sky.js";
 import {craftSize,hero} from "./view.js";
-import {previousPoint} from "./simulation.js";
+import {previousPoint} from "./simulation.js?v=5";
 import {release} from "./geometry.js";
 
 function setProjection(camera,v){
@@ -49,7 +49,7 @@ export function hardware(canvas,context){
       scene.add(plane.root,previous.root);
     }
   }
-  function resize(v,pixel){
+  function resize(v,pixel,width=v.width,height=v.height){
     const k=v.width+"/"+v.height+"/"+v.horizon;
     if(k!==lastSize){
       lastSize=k;
@@ -58,14 +58,17 @@ export function hardware(canvas,context){
       sky.anisotropy=1;sky.minFilter=T.LinearFilter;sky.generateMipmaps=false;
       scene.background=sky;
     }
-    if(ratio!==pixel||canvas.width!==Math.floor(v.width*pixel)||canvas.height!==Math.floor(v.height*pixel)){
-      ratio=pixel;renderer.setPixelRatio(pixel);renderer.setSize(v.width,v.height,false);
+    if(ratio!==pixel||canvas.width!==Math.floor(width*pixel)||canvas.height!==Math.floor(height*pixel)){
+      ratio=pixel;renderer.setPixelRatio(pixel);renderer.setSize(width,height,false);
     }
   }
   function frame(v,r,t,trace,pixel){
     resize(v,pixel);
+    drawScene(v,r,t,trace);
+  }
+  function drawScene(v,r,t,trace,peer){
     setProjection(camera,v);
-    world.update(r?.distance||0,r?.time??t);
+    world.update(r?.distance||0,r?.time??t,r?.course.weather?.speed,peer);
     gates.update(r,v,t);
     const ship=plane.root;
     if(!r){
@@ -87,10 +90,29 @@ export function hardware(canvas,context){
     }
     renderer.render(scene,camera);
   }
+  // Same route, palette and models for both conditions. Reuse the context
+  // and constrain clears, depth and projection independently to each pane.
+  function split({width,height,panes},pixel){
+    resize(panes[0].view,pixel,width,height);
+    renderer.setClearColor(0x071b34,1);
+    renderer.clear();
+    renderer.setScissorTest(true);
+    try{
+      panes.forEach(({x,y,view:v,frame:r},i)=>{
+        const top=height-y-v.height;
+        renderer.setViewport(x,top,v.width,v.height);
+        renderer.setScissor(x,top,v.width,v.height);
+        drawScene(v,r,r.time,null,panes[1-i].frame.distance);
+      });
+    }finally{
+      renderer.setScissorTest(false);
+      renderer.setViewport(0,0,width,height);
+    }
+  }
   function dispose(){
     world?.dispose();gates.dispose();sky?.dispose();release(scene);
     renderer.dispose();
   }
   function info(){return {...renderer.info.render,...renderer.info.memory,night:palette?.night}}
-  return {frame,load,dispose,info,kind:"webgl"};
+  return {frame,split,load,dispose,info,kind:"webgl"};
 }

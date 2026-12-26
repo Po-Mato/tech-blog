@@ -4,7 +4,7 @@ import {draw,limit,random,TAU,mix} from "../paint.js";
 import {skyLayer,colorsFor,cities} from "./sky.js";
 import {hero,screen,span,project,craftSize} from "./view.js";
 import {position} from "./course.js";
-import {previousPoint} from "./simulation.js";
+import {previousPoint} from "./simulation.js?v=5";
 
 function prop(d,paint,x,y,t,s=1){
   d.at(x,y,s,0,()=>{
@@ -190,14 +190,31 @@ export function software(canvas){
     if(course!==current){course=current;p=colorsFor(course);signature=""}
     paint=colors;
   }
-  function frame(v,r,t,trace,pixel){
-    const {width:w,height:h}=v,key=[w,h,v.horizon,pixel].join("/");
+  function resize(v,pixel,w=v.width,h=v.height){
+    const key=[w,h,v.width,v.height,v.horizon,pixel].join("/");
     if(key!==signature){
       sky=skyLayer(course,v);signature=key;
       canvas.width=Math.round(w*pixel);canvas.height=Math.round(h*pixel);
       c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
       c.lineJoin="round";c.lineCap="round";
     }
+  }
+  function frame(v,r,t,trace,pixel){
+    resize(v,pixel);
+    paintScene(v,r,t,trace);
+  }
+  function split({width,height,panes},pixel){
+    resize(panes[0].view,pixel,width,height);
+    c.fillStyle="#071b34";c.fillRect(0,0,width,height);
+    for(const {x,y,view:v,frame:r} of panes){
+      c.save();c.translate(x,y);
+      c.beginPath();c.rect(0,0,v.width,v.height);c.clip();
+      paintScene(v,r,r.time,null);
+      c.restore();
+    }
+  }
+  function paintScene(v,r,t,trace){
+    const {width:w,height:h}=v;
     c.drawImage(sky,0,0,w,h);
     landscape(d,v,p,course,r?.distance||0,t);
     if(!r){
@@ -223,5 +240,5 @@ export function software(canvas){
     if(r.freeze<.36||Math.floor(t*14)%4!==1)back(d,paint,a.x,a.y,scale,r.bank,t);
   }
   function dispose(){sky=null}
-  return {load,frame,dispose,kind:"canvas"};
+  return {load,frame,split,dispose,kind:"canvas"};
 }
