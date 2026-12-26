@@ -1,7 +1,7 @@
 import {stations} from "./data.js";
 import {CANONICAL,title,display,time,dayTitle,kind,observation,summary,windName,difference,rank,fragment,interpret} from "./model.js";
 import {chart} from "./chart.js";
-import {createMap} from "./map.js";
+import {createMap} from "./map.js?v=4";
 
 const $=id=>document.getElementById(id),all=selector=>[...document.querySelectorAll(selector)];
 const state=interpret(location.hash,stations);
@@ -15,6 +15,7 @@ const factories={
   compare:()=>import("./compare.js").then(m=>m.comparison),
   report:()=>import("./report.js").then(m=>m.report),
   lab:()=>import("./lab.js?v=3").then(m=>m.lab),
+  replay:()=>Promise.all([import("./replay.js"),loadStyle("replay.css")]).then(([m])=>m.replay),
   flight:()=>Promise.all([import("./flight/app.js"),loadStyle("flight/flight.css")]).then(([m])=>m.flight)
 };
 function loadStyle(href){
@@ -160,7 +161,7 @@ $("keyword").addEventListener("keydown",e=>{
 });
 $("sort").onchange=resultList;
 all("[data-find]").forEach(el=>el.onclick=()=>openFinder());
-all("[data-about]").forEach(el=>el.onclick=()=>{playing(false);$("about").showModal();$("about").scrollTop=0});
+all("[data-about]").forEach(el=>el.onclick=()=>{playing(false);features[stage]?.pause?.();$("about").showModal();$("about").scrollTop=0});
 all("[data-close]").forEach(el=>el.onclick=()=>el.closest("dialog").close());
 all("dialog").forEach(d=>d.addEventListener("click",e=>{
   if(e.target!==d)return;
@@ -185,6 +186,7 @@ rangeInputs.forEach(input=>{
 });
 $("share").onclick=async()=>{
   playing(false);
+  features[stage]?.pause?.();
   const {metric,hour,day}=state,s=station(),value=s[day][hour]?.[metric];
   const text=features[stage]?.text()??s.name+" · "+dayTitle(day)+" "+clockWord(hour)+" "+kind(metric)+" "+(value==null?"기록 없음":degree(value));
   const url=CANONICAL+currentHash();
@@ -201,11 +203,11 @@ function go(change){
   const hash=typeof change==="string"?change:fragment(change);
   if(location.hash===hash)void navigate();else location.hash=hash;
 }
-function find(config){openFinder(null,config)}
+function find(config,ids=null){openFinder(ids,config)}
 async function feature(name){
   if(!features[name]){
     const make=await factories[name]();
-    features[name]??=make({stations,find,go,remember:updateUrl,tease,atMap:()=>({...state})});
+    features[name]??=make({stations,projection:map.projection,find,go,remember:updateUrl,tease,atMap:()=>({...state})});
   }
   return features[name];
 }
@@ -227,7 +229,7 @@ async function navigate(initial=false){
   document.body.dataset.page=stage;
   for(const section of ["map",...Object.keys(factories)])$(section+"-page").hidden=section!==stage;
   for(const el of all("[data-view]")){
-    if(el.dataset.view===stage)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
+    if(el.dataset.view===(stage==="replay"?"map":stage))el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
   }
   for(const d of all("dialog[open]"))d.close();
   map.wind(name==="map"&&flow);
@@ -237,10 +239,12 @@ async function navigate(initial=false){
     if(hash==="#map")updateUrl();
   }else features[stage].open(hash);
   if(!initial)window.scrollTo({top:0,behavior:"instant"});
-  const tab=document.querySelector('[data-view="'+name+'"]');
+  const tab=document.querySelector('[data-view="'+(name==="replay"?"map":name)+'"]');
   if(tab&&tab.parentElement.scrollWidth>tab.parentElement.clientWidth)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12;
-  document.title=stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
+  document.title=stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
 }
+$("quick-replay").onclick=()=>go("#replay/"+state.id+"/25/14/0");
+$("quick-split").onclick=()=>go("#replay/"+state.id+"/"+(state.day==="now"?26:25)+"/"+state.hour+"/"+state.metric+"/50");
 $("quick-flight").onclick=()=>go("#flight/s/"+state.id+"/"+(state.day==="now"?26:25)+"/"+state.hour);
 $("quick-lab").onclick=()=>go("#lab");
 $("add-city").onclick=async()=>{

@@ -235,3 +235,34 @@
   .sections{gap:7px}.sections .icon{display:none}.mast-inner{gap:6px}
   .mast-inner.many .views{font-size:11px}
 }
+
+/* Second view of the same map, with 48 hours and a movable date boundary. */
+#quick-replay{border:1px solid #438492;min-height:38px;border-radius:24px;color:#9ef7ff;padding:0 13px;gap:6px;margin-left:auto;margin-right:9px;background:#08243bdb;font-weight:670;font-size:14px}
+#quick-replay:hover,#quick-split:hover{background-color:#15395a}
+#quick-split{width:100%;min-height:92px;display:flex;gap:18px;align-items:center;text-align:left;padding:16px 24px;border-radius:16px;background:linear-gradient(105deg,#143351a8,#10274070),#0b213a;border:1px solid #38709282}
+#quick-split svg:first-child{font-size:27px;width:1.72em;height:1.72em;padding:9px;border-radius:50%;color:#abffff;background:linear-gradient(to right,#356773 50%,#2b4fa0 50%)}
+#quick-split svg:last-child{margin-left:auto;color:var(--ice)}
+#quick-split b,#quick-split small{display:block;word-break:keep-all}
+#quick-split b{font-size:19px;font-weight:700;letter-spacing:-.03em}
+#quick-split small{font-size:15px;color:#bfdbef;margin-top:3px;font-weight:480;line-height:1.4}
+#r-archive{margin-top:12px;display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--ice);font-weight:670;min-height:37px}
+@media(max-width:900px){
+  #quick-replay{min-height:36px;padding:0 11px;font-size:13px;margin-right:6px}
+  #quick-split b{font-size:17px}
+  #quick-split small{font-size:14px}
+}
+@media(max-width:580px){
+  #quick-split{padding:15px;gap:11px;min-height:76px}
+  #quick-split svg:first-child{font-size:22px;padding:7px}
+  #quick-split b{font-size:16px}
+  #quick-split small{font-size:13px}
+  #quick-replay{min-height:34px;padding:0 9px;font-size:13px;gap:4px;margin-right:5px}
+  .map-bottom #breeze{padding:0 9px;font-size:13px}
+  .map-bottom .key{width:min(49%,205px)}
+}
+@media(max-width:390px){
+  #quick-replay svg{display:none}
+  .map-bottom #breeze{width:39px;padding:0}
+  .map-bottom #breeze span{display:none}
+  .map-bottom .key{width:52%}
+}

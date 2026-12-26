@@ -1,6 +1,6 @@
 import {display,kind} from "./model.js";
 import {coast,borders} from "./outline.js";
-import {grid,surface,breezes} from "./field.js";
+import {grid,surface,breezes} from "./field.js?v=4";
 
 const width=645,height=598,pad=45;
 const positions=new Map([[108,[-.43,-1]],[100,[.91,-.7]],[133,[-.8,.47]],[143,[.82,-.5]],
@@ -141,7 +141,7 @@ export async function createMap(data,choose,nearby){
     canvas.title=d<21?site.name+" · "+display(site[state.day][state.hour]?.[state.metric],"°C"):"";
   });
   size();
-  return {render(next){
+  return {projection:{points,temperatures:field.temperatures},render(next){
     state={...next};
     const key=[state.hour,state.metric,state.day].join();
     if(last!==key){field.set(state);wind.change();last=key}

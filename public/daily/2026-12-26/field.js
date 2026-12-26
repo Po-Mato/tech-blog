@@ -51,7 +51,21 @@ export async function grid(stations){
       heat[i]=nt>0?st/nt:NaN;u[i]=nw?su/nw:0;v[i]=nw?sv/nw:0;
     }
   }
-  return {points,set,heat,u,v};
+  // Additional views use the exact same geometry and weights without changing
+  // the map's last time or its animated wind. A missing value has no weight.
+  function temperatures(values){
+    const result=new Float32Array(LEN);
+    for(let i=0;i<LEN;i++){
+      let total=0,weight=0;
+      for(let j=0;j<K;j++){
+        const off=i*K+j,value=values[ids[off]];
+        if(value!=null){total+=value*weights[off];weight+=weights[off]}
+      }
+      result[i]=weight>0?total/weight:NaN;
+    }
+    return result;
+  }
+  return {points,set,heat,u,v,temperatures};
 }
 export function surface(){
   const colors=Array.from({length:601},(_,i)=>rgb(i-400));
