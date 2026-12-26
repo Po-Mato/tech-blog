@@ -360,3 +360,22 @@ body:has(dialog[open]){overflow:hidden}
 }
 #skip-content:focus{transform:none}
 main[tabindex="-1"]:focus{outline:none}
+
+/* Navigation shared by the three flight activities. */
+#sky-nav{display:flex;justify-content:center;gap:18px;align-items:center;min-height:59px;padding:8px 0 4px}
+#sky-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;gap:7px;border-radius:10px;color:#b8cde1;font-size:15px;font-weight:720;border:1px solid transparent}
+#sky-nav a:hover{color:white;background:#173351}
+#sky-nav a[aria-current]{color:#fff7c1;border-color:#4a657e;background:#17334f}
+#sky-nav a[aria-current] .icon{color:#ffdc62}
+#sky-nav .icon{width:1.17em}
+body.f-active #sky-nav{display:none}
+body[data-page="flight"] #flight-page,body[data-page="passport"] #passport-page{padding-top:10px}
+@media(max-width:720px){
+  #sky-nav{margin:6px 0 7px;padding:0;min-height:0;justify-content:space-between;gap:3px}
+  #sky-nav a{flex:1 0 auto;gap:5px;min-height:36px;padding:5px 4px;font-size:14px}
+  body[data-page="flight"] #flight-page,body[data-page="passport"] #passport-page{padding-top:0}
+}
+@media(max-width:370px){#sky-nav a{font-size:13px;gap:4px;padding-inline:1px}}
+@media(max-width:650px){
+  body[data-page="flight"]:not(.f-active) #flight-page .f-stage{height:clamp(611px,calc(100svh - 166px),720px)}
+}
