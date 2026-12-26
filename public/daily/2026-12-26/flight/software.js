@@ -222,12 +222,12 @@ export function software(canvas){
       d.at(a.x,a.y,pose.size*w/(v.hw*2)*.026,-pose.roll,()=>badge(d,paint,t));
       return;
     }
-    for(let i=Math.min(course.rings.length-1,r.next+5);i>=r.next;i--){
-      const gate=course.rings[i];
+    for(let i=Math.min(r.course.rings.length-1,r.next+5);i>=r.next;i--){
+      const gate=r.course.rings[i];
       if(gate.at-r.distance>129)continue;
       marker(d,v,r,gate,false);
-      for(let j=r.threat;j<course.hazards.length&&course.hazards[j].at<=gate.at;j++){
-        if(course.hazards[j].at===gate.at)marker(d,v,r,course.hazards[j],true);
+      for(let j=r.threat;j<r.course.hazards.length&&r.course.hazards[j].at<=gate.at;j++){
+        if(r.course.hazards[j].at===gate.at)marker(d,v,r,r.course.hazards[j],true);
       }
     }
     const scale=craftSize(v)*w/(2*v.hw)*.052;

@@ -117,7 +117,7 @@ export function logbook(stations){
   return book;
 }
 export function recordFlight(pilot,run){
-  if(run.status==="flying"||run.practice||run.demo)return null;
+  if(run.status==="flying"||run.practice||run.demo||run.drill)return null;
   const key=keyFor(run.course),old=pilot.records[key];
   const {score,clear,stars}=results(run);
   const before=progress(pilot);

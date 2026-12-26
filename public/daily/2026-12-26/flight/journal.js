@@ -1,8 +1,8 @@
 import {dayTitle,time,display,windName,observation} from "../model.js";
-import {icon,stars} from "./panel.js?v=6";
+import {icon,stars} from "./panel.js?v=7";
 import {missions,chapters,flightName,routeFor,routeHash,weatherText,parseRoute,conditions} from "./missions.js";
 import {keyFor,goalValue} from "./course.js";
-import {progress,liveries} from "./pilot.js?v=6";
+import {progress,liveries} from "./pilot.js?v=7";
 import {collected,passportHash,tour,tripOf} from "../expedition.js";
 import {patch} from "../patches.js";
 

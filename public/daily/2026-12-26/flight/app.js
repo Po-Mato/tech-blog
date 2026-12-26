@@ -1,15 +1,17 @@
-import {dayTitle,windName,display} from "../model.js";
-import {buildPanel,icon} from "./panel.js?v=6";
-import {journal,alternate,$,fill,digits,number} from "./journal.js?v=6";
-import {liveries,logbook,progress,recordFlight} from "./pilot.js?v=6";
+import {CANONICAL,dayTitle,windName,display} from "../model.js";
+import {buildPanel,icon} from "./panel.js?v=7";
+import {journal,alternate,$,fill,digits,number} from "./journal.js?v=7";
+import {liveries,logbook,progress,recordFlight} from "./pilot.js?v=7";
 import {missions,parseRoute,routeHash,routeFor,fromStation,flightName,weatherText} from "./missions.js";
 import {makeCourse,keyFor} from "./course.js";
 import {viewSize,frameView} from "./view.js";
-import {begin,results} from "./simulation.js?v=5";
+import {begin,results,pulse} from "./simulation.js?v=5";
 import {tape} from "./tape.js";
 import {demoHash,demoRoute,demonstrate} from "./demo.js";
 import {overlays} from "./effects.js?v=5";
 import {soundscape} from "./audio.js";
+import {academy} from "./academy.js";
+import {lessonHash,lessonRoute,startLesson,trainFrame} from "./lesson.js";
 import {controls} from "./controls.js?v=5";
 
 export function flight({stations,go,find,tease,remember,atMap}){
@@ -27,7 +29,12 @@ export function flight({stations,go,find,tease,remember,atMap}){
   let raf=0,visible=true,dirty=true,frameTime,elapsed=0,clock=0,lastTick=0,notice=0;
   let graphicsScale=1,samples=0,startSample=0,trace=null;
   const isolated=[];
-  const control=controls(stage,{state:()=>state,view:()=>view,run:()=>run,boost,halt,resume,skip,home,reviewKey:e=>viewer?.key(e)});
+  let school,pendingLesson,reserved=null;
+  const trainingHash=()=>{
+    const {num,speed}=school.settings();
+    return lessonHash(chosen,num,speed);
+  };
+  const control=controls(stage,{state:()=>state,view:()=>view,run:()=>run,boost,halt,resume,skip,home:()=>reserved?leaveAcademy():home(),reviewKey:e=>viewer?.key(e)});
   function listen(el,fn){$(el).onclick=fn}
   function save(){book.save();$("storage").hidden=book.stored()}
   function sounds(){
@@ -49,6 +56,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
   }
   function ready(){
     const waiting=!loaded||!course?.weather;
+    $("class").disabled=waiting;$("class").hidden=!course?.weather;
     $("start").disabled=waiting;$("practice").disabled=waiting;$("demo").disabled=waiting;
     $("start").querySelector("span").textContent=loaded?"비행 시작":"출발 준비 중";
   }
@@ -95,7 +103,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     }catch{
       if(!alive())return;
       try{
-        const {software}=await import("./software.js?v=5");
+        const {software}=await import("./software.js?v=7");
         if(!alive())return;
         gfx=software(replaceSurface());
       }catch{
@@ -118,7 +126,9 @@ export function flight({stations,go,find,tease,remember,atMap}){
       if(!gfx)return;
       loaded=true;stage.dataset.renderer=gfx.kind;
       ready();wake();
-      if(pendingDemo===chosen&&state==="lobby"){pendingDemo=null;void preview()}
+      if(pendingLesson?.route===chosen&&state==="lobby"){
+        const pending=pendingLesson;pendingLesson=null;enterAcademy(pending);
+      }else if(pendingDemo===chosen&&state==="lobby"){pendingDemo=null;void preview()}
     }catch{
       if(gfx?.kind==="webgl")void prepare(true);
       else fill("status","비행 화면을 준비할 수 없습니다.");
@@ -184,8 +194,10 @@ export function flight({stations,go,find,tease,remember,atMap}){
     }else if(state==="play"){
       if(delta>.7){halt();return}
       budget(timestamp);
-      recording.step(run,control.read(),delta);
+      if(run.drill)trainFrame(run,control.read(),delta);
+      else recording.step(run,control.read(),delta);
       for(const e of run.signals.splice(0)){
+        if(run.events&&["miss","hit","gate","shield"].includes(e.type))run.events.push(e);
         fx.add(run,e);audio.event(e);
         if(e.type==="pulse")message("집중 비행 · 1회 보호");
         else if(e.type==="ready")message("집중 충전 완료");
@@ -209,6 +221,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     $("counting").hidden=state!=="count";
     $("break").hidden=state!=="pause";
     $("end").hidden=state!=="end";
+    $("academy").hidden=state!=="academy";
     $("review").hidden=state!=="review";
     document.body.classList.toggle("f-active",state!=="lobby");
     if(state==="lobby"){
@@ -226,7 +239,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
   }
   function select(route,update=true){
     if(!open||state!=="lobby")return;
-    if(update)pendingDemo=null;
+    if(update){pendingDemo=null;pendingLesson=null}
     chosen=route;
     if(chosen.index>=0)story=route;else custom=route;
     course=makeCourse(stations,route);
@@ -241,9 +254,10 @@ export function flight({stations,go,find,tease,remember,atMap}){
   }
   function meters(){
     const c=run.course,w=c.weather;
-    const ratio=run.distance/c.length;
+    const lesson=run.drill,from=lesson?.distance||0;
+    const ratio=(run.distance-from)/(c.length-from);
     fill("count",run.caught);
-    fill("goal","/ "+c.rings.length+(run.caught>=c.need?" ✓":""));
+    fill("goal","/ "+(lesson?c.need:c.rings.length)+(run.caught>=c.need?" ✓":""));
     $("goal").classList.toggle("met",run.caught>=c.need);
     fill("score",number(run.score));
     fill("chain",run.chain>=2?run.chain+" 연속":"");
@@ -262,14 +276,61 @@ export function flight({stations,go,find,tease,remember,atMap}){
     if(caption.textContent!==label)caption.textContent=label;
     const direction=Math.abs(w.cross)<.7?"":run.wind>0?" →":" ←";
     fill("flow",windName(w.dir)+" "+display(w.speed,"m/s")+direction);
-    fill("distance-title",(run.practice?"연습 · ":"")+(c.quick?dayTitle(c.route.day):"임무 "+digits(c.index+1))+" · "+Math.floor(ratio*100)+"%");
+    if(lesson)fill("distance-title",lesson.speed+"× 훈련 · "+Math.min(lesson.last,run.next+1)+"번");
+    else fill("distance-title",(run.practice?"연습 · ":"")+(c.quick?dayTitle(c.route.day):"임무 "+digits(c.index+1))+" · "+Math.floor(ratio*100)+"%");
   }
   function message(text){
     fill("notice",text);$("notice").hidden=false;notice=run.elapsed+1.23;
   }
   function boost(){
     if(state!=="play")return;
-    if(!recording.focus(run)&&run.boost===0)message("집중 충전 중 · "+Math.floor(run.focus)+"%");
+    if(!(run.drill?pulse(run):recording.focus(run))&&run.boost===0)message("집중 충전 중 · "+Math.floor(run.focus)+"%");
+    stage.focus({preventScroll:true});
+  }
+  // Keep the original flight and tape intact while practicing, including
+  // the timeline position that led to this drill. No writes to the logbook.
+  function enterAcademy(options){
+    if(!loaded||!course?.weather||reserved)return;
+    const origin=state,paired=origin==="review"?viewer.suspend():false;
+    reserved={origin,original:run,trace,paired,direct:!!options?.route};
+    school??=academy($("academy"),{
+      back:leaveAcademy,launch:launchLesson,change:remember,
+      full:()=>{home(false);remember();start(false)},
+      link:()=>CANONICAL+trainingHash()
+    });
+    control.reset();fx.reset();audio.silence();ui.hideAll();
+    switchState("academy");
+    school.open(course,run?.events||[],origin,options);
+  }
+  function resumeAcademy(){
+    if(!reserved)return;
+    control.reset();fx.reset();audio.silence();switchState("academy");
+    $("academy").scrollTop=0;
+    document.getElementById("a-start").focus({preventScroll:true});
+  }
+  function leaveAcademy(){
+    if(!reserved)return;
+    const {origin,original,paired,direct}=reserved;
+    trace=reserved.trace;reserved=null;
+    control.reset();fx.reset();audio.silence();
+    run=original;switchState(origin);
+    if(origin==="review")viewer.restore(paired);
+    remember();render();
+    if(origin==="review")document.getElementById("v-stats").focus({preventScroll:true});
+    else $(origin==="end"?"drill":direct?"start":"class").focus({preventScroll:origin!=="lobby"||direct});
+  }
+  function launchLesson(){
+    if(!reserved||!loaded)return;
+    const {num,speed}=school.settings();
+    if(pilot.sound)sound(true);
+    control.reset();fx.reset();trace=null;
+    run=startLesson(course,num,speed);
+    const {first,last}=run.drill;
+    const section=first+"–"+last+"번 고리 · "+speed+"× 훈련";
+    fill("at",course.station.name+" "+course.hour+"시 · "+display(course.weather.air,"°C"));
+    fill("how",section);fill("aim",section);
+    notice=0;$("notice").hidden=true;
+    meters();switchState("count");render();clock=1.96;lastTick=0;tick();
     stage.focus({preventScroll:true});
   }
   function start(practice=false){
@@ -278,7 +339,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     if(pilot.sound)sound(true);
     ui.hideAll();control.reset();fx.reset();
     viewer?.clear();recording=tape();
-    run=begin(course,{practice});
+    run=begin(course,{practice});run.events=[];
     trace=pilot.records[keyFor(course)]?.trace||null;
     const {station,hour,weather,need}=course;
     fill("at",station.name+" "+hour+"시 · "+display(weather.air,"°C"));
@@ -308,6 +369,8 @@ export function flight({stations,go,find,tease,remember,atMap}){
     control.reset();audio.silence();
     switchState("pause");
     $("ghost").setAttribute("aria-pressed",pilot.ghost);
+    $("ghost").hidden=!!run?.drill;
+    $("leave").innerHTML=icon("back")+(run?.drill?" 훈련 설정으로":" 임무 선택으로");
     $("break").scrollTop=0;
     $("resume").focus({preventScroll:true});
   }
@@ -320,6 +383,11 @@ export function flight({stations,go,find,tease,remember,atMap}){
   }
   function finish(){
     control.reset();audio.silence();
+    if(run.drill){
+      audio.event({type:"finish"});fx.reset();switchState("academy");
+      school.done(run);
+      return;
+    }
     book.refresh();
     const result=results(run),entry=recordFlight(pilot,run);
     if(entry)save();
@@ -340,9 +408,10 @@ export function flight({stations,go,find,tease,remember,atMap}){
   }
   async function reviewModule(){
     if(viewer)return;
-    const {reviewRoom}=await import("./review.js");
+    const {reviewRoom}=await import("./review.js?v=7");
     viewer??=reviewRoom($("review"),{
       close:leaveReview,reduced,
+      drill:num=>enterAcademy({num}),
       request:()=>{dirty=true;wake()},
       follow:hash=>{home(false);go(hash)},
       launch:()=>{if(run?.demo){home(false);remember();start(false)}}
@@ -383,6 +452,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     }finally{loadingReview=false}
   }
   function home(focus=true){
+    reserved=null;pendingLesson=null;
     viewer?.clear();recording=null;
     control.reset();audio.silence();
     fx.reset();run=null;trace=null;
@@ -414,7 +484,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     if(!flight||painting)return;
     painting=true;$("export").disabled=true;fill("file-note","기록 카드를 만들고 있어요.");
     try{
-      const [{flightCard}]=await Promise.all([import("./flight-card.js?v=6"),document.fonts.ready]);
+      const [{flightCard}]=await Promise.all([import("./flight-card.js?v=7"),document.fonts.ready]);
       if(flight!==run||state!=="end")return;
       await flightCard(flight,color(),portrait());
       if(flight===run)fill("file-note","QR이 있는 기록 카드 저장을 요청했어요.");
@@ -446,8 +516,9 @@ export function flight({stations,go,find,tease,remember,atMap}){
     document.addEventListener("visibilitychange",onVisibility);
     reduced.addEventListener("change",onResize);
     resizeObserver.observe(stage);visibilityObserver.observe(stage);
+    pendingLesson=lessonRoute(hash,stations);
     pendingDemo=demoRoute(hash,stations);
-    const route=pendingDemo||parseRoute(hash,stations,progress(pilot).next);
+    const route=pendingLesson?.route||pendingDemo||parseRoute(hash,stations,progress(pilot).next);
     sounds();select(route,false);void prepare();
   }
   function close(){
@@ -461,7 +532,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     reduced.removeEventListener("change",onResize);
     resizeObserver.disconnect();visibilityObserver.disconnect();
     viewer?.clear();recording=null;
-    run=null;trace=null;switchState("lobby");stop();release();audio.dispose();
+    reserved=null;pendingLesson=null;run=null;trace=null;switchState("lobby");stop();release();audio.dispose();
     fx.reset();
   }
   listen("audio",switchSound);listen("in-audio",switchSound);
@@ -475,15 +546,16 @@ export function flight({stations,go,find,tease,remember,atMap}){
   $("hour").onchange=()=>select({...chosen,hour:+$("hour").value});
   $("day").onchange=()=>select({...chosen,day:$("day").value});
   listen("demo",()=>go(demoHash(chosen)));
+  listen("class",()=>enterAcademy());listen("drill",()=>enterAcademy());
   listen("start",()=>start());listen("practice",()=>start(true));
   listen("skip",skip);listen("pause",halt);listen("resume",resume);
-  listen("boost",boost);listen("retry",()=>start(run.practice));listen("again",()=>start(run.practice));
+  listen("boost",boost);listen("retry",()=>start(run.practice));listen("again",()=>run.drill?launchLesson():start(run.practice));
   listen("ghost",()=>{pilot.ghost=!pilot.ghost;$("ghost").setAttribute("aria-pressed",pilot.ghost);save();render()});
-  listen("leave",()=>home());listen("homeward",()=>home());
+  listen("leave",()=>run.drill?resumeAcademy():home());listen("homeward",()=>home());
   listen("rewatch",()=>review(false));listen("analyze",()=>review(true));
   listen("continue",forward);listen("view-map",map);listen("atlas",map);listen("export",exportFlight);
   return {
-    open:enter,close,hash:()=>run?.demo?demoHash(chosen):routeHash(chosen),
+    open:enter,close,hash:()=>reserved?trainingHash():run?.demo?demoHash(chosen):routeHash(chosen),
     text:()=>"한파 비행대 · "+course.title+" · "+flightName(course.station,chosen)+(course.weather?" · "+course.weather.desc:"")
   };
 }

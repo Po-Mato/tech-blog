@@ -16,8 +16,8 @@ const factories={
   report:()=>import("./report.js?v=5").then(m=>m.report),
   lab:()=>import("./lab.js?v=3").then(m=>m.lab),
   replay:()=>Promise.all([import("./replay.js?v=5"),loadStyle("replay.css")]).then(([m])=>m.replay),
-  passport:()=>Promise.all([import("./passport.js"),loadStyle("passport.css")]).then(([m])=>m.passport),
-  flight:()=>Promise.all([import("./flight/app.js?v=6"),loadStyle("flight/flight.css?v=6"),loadStyle("flight/review.css")]).then(([m])=>m.flight)
+  passport:()=>Promise.all([import("./passport.js?v=7"),loadStyle("passport.css")]).then(([m])=>m.passport),
+  flight:()=>Promise.all([import("./flight/app.js?v=7"),loadStyle("flight/flight.css?v=6"),loadStyle("flight/review.css"),loadStyle("flight/academy.css")]).then(([m])=>m.flight)
 };
 function loadStyle(href){
   const previous=document.querySelector('link[href="'+href+'"]');

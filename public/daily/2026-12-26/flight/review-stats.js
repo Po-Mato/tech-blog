@@ -1,6 +1,6 @@
 import {display,time,dayTitle,windName} from "../model.js";
-import {icon} from "./panel.js?v=5";
-import {contrast,difficulties,outcome,correction} from "./review-data.js";
+import {icon} from "./panel.js?v=7";
+import {contrast,difficulties,outcome,correction} from "./review-data.js?v=7";
 
 export function analysisPanel(){
   return [
@@ -19,6 +19,7 @@ export function analysisPanel(){
           '<button class="f-go" id="v-fork">'+icon("film")+'<span id="v-fork-title"></span></button>',
           '<button id="v-weather">'+icon("split")+'<span id="v-jump"></span></button>',
         '</div>',
+        '<button id="v-train"></button>',
         '<details id="v-more"><summary>고리별 통과 기록</summary><p id="v-hint"></p>',
           '<div id="v-list"></div>',
         '</details>',

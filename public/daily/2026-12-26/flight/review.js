@@ -1,9 +1,9 @@
 import {time,display,windName} from "../model.js";
 import {limit} from "../paint.js";
-import {icon} from "./panel.js?v=5";
-import {analyze,latest,frameAt,notable,jump,difficulties,outcome} from "./review-data.js";
-import {dual,paneMarkup} from "./review-panes.js";
-import {analysisPanel,insights} from "./review-stats.js";
+import {icon} from "./panel.js?v=7";
+import {analyze,latest,frameAt,notable,jump,difficulties,outcome} from "./review-data.js?v=7";
+import {dual,paneMarkup} from "./review-panes.js?v=7";
+import {analysisPanel,insights} from "./review-stats.js?v=7";
 
 const el=id=>document.getElementById("v-"+id);
 const set=(id,s)=>{if(el(id).textContent!==s)el(id).textContent=s};
@@ -43,7 +43,7 @@ function clock(t){
 }
 const effect=event=>event.type==="hit"?"충돌":event.type==="shield"?"보호":event.type==="miss"?"놓침":event.centered?"정중앙":"통과";
 
-export function reviewRoom(root,{close,request,follow,reduced,launch}){
+export function reviewRoom(root,{close,request,follow,reduced,launch,drill}){
   root.innerHTML=panel();
   let base,tracks,track,current,elapsed=0,playing=false,rate=0,problems=[],note=null;
   const screens=dual(root,request);
@@ -119,7 +119,13 @@ export function reviewRoom(root,{close,request,follow,reduced,launch}){
     seek(Math.max(0,g.elapsed-1.1),!reduced.matches,g);
     set("note",g.num+"번 · "+effect(g)+" 직전");
   }
+  function near(){
+    const g=note?.num||current.next+1;
+    return Math.min(g,base.course.rings.length);
+  }
   function openStats(){
+    const day=base.course.route.day==="now"?"26일":"25일";
+    set("train",day+" "+base.course.station.name+" · "+near()+"번 고리 훈련하기");
     play(false);stats.open(tracks,track);
   }
   function key(event){
@@ -138,6 +144,7 @@ export function reviewRoom(root,{close,request,follow,reduced,launch}){
     seek(elapsed,playing);
   };
   el("stats").onclick=openStats;
+  el("train").onclick=()=>{const n=near();stats.close();drill(n)};
   el("try").onclick=launch;
   el("back").onclick=close;
   el("play").onclick=()=>play(!playing);
@@ -166,6 +173,14 @@ export function reviewRoom(root,{close,request,follow,reduced,launch}){
       el("play").focus({preventScroll:true});
       if(analysis)openStats();
     },
+    // The comparison physically re-parents the render canvases. Return
+    // them to the flight stage while a drill is active, without losing time.
+    suspend(){
+      const paired=screens.open();
+      play(false);setPair(false);
+      return paired;
+    },
+    restore(paired){setPair(paired);update();request()},
     leave(){play(false);setPair(false)},
     clear(){
       play(false);setPair(false);stats.close();

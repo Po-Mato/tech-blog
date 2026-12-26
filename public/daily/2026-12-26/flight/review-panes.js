@@ -1,6 +1,6 @@
 import {frameView,viewSize} from "./view.js";
 import {display,windName} from "../model.js";
-import {frameAt,latest,outcome} from "./review-data.js";
+import {frameAt,latest,outcome} from "./review-data.js?v=7";
 
 export function panelLayout(width,height){
   const stack=width<615&&height>=width*.68||height>=width*.93;

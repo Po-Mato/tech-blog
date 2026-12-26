@@ -1,3 +1,4 @@
+import {correction as steering} from "./lesson.js";
 import {conditions} from "./missions.js";
 import {reproduce} from "./tape.js";
 import {dayTitle} from "../model.js";
@@ -127,9 +128,7 @@ export function contrast(own,other){
 export function correction(g){
   if(!g)return "";
   if(g.type==="hit")return "번개 버튼으로 집중하면 충돌을 한 번 막을 수 있어요.";
-  const dx=Math.abs(g.u),dy=Math.abs(g.v);
-  const side=g.u>0?"왼쪽":"오른쪽";
-  const above=g.v>0?"아래":"위";
-  const direction=dx<dy*.53?above:dy<dx*.53?side:side+" "+above;
+  const direction=steering(g)?.direction;
+  if(!direction)return "";
   return "고리 중심을 향해 조금 더 "+direction+(direction.endsWith("쪽")?"으로":"로")+" 움직여 보세요.";
 }
