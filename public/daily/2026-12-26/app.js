@@ -12,6 +12,7 @@ let timer=0,toastTimer,options=null,finder=null,flow=!reduced.matches;
 let stage="map",navigation=0;
 const features={};
 const factories={
+  terrain:()=>Promise.all([import("./terrain/app.js"),loadStyle("terrain/terrain.css")]).then(([m])=>m.terrain),
   compare:()=>import("./compare.js?v=5").then(m=>m.comparison),
   report:()=>import("./report.js?v=5").then(m=>m.report),
   lab:()=>import("./lab.js?v=3").then(m=>m.lab),
@@ -89,6 +90,7 @@ function render(){
   all("#map-page button[data-day]").forEach(el=>activate(el,el.dataset.day===day));
   all("#map-page button[data-mode]").forEach(el=>activate(el,Number(el.dataset.mode)===metric));
   for(const a of [$("source-now"),$("station-link")])a.href=observation(day,hour);
+  $("quick-terrain").href="#terrain/from/"+state.id+"/"+(day==="now"?26:25)+"/"+hour+"/"+metric;
   drawChart();map.render(state);
 }
 function currentHash(){
@@ -234,7 +236,7 @@ async function navigate(initial=false){
   }
   stage=name;
   const sky=["flight","tower","passport"].includes(stage);
-  const sectionTab=stage==="replay"?"map":sky?"flight":stage;
+  const sectionTab=stage==="replay"||stage==="terrain"?"map":sky?"flight":stage;
   $("sky-nav").hidden=!sky;
   for(const el of all("[data-sky]")){
     if(el.dataset.sky===stage)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
@@ -254,7 +256,7 @@ async function navigate(initial=false){
   if(!initial)window.scrollTo({top:0,behavior:"instant"});
   const tab=document.querySelector('[data-view="'+sectionTab+'"]');
   if(tab&&tab.parentElement.scrollWidth>tab.parentElement.clientWidth)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12;
-  document.title=stage==="tower"?"한파 관제탑 · 24개 항로 퍼즐 | "+title:stage==="passport"?"전국 탐사 수첩 · 한파 비행대 | "+title:stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
+  document.title=stage==="tower"?"한파 관제탑 · 24개 항로 퍼즐 | "+title:stage==="passport"?"전국 탐사 수첩 · 한파 비행대 | "+title:stage==="terrain"?"입체 지형도 · 두 관측 지점의 한파 비교 | "+title:stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
 }
 $("skip-content").onclick=()=>{
   $("main").focus({preventScroll:true});
