@@ -1,7 +1,7 @@
 import {card} from "../card.js";
 import {routeHash,flightName} from "./missions.js";
 import {results} from "./simulation.js?v=5";
-import {digits,number} from "./journal.js?v=5";
+import {digits,number} from "./journal.js?v=6";
 
 function star(d,x,y,size,color){
   const vertices=[];

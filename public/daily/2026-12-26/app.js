@@ -16,7 +16,8 @@ const factories={
   report:()=>import("./report.js?v=5").then(m=>m.report),
   lab:()=>import("./lab.js?v=3").then(m=>m.lab),
   replay:()=>Promise.all([import("./replay.js?v=5"),loadStyle("replay.css")]).then(([m])=>m.replay),
-  flight:()=>Promise.all([import("./flight/app.js?v=5"),loadStyle("flight/flight.css?v=5"),loadStyle("flight/review.css")]).then(([m])=>m.flight)
+  passport:()=>Promise.all([import("./passport.js"),loadStyle("passport.css")]).then(([m])=>m.passport),
+  flight:()=>Promise.all([import("./flight/app.js?v=6"),loadStyle("flight/flight.css?v=6"),loadStyle("flight/review.css")]).then(([m])=>m.flight)
 };
 function loadStyle(href){
   const previous=document.querySelector('link[href="'+href+'"]');
@@ -231,10 +232,11 @@ async function navigate(initial=false){
     (name==="map"?document.querySelector("#map-page .heading"):$("main")).prepend(masthead);
   }
   stage=name;
+  const sectionTab=stage==="replay"?"map":stage==="passport"?"flight":stage;
   document.body.dataset.page=stage;
   for(const section of ["map",...Object.keys(factories)])$(section+"-page").hidden=section!==stage;
   for(const el of all("[data-view]")){
-    if(el.dataset.view===(stage==="replay"?"map":stage))el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
+    if(el.dataset.view===sectionTab)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
   }
   for(const d of all("dialog[open]"))d.close();
   map.wind(name==="map"&&flow);
@@ -244,9 +246,9 @@ async function navigate(initial=false){
     if(hash==="#map")updateUrl();
   }else features[stage].open(hash);
   if(!initial)window.scrollTo({top:0,behavior:"instant"});
-  const tab=document.querySelector('[data-view="'+(name==="replay"?"map":name)+'"]');
+  const tab=document.querySelector('[data-view="'+sectionTab+'"]');
   if(tab&&tab.parentElement.scrollWidth>tab.parentElement.clientWidth)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12;
-  document.title=stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
+  document.title=stage==="passport"?"전국 탐사 수첩 · 한파 비행대 | "+title:stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
 }
 $("skip-content").onclick=()=>{
   $("main").focus({preventScroll:true});

@@ -1,8 +1,10 @@
 import {dayTitle,time,display,windName,observation} from "../model.js";
-import {icon,stars} from "./panel.js?v=5";
+import {icon,stars} from "./panel.js?v=6";
 import {missions,chapters,flightName,routeFor,routeHash,weatherText,parseRoute,conditions} from "./missions.js";
 import {keyFor,goalValue} from "./course.js";
-import {progress,liveries} from "./pilot.js?v=5";
+import {progress,liveries} from "./pilot.js?v=6";
+import {collected,passportHash,tour,tripOf} from "../expedition.js";
+import {patch} from "../patches.js";
 
 export const $=name=>document.getElementById("f-"+name);
 export const number=n=>n.toLocaleString("ko-KR");
@@ -91,7 +93,18 @@ export function journal({stations,book,select,paint}){
     return open+'<span>'+digits(route.index+1)+' · '+s.name+'</span>'+starRow(saved?.stars||0)+
       '<b>'+missions[route.index].title+'</b><small>'+time(route.hour)+' · '+(saved?number(saved.score)+'점':'도전 가능')+'</small></button>';
   }
+  function stampBook(c,name){
+    const {places,at,all}=collected(data.stamps,stations);
+    const button=$(name),canvas=button.querySelector("canvas");
+    const n=tripOf(c.id),earn=n?at[n-1]===4:all;
+    const ctx=canvas.getContext("2d");
+    ctx.clearRect(0,0,202,202);patch(ctx,n,101,101,202,earn);
+    button.querySelector("strong").textContent=places+" / 97";
+    button.querySelector("small").textContent=all?"전국 97곳 탐사 완료":n&&earn?tour(n).name+" 휘장 획득":"26일 비행으로 도장을 모으세요";
+    button.href=c.route.day==="now"&&c.weather?passportHash(c):"#passport";
+  }
   function log(c){
+    book.refresh();stampBook(c,"book-passport");
     const p=progress(data);
     $("stat").innerHTML='<span>완수 '+p.count+' / 12</span><span>별 '+p.total+' / 36</span><span>비행 '+number(data.flights)+'회</span>';
     $("courses").innerHTML=chapters.map((label,i)=>'<h3>'+(i+1)+'장 · '+label+'</h3><div class="f-log-grid">'+
@@ -110,6 +123,7 @@ export function journal({stations,book,select,paint}){
   function lobby(c){
     const {weather:w,quick,route,hour,index,station}=c;
     const record=data.records[keyFor(c)],p=progress(data);
+    stampBook(c,"passport");
     $("storage").hidden=book.stored();
     $("free").setAttribute("aria-pressed",quick);
     $("story").setAttribute("aria-pressed",!quick);
@@ -154,7 +168,7 @@ export function journal({stations,book,select,paint}){
   function receipt(r,res,entry,next){
     const c=r.course;
     fill("end-place",flightName(c.station,c.route)+" · "+(r.practice?"연습":c.quick?"자유 비행":"임무 "+digits(c.index+1)));
-    fill("end-title",r.practice?"연습 완료":res.clear?entry.before.count===11&&entry.after.count===12?"전국 관측 완료":c.quick?"자유 비행 성공":"임무 완수":res.reached?"관측 고리 부족":"기체의 열 소진");
+    fill("end-title",r.practice?"연습 완료":res.clear?entry.before.count===11&&entry.after.count===12?"12개 임무 완수":c.quick?"자유 비행 성공":"임무 완수":res.reached?"관측 고리 부족":"기체의 열 소진");
     $("stars").innerHTML=stars(res.stars);$("stars").setAttribute("aria-label","별 "+res.stars+"개");
     fill("end-score",number(res.score));
     fill("record-label",r.practice?"연습 점수":entry.better&&book.stored()?"새 최고 기록":res.clear?"완주 보너스 +"+number(res.bonus):"비행 점수");
@@ -163,7 +177,16 @@ export function journal({stations,book,select,paint}){
       return '<li class="'+(res.goals[i]?"scored":"")+'">'+icon(res.goals[i]?"check":"minus")+name+'<small>'+value+'</small></li>';
     }).join("");
     const unlocked=entry?.unlock;
-    fill("achieve",unlocked?unlocked.name+" 도색 개방":r.practice?"연습 결과는 일지에 남지 않아요.":!book.stored()?"이 탭에서만 기록을 유지합니다.":"최대 "+r.bestChain+"연속 · 정중앙 "+r.center+"회 · 충돌 "+r.hits+"회");
+    const stamp=entry?.stamp;
+    $("seal").hidden=!stamp;
+    if(stamp){
+      const total=Object.keys(data.stamps).length;
+      const label=total===stations.length&&stamp.first?"전국 97곳 탐사 완료":stamp.earned?tour(stamp.earned).name+" 휘장 획득":
+        stamp.first?c.station.name+" 도장 획득":stamp.newHour?time(c.hour)+" 탐사 완료":c.station.name+" 도장";
+      $("seal").innerHTML=icon("check")+' '+label+' · 수첩 '+total+'/97 '+icon("right");
+      $("seal").href=passportHash(c);
+    }
+    fill("reward",unlocked?unlocked.name+" 도색 개방":r.practice?"연습 결과는 일지에 남지 않아요.":!book.stored()?"이 탭에서만 기록을 유지합니다.":"최대 "+r.bestChain+"연속 · 정중앙 "+r.center+"회 · 충돌 "+r.hits+"회");
     prose("brief-end",res.clear?reportLine(c):res.reached?"조준점을 따라 고리 "+c.need+"개를 지나세요. 연습 비행으로 속도를 늦출 수 있어요.":"주황 고리를 통과하면 열을 더 많이 보충할 수 있어요. 집중 비행으로 충돌을 한 번 막을 수 있어요.");
     const label=r.practice?"실전 비행":!res.clear?"연습 비행":next?(next.index<0?dayTitle(next.day)+"에 비행":"다음 임무"):"관측 일지";
     const twin=alternate(c);

@@ -103,7 +103,7 @@ export function buildPanel(root){
         '<div id="f-stars" class="f-stars"></div>',
         '<div class="f-total-line"><strong id="f-end-score"></strong><span id="f-record-label"></span></div>',
         '<ul id="f-objectives"></ul>',
-        '<p id="f-achieve"></p><p id="f-brief-end"></p>',
+        '<p id="f-achieve"><span id="f-reward"></span><a id="f-seal" href="#passport" hidden></a></p><p id="f-brief-end"></p>',
         '<div class="f-actions"><button id="f-continue" class="f-go"></button><button id="f-retry" class="f-soft">'+icon("reset")+'다시 비행</button></div>',
         '<div class="f-review-tools"><button id="f-rewatch">'+icon("film")+'다시 보기</button><button id="f-analyze" aria-haspopup="dialog">'+icon("compare")+'<span id="f-compare-day"></span></button></div>',
         '<div class="f-options"><button id="f-homeward">임무 선택</button><button id="f-view-map">지도 보기</button><button id="f-export">'+icon("save")+'기록 저장</button></div>',
@@ -112,6 +112,7 @@ export function buildPanel(root){
     '</div>',
     '<section id="f-review" aria-label="비행 다시 보기" hidden></section>',
     '</div>',
+    '<a class="f-passport" href="#passport" id="f-passport"><canvas width="202" height="202" aria-hidden="true"></canvas><span><b>전국 탐사 수첩</b><small>26일 비행으로 도장을 모으세요</small></span><strong></strong>'+icon("right")+'</a>',
     '<div id="f-desk">',
       '<section class="f-field"><h3 id="f-section-title"></h3><p id="f-report"></p>',
         '<div class="f-metrics"><span id="f-impact"></span><button id="f-atlas">지도에서 보기 '+icon("right")+'</button></div>',
@@ -122,7 +123,7 @@ export function buildPanel(root){
     '</div>',
     '<p id="f-storage" hidden>이 브라우저에서는 개인 기록을 저장할 수 없어요. 지금 열린 탭에서만 기록을 유지합니다.</p>',
     modal("help","비행 안내",lesson+'<p class="f-inline-tip">비행 중 P 또는 Esc로 멈출 수 있어요. 연습 비행은 속도가 느리고 열이 떨어져도 계속 날 수 있어요. 연습 결과는 저장하지 않아요.</p><p class="f-inline-tip">시범 비행과 다시 보기에서 두 조건을 나란히 볼 수 있어요. 방향키로 0.5초씩, Shift와 방향키로 고리 단위로 이동합니다.</p><button class="f-go" data-dismiss>알겠어요</button>'),
-    modal("book","관측 일지",'<div id="f-stat"></div><div id="f-courses"></div><div id="f-history"></div><p class="f-inline-tip">모든 임무를 자유롭게 고를 수 있습니다. 별은 각 임무에서 한 번에 얻은 최고 개수입니다. 최고 점수와 경로는 별도로 보관합니다.</p>'),
+    modal("book","관측 일지",'<div id="f-stat"></div><a class="f-passport" href="#passport" id="f-book-passport"><canvas width="202" height="202" aria-hidden="true"></canvas><span><b>전국 탐사 수첩</b><small>26일 비행으로 도장을 모으세요</small></span><strong></strong>'+icon("right")+'</a><div id="f-courses"></div><div id="f-history"></div><p class="f-inline-tip">모든 임무를 자유롭게 고를 수 있습니다. 별은 각 임무에서 한 번에 얻은 최고 개수입니다. 최고 점수와 경로는 별도로 보관합니다.</p>'),
     modal("paints","관측기 도색",'<div id="f-liveries"></div><p class="f-inline-tip">임무를 완수하면 새 도색이 열립니다. 색에 따른 비행 성능 차이는 없습니다.</p>'),
   ].join("");
 }

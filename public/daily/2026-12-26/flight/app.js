@@ -1,7 +1,7 @@
 import {dayTitle,windName,display} from "../model.js";
-import {buildPanel,icon} from "./panel.js?v=5";
-import {journal,alternate,$,fill,digits,number} from "./journal.js?v=5";
-import {liveries,logbook,progress,recordFlight} from "./pilot.js?v=5";
+import {buildPanel,icon} from "./panel.js?v=6";
+import {journal,alternate,$,fill,digits,number} from "./journal.js?v=6";
+import {liveries,logbook,progress,recordFlight} from "./pilot.js?v=6";
 import {missions,parseRoute,routeHash,routeFor,fromStation,flightName,weatherText} from "./missions.js";
 import {makeCourse,keyFor} from "./course.js";
 import {viewSize,frameView} from "./view.js";
@@ -15,7 +15,7 @@ import {controls} from "./controls.js?v=5";
 export function flight({stations,go,find,tease,remember,atMap}){
   const root=document.getElementById("flight-app");
   buildPanel(root);
-  const stage=$("stage"),audio=soundscape(),book=logbook(),pilot=book.data;
+  const stage=$("stage"),audio=soundscape(),book=logbook(stations),pilot=book.data;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   const ui=journal({stations,book,select,paint});
   const fx=overlays($("air"));
@@ -320,6 +320,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
   }
   function finish(){
     control.reset();audio.silence();
+    book.refresh();
     const result=results(run),entry=recordFlight(pilot,run);
     if(entry)save();
     if(course.quick)next=alternate(course);
@@ -413,7 +414,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     if(!flight||painting)return;
     painting=true;$("export").disabled=true;fill("file-note","기록 카드를 만들고 있어요.");
     try{
-      const [{flightCard}]=await Promise.all([import("./flight-card.js?v=5"),document.fonts.ready]);
+      const [{flightCard}]=await Promise.all([import("./flight-card.js?v=6"),document.fonts.ready]);
       if(flight!==run||state!=="end")return;
       await flightCard(flight,color(),portrait());
       if(flight===run)fill("file-note","QR이 있는 기록 카드 저장을 요청했어요.");
@@ -436,7 +437,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     if(visible)wake();
   });
   function enter(hash){
-    open=true;visible=true;
+    book.refresh();open=true;visible=true;
     if(state!=="lobby")home(false);
     ui.hideAll();control.enable();
     window.addEventListener("blur",halt);

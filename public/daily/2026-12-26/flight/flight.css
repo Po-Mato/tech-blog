@@ -394,3 +394,45 @@ html:has(.f-active),body.f-active{overflow:hidden;overscroll-behavior:none}
   .f-receipt .f-options button{min-height:39px}
 }
 .f-numeric{white-space:nowrap}
+
+/* The stamped passport is available from the hangar, log and results. */
+.f-passport{display:flex;align-items:center;gap:17px;border-radius:17px;padding:13px 21px;margin-top:17px;color:#fffae6;background:linear-gradient(108deg,#10354d,#134358 47%,#0c314a);border:1px solid #8bdbe556}
+.f-passport:hover{color:white;border-color:var(--f-cyan)}
+.f-passport canvas{width:68px;height:auto;transition:transform .22s;flex:none;transform:rotate(-6deg)}
+.f-passport:hover canvas{transform:rotate(5deg)}
+.f-passport span{display:flex;align-items:baseline;gap:15px}
+.f-passport b{font-size:22px;font-weight:770;letter-spacing:-.036em}
+.f-passport small{font-size:16px;color:#b8ecf5}
+.f-passport strong{font:500 20px var(--mono);color:var(--f-yellow);margin-left:auto;white-space:nowrap}
+.f-passport .icon{width:21px}
+#f-book-passport{padding:10px 13px;gap:12px;margin:12px 0 19px}
+#f-book-passport canvas{width:50px}
+#f-book-passport span{display:block}
+#f-book-passport b{font-size:18px}
+#f-book-passport small{display:block;font-size:14px}
+#f-book-passport strong{font-size:16px}
+#f-seal{display:flex;justify-content:center;align-items:center;font-size:15px;font-weight:690;color:#9dffe1;gap:6px;width:max-content;max-width:100%;min-height:34px;margin:4px auto 0}
+#f-seal svg{width:17px;height:17px}
+#f-seal:hover{color:white}
+@media(max-width:740px){
+  .f-passport{padding:12px 13px;gap:11px;margin-top:13px}
+  .f-passport canvas{width:53px}
+  .f-passport span{display:block}
+  .f-passport b{font-size:19px}
+  .f-passport small{font-size:14px;display:block}
+  .f-passport strong{font-size:16px}
+}
+@media(max-width:470px),(max-height:510px){
+  .f-passport,#f-book-passport{gap:7px;padding:9px}
+  .f-passport b,#f-book-passport b{font-size:17px}
+  .f-passport small,#f-book-passport small{font-size:12px}
+  .f-passport canvas,#f-book-passport canvas{width:43px}
+  .f-passport strong,#f-book-passport strong{font-size:13px;letter-spacing:-.05em}
+  #f-seal{font-size:14px;min-height:30px}
+}
+@media(max-width:366px),(max-height:440px) and (orientation:landscape){
+  #f-seal{font-size:12px;gap:3px}
+  #f-seal svg{width:14px;height:14px}
+  .f-passport small,#f-book-passport small{display:none}
+  .f-passport .icon{width:16px}
+}
