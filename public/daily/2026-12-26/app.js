@@ -13,7 +13,8 @@ let stage="map",navigation=0;
 const features={};
 const factories={
   compare:()=>import("./compare.js").then(m=>m.comparison),
-  report:()=>import("./report.js").then(m=>m.report)
+  report:()=>import("./report.js").then(m=>m.report),
+  lab:()=>import("./lab.js").then(m=>m.lab)
 };
 const map=await createMap(stations,id=>select({id}),openFinder);
 const station=()=>stations.find(s=>s.id===state.id);
@@ -179,7 +180,7 @@ $("share").onclick=async()=>{
   if(navigator.share){
     try{await navigator.share({title,text,url});return}catch(error){if(error.name==="AbortError")return}
   }
-  try{await navigator.clipboard.writeText(url);tease("선택한 지점과 시각의 링크를 복사했어요")}
+  try{await navigator.clipboard.writeText(url);tease(stage==="lab"?"실험 설정을 담은 링크를 복사했어요":"선택한 지점과 시각의 링크를 복사했어요")}
   catch{
     const input=$("manual").querySelector("input");input.value=url;
     $("manual").showModal();input.focus();input.select();
@@ -193,7 +194,7 @@ function find(config){openFinder(null,config)}
 async function feature(name){
   if(!features[name]){
     const make=await factories[name]();
-    features[name]??=make({stations,find,go,remember:updateUrl,tease});
+    features[name]??=make({stations,find,go,remember:updateUrl,tease,atMap:()=>({...state})});
   }
   return features[name];
 }
@@ -229,6 +230,7 @@ async function navigate(initial=false){
   if(tab&&tab.parentElement.scrollWidth>tab.parentElement.clientWidth)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12;
   document.title=(stage==="map"?"":tab.textContent+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
 }
+$("quick-lab").onclick=()=>go("#lab");
 $("add-city").onclick=async()=>{
   try{go((await feature("compare")).at(state))}catch{tease("비교 화면을 열 수 없습니다. 다시 시도해 주세요.")}
 };
