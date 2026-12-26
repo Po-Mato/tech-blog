@@ -1,0 +1,244 @@
+import {stations} from "./data.js";
+import {CANONICAL,title,display,time,dayTitle,kind,observation,summary,windName,difference,rank,fragment,interpret} from "./model.js";
+import {chart} from "./chart.js";
+import {createMap} from "./map.js";
+
+const $=id=>document.getElementById(id),all=selector=>[...document.querySelectorAll(selector)];
+const state=interpret(location.hash,stations);
+const last=stations[0].now.length-1;
+const rangeInputs=[$("hour"),$("cursor")];
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let timer=0,toastTimer,options=null,finder=null,flow=!reduced.matches;
+let stage="map",navigation=0;
+const features={};
+const factories={
+  compare:()=>import("./compare.js").then(m=>m.comparison),
+  report:()=>import("./report.js").then(m=>m.report)
+};
+const map=await createMap(stations,id=>select({id}),openFinder);
+const station=()=>stations.find(s=>s.id===state.id);
+const degree=v=>display(v,"°C");
+const drawChart=()=>chart($("chart"),station(),state.metric,state.hour,state.day);
+const otherDay=d=>d==="now"?"prev":"now";
+const $play=$("play");
+const fill=(id,value)=>{$(id).textContent=value};
+const tease=text=>{fill("toast",text);clearTimeout(toastTimer);toastTimer=setTimeout(()=>fill("toast",""),2800)};
+const activate=(el,pressed)=>el.setAttribute("aria-pressed",String(pressed));
+const clockWord=h=>h.toString().padStart(2,"0")+"시";
+function rail(){
+  rangeInputs.forEach(input=>input.max=last);
+  for(let h=0;h<=last;h++){
+    const mark=document.createElement("i");
+    if(h===last||h%4===0&&h<last-1){
+      mark.className="major";
+      const tick=document.createElement("span");tick.textContent=clockWord(h).slice(0,2);
+      tick.style.left=(100*h/last)+"%";
+      $("hours").append(tick);
+    }
+    $("rail").append(mark);
+  }
+}
+function render(){
+  const {hour,metric,day}=state;
+  const s=station(),row=s[day][hour],peer=s[otherDay(day)][hour];
+  const record=summary(stations,day,hour);
+  const current=row?.[metric],base=peer?.[metric];
+  const delta=base!=null&&current!=null?current-base:null;
+  const prior=day==="now"?"전날":"다음 날";
+  const t=dayTitle(day)+" "+clockWord(hour);
+  const lead=document.createElement("strong");lead.textContent=record.freezing+"곳";
+  $("lead").replaceChildren(t+", 전국 "+record.count+"곳 중 ",lead,"이 영하였어요.");
+  fill("quick-compare",s.name+" · 다른 지점과 비교");
+  fill("name",s.name);fill("measure",kind(metric));
+  $("place").setAttribute("aria-label",s.name+" · 관측 지점 바꾸기");
+  fill("value",display(current));$("unit").hidden=current==null;
+  const message=$("change");
+  message.parentElement.classList.toggle("flat",!delta);
+  message.parentElement.classList.toggle("up",delta>0);
+  if(delta==null)message.textContent=current==null?"이 시각에는 기록이 없어요":"같은 시각의 비교 자료가 없어요";
+  else if(delta===0)message.textContent=prior+" 같은 시각과 같아요";
+  else{
+    const amount=document.createElement("b");amount.textContent=degree(Math.abs(delta));
+    message.replaceChildren(prior+" 같은 시각보다 ",amount,delta<0?" 낮아요":" 높아요");
+  }
+  fill("other-label",metric?"기온":"체감온도");fill("other",degree(row?.[1-metric]));
+  fill("dir",windName(row?.[3])||"풍속");fill("speed",display(row?.[2]," m/s"));
+  fill("compare-label",dayTitle(otherDay(day))+(metric?" 체감":" 기온"));fill("compare",degree(base));
+  fill("chart-title","시간별 "+kind(metric));fill("clock",time(hour));
+  $("rail").style.setProperty("--pct",hour/last*100+"%");
+  [...$("rail").children].forEach((bar,i)=>bar.classList.toggle("on",i<=hour));
+  const spoken=s.name+" "+t+" "+kind(metric)+" "+(current==null?"기록 없음":degree(current));
+  for(const input of rangeInputs){input.value=hour;input.setAttribute("aria-valuetext",spoken)}
+  if(!timer)fill("spoken",spoken+" · "+message.textContent);
+  $("back").disabled=hour===0;$("next").disabled=hour===last;
+  all("[data-day]").forEach(el=>activate(el,el.dataset.day===day));
+  all("[data-mode]").forEach(el=>activate(el,Number(el.dataset.mode)===metric));
+  for(const a of [$("source-now"),$("station-link")])a.href=observation(day,hour);
+  drawChart();map.render(state);
+}
+function currentHash(){
+  return features[stage]?.hash()??fragment(state);
+}
+function updateUrl(){
+  const hash=currentHash();
+  if(location.hash!==hash){try{history.replaceState(null,"",hash)}catch{/* Sharing still constructs a full URL. */}}
+}
+function playing(on){
+  clearInterval(timer);timer=0;
+  $play.classList.toggle("running",on);
+  $play.title=on?"재생 멈추기":"시간별 재생";$play.setAttribute("aria-label",$play.title);
+  if(!on)return;
+  if(state.hour===last){state.hour=0;render();updateUrl()}
+  timer=setInterval(()=>{
+    state.hour++;
+    if(state.hour>=last)playing(false);
+    render();updateUrl();
+  },1050);
+}
+function select(change){
+  playing(false);Object.assign(state,change);render();updateUrl();
+}
+function changeWind(enabled){
+  flow=enabled;map.wind(enabled);activate($("breeze"),enabled);
+  $("breeze").title=enabled?"바람 흐름 숨기기":"바람 흐름 표시";
+}
+function resultList(){
+  const target=finder?.view??state;
+  const {hour,day,metric}=target;
+  const data=options?options.map(id=>stations.find(s=>s.id===id)):stations;
+  const choices=data.filter(s=>!finder?.skip?.includes(s.id));
+  const selected=rank(choices,target,$("keyword").value,$("sort").value);
+  const suffix=metric===2?"m/s":"°C";
+  fill("total",dayTitle(day)+" "+clockWord(hour)+" · "+selected.length+"곳");
+  fill("column",metric===2?"풍속":kind(metric));
+  const fragment=document.createDocumentFragment();
+  for(const s of selected){
+    const button=document.createElement("button");
+    button.dataset.choose=s.id;
+    if(s.id===(finder?finder.current:state.id))button.setAttribute("aria-current","true");
+    const n=document.createElement("b"),v=document.createElement("span"),d=document.createElement("span");
+    n.textContent=s.name;
+    const diff=difference(s,hour,metric);
+    v.textContent=display(s[day][hour]?.[metric],suffix);
+    d.textContent=(diff>0?"+":"")+display(diff,suffix);
+    if(diff)d.className=diff>0?"higher":"lower";
+    button.append(n,v,d);
+    button.addEventListener("click",()=>{
+      $("finder").close();
+      if(finder)finder.done(s.id);else select({id:s.id});
+    });
+    fragment.append(button);
+  }
+  if(!selected.length){
+    const p=document.createElement("p");p.className="hint";p.textContent="일치하는 지점이 없습니다. 다른 이름으로 검색해 보세요.";fragment.append(p);
+  }
+  $("list").replaceChildren(fragment);$("list").scrollTop=0;
+}
+function openFinder(ids=null,config=null){
+  playing(false);options=ids;finder=config;
+  fill("search-title",config?.title??(ids?"가까운 지점 선택":"관측 지점 찾기"));
+  $("keyword").value="";$("sort").value="name";resultList();$("finder").showModal();
+  if(ids)$("list").querySelector("button")?.focus();else $("keyword").focus();
+}
+$("keyword").addEventListener("input",()=>{if(options){options=null;fill("search-title","관측 지점 찾기")}resultList()});
+$("keyword").addEventListener("keydown",e=>{
+  if(e.isComposing)return;
+  if(e.key==="Enter"){e.preventDefault();$("list").querySelector("button")?.click()}
+  if(e.key==="ArrowDown"){e.preventDefault();$("list").querySelector("button")?.focus()}
+});
+$("sort").onchange=resultList;
+all("[data-find]").forEach(el=>el.onclick=()=>openFinder());
+all("[data-about]").forEach(el=>el.onclick=()=>{playing(false);$("about").showModal();$("about").scrollTop=0});
+all("[data-close]").forEach(el=>el.onclick=()=>el.closest("dialog").close());
+all("dialog").forEach(d=>d.addEventListener("click",e=>{
+  if(e.target!==d)return;
+  const r=d.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
+}));
+all("[data-mode]").forEach(el=>el.onclick=()=>select({metric:+el.dataset.mode}));
+all("[data-day]").forEach(el=>el.onclick=()=>select({day:el.dataset.day}));
+all("[data-jump]").forEach(link=>link.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();select(interpret(link.hash,stations));
+  $("place").focus({preventScroll:true});window.scrollTo({top:0,behavior:"instant"});
+});
+$("breeze").onclick=()=>changeWind(!flow);
+reduced.addEventListener("change",e=>changeWind(!e.matches));
+$play.onclick=()=>playing(!timer);
+$("back").onclick=()=>select({hour:Math.max(0,state.hour-1)});
+$("next").onclick=()=>select({hour:Math.min(last,state.hour+1)});
+rangeInputs.forEach(input=>{
+  input.onpointerdown=()=>playing(false);
+  input.oninput=()=>select({hour:+input.value});
+});
+$("share").onclick=async()=>{
+  playing(false);
+  const {metric,hour,day}=state,s=station(),value=s[day][hour]?.[metric];
+  const text=features[stage]?.text()??s.name+" · "+dayTitle(day)+" "+clockWord(hour)+" "+kind(metric)+" "+(value==null?"기록 없음":degree(value));
+  const url=CANONICAL+currentHash();
+  if(navigator.share){
+    try{await navigator.share({title,text,url});return}catch(error){if(error.name==="AbortError")return}
+  }
+  try{await navigator.clipboard.writeText(url);tease("선택한 지점과 시각의 링크를 복사했어요")}
+  catch{
+    const input=$("manual").querySelector("input");input.value=url;
+    $("manual").showModal();input.focus();input.select();
+  }
+};
+function go(change){
+  const hash=typeof change==="string"?change:fragment(change);
+  if(location.hash===hash)void navigate();else location.hash=hash;
+}
+function find(config){openFinder(null,config)}
+async function feature(name){
+  if(!features[name]){
+    const make=await factories[name]();
+    features[name]??=make({stations,find,go,remember:updateUrl,tease});
+  }
+  return features[name];
+}
+async function navigate(initial=false){
+  const hash=location.hash,current=++navigation;
+  let name=hash.slice(1).split("/")[0];
+  if(!Object.hasOwn(factories,name))name="map";
+  playing(false);
+  if(name!=="map"){
+    try{await feature(name)}catch{
+      if(current!==navigation)return;
+      tease("화면을 열 수 없습니다. 다시 시도해 주세요.");
+      name="map";
+    }
+  }
+  if(current!==navigation)return;
+  if(stage!==name)features[stage]?.close?.();
+  stage=name;
+  document.body.dataset.page=stage;
+  for(const section of ["map",...Object.keys(factories)])$(section+"-page").hidden=section!==stage;
+  for(const el of all("[data-view]")){
+    if(el.dataset.view===stage)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
+  }
+  for(const d of all("dialog[open]"))d.close();
+  map.wind(name==="map"&&flow);
+  if(name==="map"){
+    if(hash!=="#map")Object.assign(state,interpret(hash,stations));
+    render();
+    if(hash==="#map")updateUrl();
+  }else features[stage].open(hash);
+  if(!initial)window.scrollTo({top:0,behavior:"instant"});
+  const tab=document.querySelector('[data-view="'+name+'"]');
+  if(tab&&tab.parentElement.scrollWidth>tab.parentElement.clientWidth)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12;
+  document.title=(stage==="map"?"":tab.textContent+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
+}
+$("add-city").onclick=async()=>{
+  try{go((await feature("compare")).at(state))}catch{tease("비교 화면을 열 수 없습니다. 다시 시도해 주세요.")}
+};
+window.addEventListener("hashchange",()=>void navigate());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)playing(false)});
+new ResizeObserver(drawChart).observe($("chart"));
+rail();activate($("breeze"),flow);
+await navigate(true);
+if(document.fonts.status==="loading")document.fonts.ready.then(()=>{map.redraw();drawChart()});
+const count=document.querySelector("[data-daily-value]");
+const fitCount=()=>document.querySelector(".mast-inner").classList.toggle("many",count.textContent.length>6);
+fitCount();new MutationObserver(fitCount).observe(count,{childList:true});
+document.body.dataset.ready="true";
