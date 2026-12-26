@@ -1,6 +1,8 @@
 import {CANONICAL,dayTitle,windName,display} from "../model.js";
-import {buildPanel,icon} from "./panel.js?v=7";
-import {journal,alternate,$,fill,digits,number} from "./journal.js?v=7";
+import {buildPanel,icon} from "./panel.js?v=9";
+import {fleet,models,readHangar} from "../fleet.js";
+import {hangar,finishFor} from "./hangar.js";
+import {journal,alternate,$,fill,digits,number} from "./journal.js?v=9";
 import {liveries,logbook,progress,recordFlight} from "./pilot.js?v=7";
 import {missions,parseRoute,routeHash,routeFor,fromStation,flightName,weatherText} from "./missions.js";
 import {makeCourse,keyFor} from "./course.js";
@@ -19,9 +21,15 @@ export function flight({stations,go,find,tease,remember,atMap}){
   buildPanel(root);
   const stage=$("stage"),audio=soundscape(),book=logbook(stations),pilot=book.data;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  const ui=journal({stations,book,select,paint});
+  const team=fleet(stations);
+  const ui=journal({stations,book,select,equipped:()=>models[team.active()].name});
+  const bay=hangar({stations,team,book,reduced,show:ui.show,apply:paint,remember,onClose:shared=>{
+    if(!open||state!=="lobby")return;
+    if(shared&&readHangar(location.hash)!=null){remember();$("hangar").focus({preventScroll:true})}
+    wake();
+  }});
   const fx=overlays($("air"));
-  const color=()=>liveries[pilot.skin];
+  const color=()=>finishFor(team.active(),pilot.skin);
   const active=()=>state==="play"||state==="count";
   let open=false,state="lobby",chosen,course,run,story,custom,next;
   let recording,viewer,loadingReview=false,fromReview,pendingDemo=null;
@@ -96,14 +104,14 @@ export function flight({stations,go,find,tease,remember,atMap}){
       if(flat)throw new Error("2D");
       const context=canvas.getContext("webgl2",{alpha:false,antialias:true,powerPreference:"high-performance"});
       if(!context)throw new Error("WebGL unavailable");
-      const {hardware}=await import("./renderer.js?v=5");
+      const {hardware}=await import("./renderer.js?v=9");
       if(!alive())return;
       canvas.addEventListener("webglcontextlost",lost);
       gfx=hardware(canvas,context);
     }catch{
       if(!alive())return;
       try{
-        const {software}=await import("./software.js?v=7");
+        const {software}=await import("./software.js?v=9");
         if(!alive())return;
         gfx=software(replaceSurface());
       }catch{
@@ -184,7 +192,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     if(!open||!gfx||document.hidden)return;
     const delta=frameTime===undefined?0:Math.max(0,(timestamp-frameTime)*.001);
     const idle=state==="lobby";
-    if(idle&&!dirty&&(!visible||reduced.matches)){frameTime=undefined;return}
+    if(idle&&($("paints").open||(!dirty&&(!visible||reduced.matches)))){frameTime=undefined;return}
     if(!dirty&&idle&&delta<.04){wake();return}
     frameTime=timestamp;
     if(idle)elapsed+=Math.min(.1,delta);
@@ -247,10 +255,14 @@ export function flight({stations,go,find,tease,remember,atMap}){
     loadScene();
     if(update){remember();audio.event({type:"switch"})}
   }
-  function paint(index){
-    if(liveries[index]?.count>progress(pilot).count||!liveries[index])return;
-    pilot.skin=index;save();ui.lobby(course);loadScene();
+  function paint(index,frame,route){
+    book.refresh();team.refresh();
+    if(liveries[index]?.count>progress(pilot).count||!liveries[index]||!team.select(frame))return false;
+    pilot.skin=index;save();
+    if(route)select(route,false);else{ui.lobby(course);loadScene()}
+    if(!team.stored())$("storage").hidden=false;
     audio.event({type:"switch"});
+    return true;
   }
   function meters(){
     const c=run.course,w=c.weather;
@@ -484,7 +496,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     if(!flight||painting)return;
     painting=true;$("export").disabled=true;fill("file-note","기록 카드를 만들고 있어요.");
     try{
-      const [{flightCard}]=await Promise.all([import("./flight-card.js?v=7"),document.fonts.ready]);
+      const [{flightCard}]=await Promise.all([import("./flight-card.js?v=9"),document.fonts.ready]);
       if(flight!==run||state!=="end")return;
       await flightCard(flight,color(),portrait());
       if(flight===run)fill("file-note","QR이 있는 기록 카드 저장을 요청했어요.");
@@ -507,7 +519,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
     if(visible)wake();
   });
   function enter(hash){
-    book.refresh();open=true;visible=true;
+    book.refresh();team.refresh();open=true;visible=true;
     if(state!=="lobby")home(false);
     ui.hideAll();control.enable();
     window.addEventListener("blur",halt);
@@ -518,8 +530,10 @@ export function flight({stations,go,find,tease,remember,atMap}){
     resizeObserver.observe(stage);visibilityObserver.observe(stage);
     pendingLesson=lessonRoute(hash,stations);
     pendingDemo=demoRoute(hash,stations);
-    const route=pendingLesson?.route||pendingDemo||parseRoute(hash,stations,progress(pilot).next);
+    const frame=readHangar(hash);
+    const route=frame!=null?routeFor(models[frame].mission-1):pendingLesson?.route||pendingDemo||parseRoute(hash,stations,progress(pilot).next);
     sounds();select(route,false);void prepare();
+    if(frame!=null)bay.open(frame);
   }
   function close(){
     if(!open)return;
@@ -537,7 +551,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
   }
   listen("audio",switchSound);listen("in-audio",switchSound);
   listen("guide",()=>ui.show("help"));listen("in-guide",()=>ui.show("help"));
-  listen("journal",()=>ui.log(course));listen("chooser",()=>ui.log(course));listen("hangar",ui.paintOptions);
+  listen("journal",()=>ui.log(course));listen("chooser",()=>ui.log(course));listen("hangar",()=>bay.open());
   listen("story",()=>select(story??routeFor(progress(pilot).next)));
   listen("free",()=>select(custom??fromStation(chosen??atMap())));
   listen("prev",()=>select(routeFor(course.index-1)));listen("next",()=>select(routeFor(course.index+1)));
@@ -555,7 +569,7 @@ export function flight({stations,go,find,tease,remember,atMap}){
   listen("rewatch",()=>review(false));listen("analyze",()=>review(true));
   listen("continue",forward);listen("view-map",map);listen("atlas",map);listen("export",exportFlight);
   return {
-    open:enter,close,hash:()=>reserved?trainingHash():run?.demo?demoHash(chosen):routeHash(chosen),
+    open:enter,close,hash:()=>bay.hash()??(reserved?trainingHash():run?.demo?demoHash(chosen):routeHash(chosen)),
     text:()=>"한파 비행대 · "+course.title+" · "+flightName(course.station,chosen)+(course.weather?" · "+course.weather.desc:"")
   };
 }

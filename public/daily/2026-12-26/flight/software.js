@@ -2,6 +2,7 @@
 // positions, camera, hit boxes, input and timing with the GPU renderer.
 import {draw,limit,random,TAU,mix} from "../paint.js";
 import {skyLayer,colorsFor,cities} from "./sky.js";
+import {profile} from "./profiles.js";
 import {hero,screen,span,project,craftSize} from "./view.js";
 import {position} from "./course.js";
 import {previousPoint} from "./simulation.js?v=5";
@@ -25,6 +26,7 @@ function prop(d,paint,x,y,t,s=1){
   });
 }
 export function badge(d,paint,t=0){
+  if(paint.frame){d.at(0,0,1.87,0,()=>profile(d,paint,t,true));return}
   const {shape,ellipse,round,line,c}=d;
   const {body,accent,stripe,glass}=paint;
   const off=mix(accent,body,.42),shade=mix(body,"#301631",.4);
@@ -64,8 +66,9 @@ export function badge(d,paint,t=0){
   round(4,5,52,23,11,shade);
   prop(d,paint,31,19,t,1.18);
 }
-function back(d,p,x,y,s,roll,t){
+export function back(d,p,x,y,s,roll,t){
   d.at(x,y,s,-roll,()=>{
+    if(p.frame){profile(d,p,t);return}
     const {body,accent,stripe,glass}=p;
     for(const side of [-1,1]){
       d.c.save();d.c.scale(side,1);

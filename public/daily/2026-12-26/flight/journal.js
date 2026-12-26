@@ -1,8 +1,8 @@
 import {dayTitle,time,display,windName,observation} from "../model.js";
-import {icon,stars} from "./panel.js?v=7";
+import {icon,stars} from "./panel.js?v=9";
 import {missions,chapters,flightName,routeFor,routeHash,weatherText,parseRoute,conditions} from "./missions.js";
 import {keyFor,goalValue} from "./course.js";
-import {progress,liveries} from "./pilot.js?v=7";
+import {progress} from "./pilot.js?v=7";
 import {collected,passportHash,tour,tripOf} from "../expedition.js";
 import {patch} from "../patches.js";
 
@@ -23,20 +23,6 @@ function prose(name,text){
   }));
 }
 const starRow=n=>'<span class="f-stars" role="img" aria-label="별 '+n+'개">'+stars(n)+'</span>';
-function specimen({body,stripe,accent,glass}){
-  const fin='<path fill="'+body+'" d="M-4 -8 -49 1 -57 9 -57 14 -7 13Z"/>'+
-    '<path fill="'+stripe+'" d="M-40-.8 -36-1.6 -38 13 -42 13Z M-49 1 -46 .4 -48 13 -52 13Z"/>'+
-    '<path fill="'+accent+'" d="M-7 9 -57 11 -57 14 -7 14Z M-31-11h19v2h-19z"/>'+
-    '<rect fill="'+body+'" x="-26" y="-10" width="10" height="25" rx="5"/>'+
-    '<circle fill="'+accent+'" cx="-21" cy="-10" r="3"/>';
-  return '<svg aria-hidden="true" viewBox="-65 -33 130 74" transform="rotate(-9)">'+
-    '<g>'+fin+'</g><g transform="scale(-1 1)">'+fin+'</g>'+
-    '<path d="M-23 31 0 22 23 31 23 35 -23 35Z" fill="'+body+'"/>'+
-    '<path fill="'+body+'" d="M-10-6 Q0-34 10-6 L5 29 Q0 41-5 29Z"/>'+
-    '<ellipse fill="'+accent+'" cy="0" rx="9" ry="13"/><ellipse fill="'+glass+'" cy="-3" rx="7.4" ry="8"/>'+
-    '<path fill="'+stripe+'" d="M-8 15H8L7 20H-7Z M-3 24H3V37H-3Z"/>'+
-    '<path fill="#fff" d="m-5-6 4-2 -4 6Z"/></svg>';
-}
 export function alternate(c){
   const route={...c.route,index:-1,day:c.route.day==="now"?"prev":"now"};
   return conditions(c.station,route)?route:null;
@@ -52,7 +38,7 @@ export function reportLine(c){
   }
   return "기온은 "+display(c.weather.air,"°C")+", 체감온도는 "+display(c.weather.feel,"°C")+"였어요. "+(c.weather.dir===16?"바람은 정온으로 기록됐어요.":windName(c.weather.dir)+"이 초속 "+display(c.weather.speed,"m")+"로 불었어요.")+comparison;
 }
-export function journal({stations,book,select,paint}){
+export function journal({stations,book,select,equipped}){
   const data=book.data;
   let near;
   function show(name){
@@ -69,18 +55,6 @@ export function journal({stations,book,select,paint}){
   }
   function hideAll(){
     for(const dialog of document.querySelectorAll(".f-dialog[open]"))dialog.close();
-  }
-  function paintOptions(){
-    const {count}=progress(data);
-    $("liveries").innerHTML=liveries.map((l,i)=>{
-      const opened=count>=l.count,selected=data.skin===i;
-      return '<button class="f-palette" aria-pressed="'+selected+'" data-paint="'+i+'" '+(opened?"":"disabled")+'>'+
-        specimen(l)+l.name+'<small>'+(selected?"사용 중":opened?"도색 선택":icon("lock")+"임무 "+l.count+"개 완수")+'</small></button>';
-    }).join("");
-    $("liveries").querySelectorAll("[data-paint]").forEach(el=>el.onclick=()=>{
-      $("paints").close();paint(+el.dataset.paint);
-    });
-    show("paints");
   }
   function choice(route,c){
     const selected=routeHash(route)===routeHash(c.route);
@@ -129,7 +103,7 @@ export function journal({stations,book,select,paint}){
     $("story").setAttribute("aria-pressed",!quick);
     $("episode").hidden=quick;$("custom").hidden=!quick;
     fill("total",p.count+" / 12");
-    fill("paint",liveries[data.skin].name);
+    fill("paint","격납고 · "+equipped());
     if(quick){
       fill("station",station.name);$("hour").value=hour;$("day").value=route.day;
       for(const option of $("hour").options){
@@ -193,5 +167,5 @@ export function journal({stations,book,select,paint}){
     fill("compare-day",twin?dayTitle(twin.day)+"과 비교":"무풍과 비교");
     fill("continue",label);fill("file-note","");
   }
-  return {log,paintOptions,show,hideAll,lobby,receipt};
+  return {log,show,hideAll,lobby,receipt};
 }

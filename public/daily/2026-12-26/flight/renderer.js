@@ -1,5 +1,5 @@
 import * as T from "./engine.js";
-import {aircraft} from "./aircraft.js";
+import {aircraft} from "./aircraft.js?v=9";
 import {obstacles} from "./markers.js";
 import {scenery} from "./scenery.js?v=5";
 import {skyLayer,colorsFor} from "./sky.js";

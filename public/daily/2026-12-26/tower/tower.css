@@ -490,3 +490,56 @@
   #t-message{padding-bottom:15px}
   #t-cost-line{min-height:42px;font-size:15px}
 }
+
+/* The six completed operations can come from either weather day. */
+#t-reward{margin-top:21px;display:flex;align-items:center;padding:17px clamp(15px,2vw,24px);gap:clamp(20px,4vw,62px);background:linear-gradient(102deg,#163e60 0,#0e2a45 42%,#0b2139);border:1px solid var(--t-line);border-radius:17px}
+#t-bay,#t-earned{display:flex;align-items:center}
+#t-bay{gap:19px;flex:1}
+#t-bay canvas{width:clamp(90px,10vw,145px);filter:drop-shadow(0 8px 7px #010f22aa)}
+#t-bay div{display:grid;gap:1px}
+#t-bay span,.t-marks span{font-weight:550;font-size:14px;color:var(--t-light)}
+#t-bay b{font-size:23px;letter-spacing:-.04em}
+#t-bay small{color:var(--t-gold);font-size:15px;margin-left:5px;letter-spacing:0}
+#t-bay strong{margin-left:auto;display:inline-flex;align-items:center;color:var(--t-mint);font-size:15px}
+#t-bay:hover strong{color:white;text-decoration:underline}
+.t-marks{display:grid;gap:5px;text-align:right}
+.t-marks div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.t-marks a{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;min-width:44px;border-radius:8px;font-size:16px;background:#15354f;color:#c9dff5;border:1px solid transparent}
+.t-marks a[aria-current]{color:var(--t-gold);border-color:var(--t-gold)}
+.t-marks a.good{background:#185457;color:#96ffdc}
+.t-marks a:hover{background:#285174;color:#fff}
+#t-reward .t-marks .icon{position:absolute;top:-2px;right:-2px;background:#6ef4d1;color:#07243e;width:14px;height:14px;border-radius:50%;padding:1px}
+#t-reward[data-earned=true]{border-color:#428b92}
+#t-earned{background:#113a54;color:#fff;gap:7px;padding:5px 9px 5px 5px;margin:11px 0 9px;border-radius:10px;font-size:15px;min-height:47px}
+#t-earned canvas{width:25%}
+#t-earned .icon{margin-left:auto}
+#t-earned:hover{background:#155b6d}
+@media(max-width:980px){
+  #t-reward{gap:15px}
+  #t-bay{gap:12px}
+  #t-bay canvas{width:88px}
+  #t-bay span,.t-marks span{font-size:13px}
+  .t-marks div{gap:5px}
+}
+@media(max-width:800px){
+  #t-reward{display:grid;grid-template-columns:1fr;margin-top:15px;padding:14px;gap:11px}
+  #t-bay{gap:13px}
+  #t-bay b{font-size:21px}
+  .t-marks{text-align:left;gap:7px}
+  .t-marks a{min-width:0}
+}
+@media(max-width:435px){
+  #t-bay canvas{width:24%}
+  #t-bay{gap:8px}
+  #t-bay strong,#t-bay small{font-size:13px}
+  #t-reward{padding:11px}
+  #t-bay span{font-size:12px}
+  .t-marks a{font-size:14px}
+}
+@media(max-width:364px){
+  #t-bay strong{font-size:12px}
+  #t-bay span{font-size:11px}
+  .t-marks span{font-size:12px}
+  #t-bay strong .icon{width:13px}
+  #t-bay{gap:6px}
+}

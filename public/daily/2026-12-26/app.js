@@ -16,9 +16,9 @@ const factories={
   report:()=>import("./report.js?v=5").then(m=>m.report),
   lab:()=>import("./lab.js?v=3").then(m=>m.lab),
   replay:()=>Promise.all([import("./replay.js?v=5"),loadStyle("replay.css")]).then(([m])=>m.replay),
-  tower:()=>Promise.all([import("./tower/app.js"),loadStyle("tower/tower.css")]).then(([m])=>m.tower),
+  tower:()=>Promise.all([import("./tower/app.js?v=9"),loadStyle("tower/tower.css?v=9")]).then(([m])=>m.tower),
   passport:()=>Promise.all([import("./passport.js?v=7"),loadStyle("passport.css")]).then(([m])=>m.passport),
-  flight:()=>Promise.all([import("./flight/app.js?v=7"),loadStyle("flight/flight.css?v=6"),loadStyle("flight/review.css"),loadStyle("flight/academy.css")]).then(([m])=>m.flight)
+  flight:()=>Promise.all([import("./flight/app.js?v=9"),loadStyle("flight/flight.css?v=9"),loadStyle("flight/hangar.css"),loadStyle("flight/review.css"),loadStyle("flight/academy.css")]).then(([m])=>m.flight)
 };
 function loadStyle(href){
   const previous=document.querySelector('link[href="'+href+'"]');
@@ -86,8 +86,8 @@ function render(){
   for(const input of rangeInputs){input.value=hour;input.setAttribute("aria-valuetext",spoken)}
   if(!timer)fill("spoken",spoken+" · "+message.textContent);
   $("back").disabled=hour===0;$("next").disabled=hour===last;
-  all("[data-day]").forEach(el=>activate(el,el.dataset.day===day));
-  all("[data-mode]").forEach(el=>activate(el,Number(el.dataset.mode)===metric));
+  all("#map-page button[data-day]").forEach(el=>activate(el,el.dataset.day===day));
+  all("#map-page button[data-mode]").forEach(el=>activate(el,Number(el.dataset.mode)===metric));
   for(const a of [$("source-now"),$("station-link")])a.href=observation(day,hour);
   drawChart();map.render(state);
 }
@@ -170,8 +170,8 @@ all("dialog").forEach(d=>d.addEventListener("click",e=>{
   const r=d.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
 }));
-all("[data-mode]").forEach(el=>el.onclick=()=>select({metric:+el.dataset.mode}));
-all("[data-day]").forEach(el=>el.onclick=()=>select({day:el.dataset.day}));
+all("#map-page button[data-mode]").forEach(el=>el.onclick=()=>select({metric:+el.dataset.mode}));
+all("#map-page button[data-day]").forEach(el=>el.onclick=()=>select({day:el.dataset.day}));
 all("[data-jump]").forEach(link=>link.onclick=e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   e.preventDefault();select(interpret(link.hash,stations));

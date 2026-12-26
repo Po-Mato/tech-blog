@@ -104,7 +104,6 @@
 .f-log-grid .f-stars{font-size:12px;gap:2px}
 .f-palette{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:17px}
 .f-palette small{font-weight:530;color:#bfdbeb}
-.f-palette>svg{width:135px;max-width:90%;height:68px;filter:drop-shadow(0 5px 8px #02101f9c)}
 .f-palette small svg{width:16px;margin-right:4px}
 #f-history button{display:flex;width:100%;justify-content:space-between;border-bottom:1px solid var(--hair);min-height:45px;text-align:left}
 #f-history small{font-size:14px;color:var(--f-cyan)}

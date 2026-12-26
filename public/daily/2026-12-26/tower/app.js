@@ -3,17 +3,19 @@ import {dayTitle,time} from "../model.js";
 import {soundscape} from "../flight/audio.js";
 import {chartMap} from "./board.js";
 import {operations,chapterOf} from "./campaign.js";
-import {boardKey,campaign,compareDays,gameHash,grade,guide,inspect,otherDay,readHash,readKey,suggestions,tally} from "./game.js";
+import {boardKey,compareDays,gameHash,grade,guide,inspect,otherDay,readHash,readKey,suggestions,tally} from "./game.js";
 import {destination,evaluate,shielded} from "./planner.js";
-import {createLog,STORAGE} from "./log.js";
+import {STORAGE} from "./log.js";
+import {fleet} from "../fleet.js";
+import {prize} from "./prize.js";
 import {bar,buildFlags,el,flags,html,locate,note,pressed,text,ticket} from "./ticket.js";
 import {crossroads,whereLost} from "./debrief.js";
 import {analysis,dayChooser,forkReport,journey,opsMenu,progress,receipt,story,weatherTable} from "./brief.js";
-import {icon,pad,populate} from "./panel.js";
+import {icon,pad,populate} from "./panel.js?v=9";
 
 export function tower({stations,tease,remember}){
   const host=el("app"),help=populate(host);
-  const get=campaign(stations),log=createLog(get),sound=soundscape(),dialog=el("dialog");
+  const team=fleet(stations),{log,get}=team,reward=prize(team),sound=soundscape(),dialog=el("dialog");
   const map=chartMap(el("map"),locate);
   let board,plan,state,options=[],pick=null,tip=null,busy=false,better=false,serial=0,active=false;
   let mode="",part=0,menuDay="now",weatherIndex=0,weatherDay="now";
@@ -77,7 +79,7 @@ export function tower({stations,tease,remember}){
   function stats(){
     const sum=tally(log.data.records,board.day);
     text("badge",dayTitle(board.day)+" · 완료 "+sum.total+"/24 · 별 "+sum.signals+"/72");
-    html("progress",progress(board,log.data));
+    html("progress",progress(board,log.data));reward.drawPrize(board);
     stored();
   }
   function display(){
@@ -141,7 +143,7 @@ export function tower({stations,tease,remember}){
     if(on)host.dataset.screen="flying";
     for(const k of ["undo","reset","hint","table","date","select","help","detail"])el(k).disabled=on;
     el("nodes").inert=on;
-    el("journey").inert=el("progress").inert=el("story").inert=on;
+    el("reward").inert=el("journey").inert=el("progress").inert=el("story").inert=on;
   }
   async function launch(){
     if(busy){map.finish();return}
@@ -153,11 +155,13 @@ export function tower({stations,tease,remember}){
     const arrived=await map.travel();
     if(serial!==id||!active)return;
     busyMode(false);
+    const frame=chapterOf(board.spec.number)+1,unlocked=team.status(frame).open;
     if(!arrived||!change([...plan,code])){display();return}
     if(state.done){
       const stars=grade(board,state);
       fx(stars?"win":"finish");
-      announce(el("outcome").textContent+", 사용 "+state.spent+" / "+board.budget+", 별 "+stars+"개");
+      const bonus=stars&&!unlocked&&team.status(frame).open?", 새 기체 "+reward.announce(frame)+" 획득":"";
+      announce(el("outcome").textContent+", 사용 "+state.spent+" / "+board.budget+", 별 "+stars+"개"+bonus);
       el("outcome").focus({preventScroll:true});
       const box=el("end").getBoundingClientRect();
       if(box.top>=innerHeight-155||box.bottom>innerHeight+40)el("end").scrollIntoView({block:"nearest",behavior:"instant"});
@@ -218,7 +222,7 @@ export function tower({stations,tease,remember}){
   function begin(raw){
     const changing=active;
     active=true;serial++;map.finish(false);hide();busyMode(false);
-    log.refresh();better=false;
+    team.refresh();better=false;
     const recent=readKey(log.data.last);
     const suggested=recent&&log.data.plans[log.data.last]?.length<operations[recent.number-1].ids.length;
     const cfg=readHash(raw)||(suggested?recent:{number:tally(log.data.records).next,day:"now"});

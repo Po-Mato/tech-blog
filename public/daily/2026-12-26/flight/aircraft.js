@@ -1,5 +1,9 @@
 import * as T from "./engine.js";
 import {Batch,enamel,glow,turn,spriteLabel} from "./geometry.js";
+import {snow as snowplane} from "./snow.js";
+import {sea} from "./sea.js";
+import {radar} from "./radar.js";
+import {aurora} from "./aurora.js";
 import {mix,TAU} from "../paint.js";
 
 const snow="#fff8e9",tire="#12213a",steel="#7d9daf",rim="#e6eadf",lamp="#fff39a";
@@ -147,7 +151,9 @@ function prop(){
   }
   return g;
 }
+const types=[null,snowplane,sea,radar,aurora];
 export function aircraft(livery,ghost=false){
+  if(types[livery.frame])return types[livery.frame](livery,ghost);
   const g=new Batch(),lights=new Batch();
   bodyForm(g,livery);
   for(const s of [-1,1]){

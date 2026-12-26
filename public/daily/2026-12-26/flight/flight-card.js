@@ -1,7 +1,7 @@
 import {card} from "../card.js";
 import {routeHash,flightName} from "./missions.js";
 import {results} from "./simulation.js?v=5";
-import {digits,number} from "./journal.js?v=7";
+import {digits,number} from "./journal.js?v=9";
 
 function star(d,x,y,size,color){
   const vertices=[];
@@ -29,7 +29,7 @@ export async function flightCard(r,paint,scene){
   text("2026. 12. "+(course.route.day==="now"?"26":"25"),59,204,29,{mono:true,color:ice});
   text(serial,58,270,40,{weight:690});
   text(course.title,54,356,69,{weight:880,width:483});
-  text(paint.name,60,420,29,{color:"#d6edff"});
+  text((paint.model?paint.model+" · ":"")+paint.name,60,420,29,{color:"#d6edff",width:373});
   text(station+" 관측",60,562,47,{weight:780,width:775});
   text(course.weather.desc,60,618,35,{color:faded});
   line("#365371",2,60,664,1020,664);

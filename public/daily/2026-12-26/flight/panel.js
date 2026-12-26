@@ -15,7 +15,6 @@ const paths={
   heat:'<path d="M13 2c1 7-7 6-5 12-2-1-2-2-2-3C0 23 19 27 19 15a9 9 0 0 0-3-6q0 3-2 4c1-4 2-7-1-11Z" fill="currentColor"/>',
   avoid:'<path d="m7 7 10 10M7 17 17 7" stroke-width="3"/><circle cx="12" cy="12" r="10"/>',
   check:'<path d="M4 13l5 5L20 6" stroke-width="3"/>',
-  hanger:'<path d="M10 5a2 2 0 1 1 3.5 1.4L12 8v2L2 17v2h20v-2l-10-7"/>',
   move:'<path d="M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3m4-10 3 3-3 3M5 9l-3 3 3 3"/>',
   lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>'
 };
@@ -52,7 +51,7 @@ export function buildPanel(root){
       '</div>',
       '<div id="f-gear">',
         '<button id="f-demo">'+icon("split")+'시범 비행</button>',
-        '<button id="f-hangar" aria-description="관측기 도색 선택" title="관측기 도색 선택" aria-haspopup="dialog">'+icon("hanger")+'<span id="f-paint">기체 변경</span>'+icon("right")+'</button>',
+        '<button id="f-hangar" aria-description="격납고에서 기체와 도색 선택" title="격납고에서 기체와 도색 선택" aria-haspopup="dialog">'+icon("plane")+'<span id="f-paint">기체 변경</span>'+icon("right")+'</button>',
       '</div>',
       '<div class="f-console">',
         '<div class="f-kind" aria-label="비행 모드" role="group"><button id="f-story" aria-pressed="true">임무 비행</button><button id="f-free" aria-pressed="false">자유 비행</button></div>',
@@ -128,7 +127,7 @@ export function buildPanel(root){
     '<p id="f-storage" hidden>이 브라우저에서는 개인 기록을 저장할 수 없어요. 지금 열린 탭에서만 기록을 유지합니다.</p>',
     modal("help","비행 안내",lesson+'<p class="f-inline-tip">비행 중 P 또는 Esc로 멈출 수 있어요. 연습 비행은 속도가 느리고 열이 떨어져도 계속 날 수 있어요. 연습 결과는 저장하지 않아요. 구간 훈련은 실전과 같은 고리와 바람으로 고리 다섯 개를 골라 속도별로 연습할 수 있어요.</p><p class="f-inline-tip">시범 비행과 다시 보기에서 두 조건을 나란히 볼 수 있어요. 방향키로 0.5초씩, Shift와 방향키로 고리 단위로 이동합니다.</p><button class="f-go" data-dismiss>알겠어요</button>'),
     modal("book","관측 일지",'<div id="f-stat"></div><a class="f-passport" href="#passport" id="f-book-passport"><canvas width="202" height="202" aria-hidden="true"></canvas><span><b>전국 탐사 수첩</b><small>26일 비행으로 도장을 모으세요</small></span><strong></strong>'+icon("right")+'</a><div id="f-courses"></div><div id="f-history"></div><p class="f-inline-tip">모든 임무를 자유롭게 고를 수 있습니다. 별은 각 임무에서 한 번에 얻은 최고 개수입니다. 최고 점수와 경로는 별도로 보관합니다.</p>'),
-    modal("paints","관측기 도색",'<div id="f-liveries"></div><p class="f-inline-tip">임무를 완수하면 새 도색이 열립니다. 색에 따른 비행 성능 차이는 없습니다.</p>'),
+    modal("paints","비행대 격납고",'<div id="h-bay"></div>'),
   ].join("");
 }
 export function stars(n){
