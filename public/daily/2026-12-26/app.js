@@ -12,7 +12,8 @@ let timer=0,toastTimer,options=null,finder=null,flow=!reduced.matches;
 let stage="map",navigation=0;
 const features={};
 const factories={
-  film:()=>Promise.all([import("./film/app.js"),loadStyle("film/film.css")]).then(([m])=>m.film),
+  cast:()=>Promise.all([import("./cast/app.js"),loadStyle("cast/cast.css")]).then(([m])=>m.cast),
+  film:()=>Promise.all([import("./film/app.js?v=17"),loadStyle("film/film.css")]).then(([m])=>m.film),
   post:()=>Promise.all([import("./post/app.js"),loadStyle("post/post.css")]).then(([m])=>m.post),
   locker:()=>Promise.all([import("./locker/app.js"),loadStyle("locker/locker.css")]).then(([m])=>m.locker),
   hearth:()=>Promise.all([import("./hearth/app.js"),loadStyle("hearth/hearth.css")]).then(([m])=>m.hearth),
@@ -102,6 +103,8 @@ function render(){
   all("#map-page button[data-day]").forEach(el=>activate(el,el.dataset.day===day));
   all("#map-page button[data-mode]").forEach(el=>activate(el,Number(el.dataset.mode)===metric));
   for(const a of [$("source-now"),$("station-link")])a.href=observation(day,hour);
+  $("quick-cast").href="#cast/"+s.id+"/"+hour+"/"+metric+"/0";
+  fill("cast-name",s.name+"의 한파");
   $("quick-base").href="#base/"+state.id+"/"+(day==="now"?26:25)+"/"+hour;
   $("quick-terrain").href="#terrain/from/"+state.id+"/"+(day==="now"?26:25)+"/"+hour+"/"+metric;
   drawChart();map.render(state);
@@ -181,12 +184,14 @@ $("sort").onchange=resultList;
 const directory=$("guide");
 let folder=0;
 function updateGuide(){
-  const {id,day,metric,hour}=state;
+  const locationState=stage==="cast"?features.cast.at():state;
+  const {id,day,metric,hour}=locationState;
   const date=day==="now"?26:25;
   const tuple=id+"/"+date+"/"+hour;
-  $("guide-place").textContent=station().name+" · "+dayTitle(day)+" "+clockWord(hour);
-  $("guide-map").href=fragment(state);
-  $("guide-base").href=$("sky-base").getAttribute("href");
+  $("guide-place").textContent=stations.find(s=>s.id===id).name+" · "+dayTitle(day)+" "+clockWord(hour);
+  $("guide-map").href=fragment(locationState);
+  $("guide-cast").href=stage==="cast"?currentHash():"#cast/"+[id,hour,metric,0].join("/");
+  $("guide-base").href=stage==="cast"?"#base/"+tuple:$("sky-base").getAttribute("href");
   $("guide-terrain").href="#terrain/from/"+tuple+"/"+metric;
   $("guide-replay").href="#replay/"+tuple+"/"+metric+"/50";
   $("guide-lab").href="#lab/"+tuple;
@@ -255,7 +260,7 @@ $("share").onclick=async()=>{
   if(navigator.share){
     try{await navigator.share({title,text,url});return}catch(error){if(error.name==="AbortError")return}
   }
-  try{await navigator.clipboard.writeText(url);tease(stage==="film"?"이 장면의 링크를 복사했어요. 퀴즈 기록은 포함되지 않아요.":stage==="post"?(url.includes("/v1/")?"조작 기록이 담긴 대결 링크를 복사했어요.":"우체국 코스 링크를 복사했어요."):stage==="locker"?"기록 화면 링크를 복사했어요. 내 성적은 들어 있지 않아요.":stage==="hearth"?"발전소 링크를 복사했어요.":stage==="base"?"기지 링크를 복사했어요. 내 기록은 포함되지 않아요.":stage==="aerial"?"사진관 링크를 복사했어요":stage==="tower"?"선택한 작전과 날짜의 링크를 복사했어요":stage==="lab"?"실험 설정을 담은 링크를 복사했어요":stage==="flight"?"선택한 비행 경로의 링크를 복사했어요":"선택한 지점과 시각의 링크를 복사했어요")}
+  try{await navigator.clipboard.writeText(url);tease(stage==="cast"?"지점과 열차 색을 담은 영상 링크를 복사했어요.":stage==="film"?"이 장면의 링크를 복사했어요. 퀴즈 기록은 포함되지 않아요.":stage==="post"?(url.includes("/v1/")?"조작 기록이 담긴 대결 링크를 복사했어요.":"우체국 코스 링크를 복사했어요."):stage==="locker"?"기록 화면 링크를 복사했어요. 내 성적은 들어 있지 않아요.":stage==="hearth"?"발전소 링크를 복사했어요.":stage==="base"?"기지 링크를 복사했어요. 내 기록은 포함되지 않아요.":stage==="aerial"?"사진관 링크를 복사했어요":stage==="tower"?"선택한 작전과 날짜의 링크를 복사했어요":stage==="lab"?"실험 설정을 담은 링크를 복사했어요":stage==="flight"?"선택한 비행 경로의 링크를 복사했어요":"선택한 지점과 시각의 링크를 복사했어요")}
   catch{
     const input=$("manual").querySelector("input");input.value=url;
     $("manual").showModal();input.focus();input.select();
@@ -295,7 +300,7 @@ async function navigate(initial=false){
   }
   stage=name;
   const sky=["base","flight","tower","passport","aerial","hearth"].includes(stage);
-  const sectionTab=stage==="film"||stage==="replay"||stage==="terrain"?"map":sky||stage==="locker"||stage==="post"?"flight":stage;
+  const sectionTab=stage==="cast"||stage==="film"||stage==="replay"||stage==="terrain"?"map":sky||stage==="locker"||stage==="post"?"flight":stage;
   $("sky-nav").hidden=!sky;
   for(const el of all("[data-sky]")){
     if(el.dataset.sky===stage)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
@@ -316,7 +321,7 @@ async function navigate(initial=false){
   const tab=document.querySelector('[data-view="'+sectionTab+'"]');
   if(tab&&tab.parentElement.scrollWidth>tab.parentElement.clientWidth)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12;
   $("sky-base").href=(stage!=="map"&&features.base?.hash())||"#base/"+state.id+"/"+(state.day==="now"?26:25)+"/"+state.hour;
-  document.title=stage==="film"?"한파 극장 · 하루 만에 영하가 된 87곳 | "+title:stage==="post"?"바람 우체국 · 3D 낙하산 배달 게임과 친구 대결 | "+title:stage==="locker"?"내 탐사 기록 · 네 게임의 별자리와 기록 옮기기 | "+title:stage==="hearth"?"한파 발전소 · 3D 마을 난방 전략 게임 | "+title:stage==="base"?"한파 기지 · 한파 열차와 비행 기록 | "+title:stage==="aerial"?"하늘 사진관 · 한파 항공 촬영 게임 | "+title:stage==="tower"?"한파 관제탑 · 24개 항로 퍼즐 | "+title:stage==="passport"?"전국 탐사 수첩 · 한파 비행대 | "+title:stage==="terrain"?"입체 지형도 · 두 관측 지점의 한파 비교 | "+title:stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
+  if(stage!=="cast")document.title=stage==="film"?"한파 극장 · 하루 만에 영하가 된 87곳 | "+title:stage==="post"?"바람 우체국 · 3D 낙하산 배달 게임과 친구 대결 | "+title:stage==="locker"?"내 탐사 기록 · 네 게임의 별자리와 기록 옮기기 | "+title:stage==="hearth"?"한파 발전소 · 3D 마을 난방 전략 게임 | "+title:stage==="base"?"한파 기지 · 한파 열차와 비행 기록 | "+title:stage==="aerial"?"하늘 사진관 · 한파 항공 촬영 게임 | "+title:stage==="tower"?"한파 관제탑 · 24개 항로 퍼즐 | "+title:stage==="passport"?"전국 탐사 수첩 · 한파 비행대 | "+title:stage==="terrain"?"입체 지형도 · 두 관측 지점의 한파 비교 | "+title:stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
 }
 $("skip-content").onclick=()=>{
   $("main").focus({preventScroll:true});

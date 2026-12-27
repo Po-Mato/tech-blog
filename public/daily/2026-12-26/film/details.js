@@ -81,6 +81,11 @@ export function locationData(ch,place,stations){
   foot.innerHTML='<span>두 날 중 새로 영하가 된 지점 <b>'+passed.length+" / "+common.length+'곳</b></span>'+
     '<span>기상청 원표 '+rows.map(r=>'<a target="_blank" rel="noopener noreferrer" href="'+r.table+
       '" aria-label="기상청 12월 '+r.day+"일 "+r.hour+' 관측표, 새 창">'+r.day+"일"+icon("arrow")+"</a>").join("")+"</span>";
+  if(!el("cast")){
+    const link=document.createElement("a");link.id="cf-cast";foot.after(link);
+  }
+  el("cast").href="#cast/"+station.id+"/"+ch.hour+"/1/0";
+  el("cast").innerHTML=icon("train")+"<span>"+station.name+" 16초 영상 만들기</span>"+icon("right");
   el("link").href=rows[1].map;
   el("link").innerHTML=icon("globe")+"<span>"+station.name+" 지도</span>";
 }

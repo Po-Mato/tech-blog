@@ -1,7 +1,7 @@
 import {filmName,chapters,link,decode,length} from "./book.js";
 import {el,layout} from "./frame.js";
 import {player} from "./player.js";
-import {detail,locationData,script} from "./details.js";
+import {detail,locationData,script} from "./details.js?v=17";
 import {quiz} from "./quiz.js";
 
 export function film({stations,find,remember,tease}){
