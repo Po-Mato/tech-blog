@@ -92,7 +92,7 @@ export function ticketPrint({questions,ticket},route){
   return d;
 }
 // Return null to let the shared PNG helper use the normal browser encoder.
-async function encode(canvas){
+export async function encode(canvas){
   if(typeof Worker!=="function"||typeof OffscreenCanvas!=="function"||typeof createImageBitmap!=="function")return null;
   let worker,timer,frame;
   try{

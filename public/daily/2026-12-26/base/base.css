@@ -386,3 +386,27 @@ body[data-page=base] #toast{pointer-events:none}
   #b-sound,#b-card{width:35px}
   #b-sound[aria-pressed=false]::before{left:6px}
 }
+
+#b-hearth{display:flex;align-items:center;gap:15px;padding-right:18px;border-radius:16px;overflow:hidden;border:var(--line);margin-top:15px;background:linear-gradient(118deg,#192c47,#423047 84%)}
+#b-hearth img{height:95px;width:175px;object-fit:cover}
+#b-hearth span{display:grid;gap:5px}
+#b-hearth b{font-size:21px;display:flex;align-items:center;gap:5px}
+#b-hearth b .icon{color:#ffe295;font-size:16px}
+#b-hearth small{font-weight:550;color:#dbebfa;font-size:15px}
+#b-heat-label{margin-left:auto;color:#ffe39c;font-size:16px}
+@media(max-width:620px){
+  #b-hearth{gap:10px;border-radius:13px;margin-top:10px;padding-right:10px}
+  #b-hearth img{width:25%;height:76px}
+  #b-hearth b{font-size:17px}
+  #b-hearth small{font-size:13px}
+  #b-heat-label{font-size:14px}
+  #b-hearth>.icon{width:13px}
+}
+@media(max-width:389px){
+  #b-hearth{gap:8px}
+  #b-hearth b{font-size:16px}
+  #b-hearth small{font-size:12px}
+  #b-hearth #b-heat-label{font-size:13px}
+  #b-hearth>.icon{display:none}
+  #b-hearth img{width:23%;height:67px}
+}

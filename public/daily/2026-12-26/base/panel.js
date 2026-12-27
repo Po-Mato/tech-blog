@@ -81,6 +81,11 @@ export const template=()=>`
     <div id="b-compare-row" hidden></div>
     <div class="b-dock" aria-label="건물 선택" role="group">${spots.map(rail).join("")}</div>
   </div>
+  <a id="b-hearth" href="#hearth">
+    <img src="art/hearth.webp" width="1200" height="720" alt="" loading="lazy" decoding="async">
+    <span><b>${icon("bolt")}한파 발전소</b><small id="b-heat-count">열여섯 마을 · 난방 전략</small></span>
+    <span id="b-heat-label">첫 당직 시작</span>${icon("right")}
+  </a>
   <div id="b-manual">
     <span>${icon("orbit")}밀어서 회전 · 건물 버튼으로 이동</span>
     <span id="b-save-state"></span>
@@ -92,7 +97,7 @@ export const template=()=>`
     <p>소리를 켜면 바퀴가 레일 이음새를 지나는 소리와 날씨에 따라 달라지는 바람 소리가 납니다. 모형을 멈추면 배경음이 멈추고 정거장과 퀴즈 효과음만 들려요. 다른 화면으로 이동하면 소리가 꺼집니다.</p>
     <p>관측값은 기상청의 2026년 12월 25~26일 매 정시 자료입니다. ${focusName.power}의 노란 표시가 기온, 파란 표시가 체감온도예요. 바람은 불어오는 방향을 표시해요. 기록이 없는 값은 채우지 않아요. 풍향이나 풍속이 없으면 모형에 바람을 넣지 않습니다.</p>
     <p>눈, 산, 건물, 열차, 시간대별 조명은 기지를 위해 만든 장면이에요. 풍차의 회전 속도와 풍향 자루 움직임에는 선택한 관측소의 바람을 반영했어요. 열차는 전국의 기록 여섯 가지를 시간순으로 연결한 가상의 여행입니다.</p>
-    <p>비행과 관제탑, 사진관에서 얻은 기록을 이 브라우저에서 불러옵니다. 열차 답안은 탭에서 페이지를 새로 열 때까지 남아요. 엽서는 지금 화면과 내 기록을 담은 이미지예요. 공유 링크와 QR에는 장소, 시각, 건물 또는 정거장 번호만 담아요.</p>
+    <p>비행과 관제탑, 사진관, 발전소에서 얻은 기록을 이 브라우저에서 불러옵니다. 열차 답안은 탭에서 페이지를 새로 열 때까지 남아요. 엽서는 지금 화면과 내 기록을 담은 이미지예요. 공유 링크와 QR에는 장소, 시각, 건물 또는 정거장 번호만 담아요.</p>
     <p><a id="b-source" target="_blank" rel="noreferrer">이 시각 기상청 관측표 ${icon("arrow")}</a></p>
   </details>
   <p id="b-live" role="status" class="sr"></p>`;

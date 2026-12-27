@@ -2,7 +2,7 @@ import {limit,TAU} from "../paint.js";
 import {motion,turn,teal,trim,dark,gold,snow,iron,red,orange,mint,white} from "./block.js";
 const boot="#152642",face="#ffbc82",glass="#053753";
 
-function worker(parent,coat,cap,role){
+export function worker(parent,coat,cap,role){
   const vest=role==="ground";
   const carrier=role==="post";
   const doll=motion(parent,0,.016,0,({b})=>{

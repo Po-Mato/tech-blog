@@ -1,3 +1,4 @@
+import {journal} from "./hearth/journal.js";
 import {collected} from "./expedition.js";
 import {logbook,progress,liveries} from "./flight/pilot.js?v=7";
 import {missions} from "./flight/missions.js";
@@ -58,16 +59,16 @@ export function activities(stations,pilot,plans,photos,active=0){
 }
 
 export function progressFor(stations){
-  const book=logbook(stations),team=fleet(stations),photos=collection(stations);
-  book.refresh();photos.refresh();
+  const book=logbook(stations),team=fleet(stations),photos=collection(stations),power=journal(stations);
+  book.refresh();photos.refresh();power.refresh();
   const index=team.refresh();
   return {...activities(stations,book.data,team.log.data,photos.data,index),
-    saved:book.stored()&&team.log.stored()&&photos.persistent()&&team.stored()};
+    hearth:power.summary(),saved:power.stored()&&book.stored()&&team.log.stored()&&photos.persistent()&&team.stored()};
 }
 
 const mark=id=>document.getElementById("guide-"+id);
 export function fillGuide(stations){
-  const {flight,tower,gallery,hangar,stamps,saved}=progressFor(stations);
+  const {flight,tower,gallery,hangar,stamps,hearth,saved}=progressFor(stations);
   function update(id,href,count,total,units,topic,pending=false){
     const tile=mark(id);
     tile.href=href;
@@ -75,7 +76,7 @@ export function fillGuide(stations){
     const location=tile.querySelector(".gd-location");
     location.dataset.intro??=location.textContent;
     location.textContent=has||pending?topic:location.dataset.intro;
-    const group=id==="tower"?"작전":id==="flight"?"임무":"사진";
+    const group=id==="tower"?"작전":id==="flight"?"임무":id==="hearth"?"교대":"사진";
     const prefix=pending?"이어하기":count===total?"완성":group;
     tile.querySelector(".gd-progress").textContent=has||pending?prefix+" "+count+" / "+total:total+units;
     tile.querySelector(".gd-track i").style.width=(100*count/total)+"%";
@@ -90,6 +91,10 @@ export function fillGuide(stations){
     tower.dates===tower.available*2?"별 "+tower.stars+" / "+tower.available*6:(day==="now"?26:25)+"일 · "+operations[number-1].name,!!tower.unfinished);
   update("aerial",gallery.href,gallery.count,gallery.total,"장",
     gallery.count===gallery.total?"금빛 사진 "+gallery.gold+"장":date+"일 · "+stories[+index-1][0]);
+  const {stage}=hearth,place=stations.find(s=>s.id===stage.id);
+  const caption=stage.number?(stage.paired?"25일":"26일")+" · "+stage.number+"장 "+place.name:place.name+" · 자유 "+stage.count+"시간";
+  update("hearth",hearth.href,hearth.count+hearth.paired,32,"판 · 16개 이야기",
+    hearth.both===16?"별 "+hearth.stars+" / 96":caption,hearth.pending);
   mark("drill").href=flight.lesson;
   mark("passport").querySelector("small").textContent="도장 "+stamps.places+" / "+stations.length;
   mark("hangar").href=hangar.href;

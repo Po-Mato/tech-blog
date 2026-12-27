@@ -12,7 +12,8 @@ let timer=0,toastTimer,options=null,finder=null,flow=!reduced.matches;
 let stage="map",navigation=0;
 const features={};
 const factories={
-  base:()=>Promise.all([import("./base/app.js"),loadStyle("base/base.css")]).then(([m])=>m.base),
+  hearth:()=>Promise.all([import("./hearth/app.js"),loadStyle("hearth/hearth.css")]).then(([m])=>m.hearth),
+  base:()=>Promise.all([import("./base/app.js?v=13"),loadStyle("base/base.css?v=13")]).then(([m])=>m.base),
   aerial:()=>Promise.all([import("./aerial/app.js?v=12"),loadStyle("aerial/aerial.css")]).then(([m])=>m.aerial),
   terrain:()=>Promise.all([import("./terrain/app.js?v=11"),loadStyle("terrain/terrain.css?v=11")]).then(([m])=>m.terrain),
   compare:()=>import("./compare.js?v=5").then(m=>m.comparison),
@@ -40,7 +41,13 @@ const drawChart=()=>chart($("chart"),station(),state.metric,state.hour,state.day
 const otherDay=d=>d==="now"?"prev":"now";
 const $play=$("play");
 const fill=(id,value)=>{$(id).textContent=value};
-const tease=text=>{fill("toast",text);clearTimeout(toastTimer);toastTimer=setTimeout(()=>fill("toast",""),2800)};
+const clearToast=()=>{
+  if(!toastTimer)return;
+  clearTimeout(toastTimer);toastTimer=0;fill("toast","");
+};
+const tease=text=>{clearToast();fill("toast",text);toastTimer=setTimeout(clearToast,2800)};
+window.addEventListener("pointerdown",clearToast,{passive:true,capture:true});
+window.addEventListener("keydown",clearToast,{capture:true});
 const activate=(el,pressed)=>el.setAttribute("aria-pressed",String(pressed));
 const clockWord=h=>h.toString().padStart(2,"0")+"시";
 function rail(){
@@ -185,7 +192,7 @@ function updateGuide(){
   $("guide-compare").href="#compare/"+[date,metric,hour,ids.join(",")].join("/");
   const current=++folder;
   directory.dataset.ready="loading";
-  import("./guide.js").then(({fillGuide})=>{
+  import("./guide.js?v=13").then(({fillGuide})=>{
     if(directory.open&&current===folder)fillGuide(stations);
   }).catch(()=>{
     if(!directory.open||current!==folder)return;
@@ -245,7 +252,7 @@ $("share").onclick=async()=>{
   if(navigator.share){
     try{await navigator.share({title,text,url});return}catch(error){if(error.name==="AbortError")return}
   }
-  try{await navigator.clipboard.writeText(url);tease(stage==="base"?"기지 링크를 복사했어요. 내 기록은 포함되지 않아요.":stage==="aerial"?"사진관 링크를 복사했어요":stage==="tower"?"선택한 작전과 날짜의 링크를 복사했어요":stage==="lab"?"실험 설정을 담은 링크를 복사했어요":stage==="flight"?"선택한 비행 경로의 링크를 복사했어요":"선택한 지점과 시각의 링크를 복사했어요")}
+  try{await navigator.clipboard.writeText(url);tease(stage==="hearth"?"발전소 링크를 복사했어요.":stage==="base"?"기지 링크를 복사했어요. 내 기록은 포함되지 않아요.":stage==="aerial"?"사진관 링크를 복사했어요":stage==="tower"?"선택한 작전과 날짜의 링크를 복사했어요":stage==="lab"?"실험 설정을 담은 링크를 복사했어요":stage==="flight"?"선택한 비행 경로의 링크를 복사했어요":"선택한 지점과 시각의 링크를 복사했어요")}
   catch{
     const input=$("manual").querySelector("input");input.value=url;
     $("manual").showModal();input.focus();input.select();
@@ -264,6 +271,7 @@ async function feature(name){
   return features[name];
 }
 async function navigate(initial=false){
+  clearToast();
   const hash=location.hash,current=++navigation;
   let name=hash.slice(1).split("/")[0];
   if(!Object.hasOwn(factories,name))name="map";
@@ -283,7 +291,7 @@ async function navigate(initial=false){
     (name==="map"?document.querySelector("#map-page .heading"):$("main")).prepend(masthead);
   }
   stage=name;
-  const sky=["base","flight","tower","passport","aerial"].includes(stage);
+  const sky=["base","flight","tower","passport","aerial","hearth"].includes(stage);
   const sectionTab=stage==="replay"||stage==="terrain"?"map":sky?"flight":stage;
   $("sky-nav").hidden=!sky;
   for(const el of all("[data-sky]")){
@@ -305,7 +313,7 @@ async function navigate(initial=false){
   const tab=document.querySelector('[data-view="'+sectionTab+'"]');
   if(tab&&tab.parentElement.scrollWidth>tab.parentElement.clientWidth)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12;
   $("sky-base").href=(stage!=="map"&&features.base?.hash())||"#base/"+state.id+"/"+(state.day==="now"?26:25)+"/"+state.hour;
-  document.title=stage==="base"?"한파 기지 · 한파 열차와 비행 기록 | "+title:stage==="aerial"?"하늘 사진관 · 한파 항공 촬영 게임 | "+title:stage==="tower"?"한파 관제탑 · 24개 항로 퍼즐 | "+title:stage==="passport"?"전국 탐사 수첩 · 한파 비행대 | "+title:stage==="terrain"?"입체 지형도 · 두 관측 지점의 한파 비교 | "+title:stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
+  document.title=stage==="hearth"?"한파 발전소 · 3D 마을 난방 전략 게임 | "+title:stage==="base"?"한파 기지 · 한파 열차와 비행 기록 | "+title:stage==="aerial"?"하늘 사진관 · 한파 항공 촬영 게임 | "+title:stage==="tower"?"한파 관제탑 · 24개 항로 퍼즐 | "+title:stage==="passport"?"전국 탐사 수첩 · 한파 비행대 | "+title:stage==="terrain"?"입체 지형도 · 두 관측 지점의 한파 비교 | "+title:stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
 }
 $("skip-content").onclick=()=>{
   $("main").focus({preventScroll:true});

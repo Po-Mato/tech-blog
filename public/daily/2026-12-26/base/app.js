@@ -1,10 +1,10 @@
 import {time,observation} from "../model.js";
-import {progressFor} from "../guide.js";
+import {progressFor} from "../guide.js?v=13";
 import {sky,reading,entry,baseLink,focusName,deg} from "./weather.js";
 import {spots} from "./controls.js";
 import {chimes} from "./whistle.js";
 import {stage} from "./stage.js";
-import {template,icon,icons} from "./panel.js";
+import {template,icon,icons} from "./panel.js?v=13";
 import {notices,details,nearby,directions,change} from "./details.js";
 import {trainHash,trainEntry,pickup} from "./ride.js";
 import {conductor} from "./conductor.js";
@@ -78,6 +78,11 @@ export function base({stations,find,atMap,remember,tease}){
       fill("brief-"+key,shelf[key][1]);
       pressed("dock-"+key,zone===key);
     }
+    $("hearth").hidden=route;
+    $("hearth").href=stats.hearth.href;
+    const power=stats.hearth,done=power.count+power.paired;
+    fill("heat-label",power.pending?"교대 이어하기":done?"별 "+power.stars+" / 96":"첫 당직 시작");
+    fill("heat-count",done?done+" / 32판 · 난방 전략":"열여섯 마을 · 난방 전략");
     fill("save-state",stats.saved?"이 브라우저의 기록":"기록은 이 탭에만 남아요");
     pressed("home",zone==="field");
     station(s);

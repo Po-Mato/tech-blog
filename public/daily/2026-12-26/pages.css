@@ -293,17 +293,22 @@
 @media(max-width:370px){.sky-copy{font-size:14px;padding-inline:15px}}
 #quick-aerial b{background:#ffbc73}
 #quick-aerial:hover b{background:#ffdaa3}
-@media(min-width:985px){
-  .sky-pair{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.8vw,24px)}
-  .sky-copy{padding:clamp(17px,1.7vw,22px);font-size:clamp(15px,1.22vw,17px);text-wrap:pretty}
-  .sky-copy strong{font-size:clamp(24px,2.28vw,31px)}
+@media(min-width:1120px){
+  .sky-pair{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.8vw,24px)}
+  .sky-copy{padding:clamp(16px,1.49vw,21px);font-size:clamp(15px,1.17vw,16px);text-wrap:pretty}
+  .sky-copy strong{font-size:clamp(22px,1.98vw,29px)}
   .sky-copy b{font-size:15px}
   .sky-preview img{aspect-ratio:2.13}
   #quick-demo img{object-position:76% 50%}
 }
-@media(min-width:741px) and (max-width:984px){
-  #quick-aerial{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr}
-  #quick-aerial img{height:100%;aspect-ratio:auto;min-height:0}
+#quick-hearth b{background:#ffe6a3}
+#quick-hearth:hover b{background:#fff8c3}
+#quick-hearth img{object-position:52% 61%}
+@media(min-width:741px) and (max-width:1119px){
+  .sky-preview img{aspect-ratio:2.1}
+}
+@media(max-width:740px){
+  #quick-hearth img{aspect-ratio:1.78}
 }
 
 /* Directory. Keep the primary map exactly where it was on short screens. */
@@ -317,13 +322,14 @@
 #guide .dialog-head button{border-radius:50%;background:#193754}
 #guide a{display:flex;color:#f1f8ff;min-width:0}
 #guide .icon{color:var(--ice)}
-.gd-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gd-games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .gd-games a{position:relative;overflow:hidden;flex-direction:column;background:#102c49;border:1px solid #345778;border-radius:14px}
 .gd-games img{width:100%;height:auto;aspect-ratio:2.3/1;object-fit:cover}
 .gd-games .gd-copy{padding:15px 15px 17px;display:flex;flex-direction:column;align-items:flex-start;width:100%;flex:1}
 .gd-games strong{display:flex;align-items:center;gap:7px;font-weight:750;letter-spacing:-.035em;font-size:clamp(17px,2.1vw,20px)}
 .gd-games strong .icon{font-size:16px}
 #guide-flight strong .icon{color:#ffdb8a}
+#guide-hearth strong .icon{color:#ffe6a3}
 #guide-tower strong .icon{color:#86f6de}
 #guide-aerial strong .icon{color:#ffc884}
 .gd-location{font-size:14px;letter-spacing:-.02em;color:#c3d7ef;font-weight:500;margin:3px 0 12px}
@@ -467,3 +473,18 @@
   .bp-inner{padding-inline:15px}
   .bp-inner strong{font-size:24px}
 }
+
+@media(max-width:880px){
+  #sky-nav .sky-prefix{display:none}
+}
+@media(max-width:620px){
+  #sky-nav .icon{display:none}
+  #sky-nav{gap:2px}
+  #sky-nav a{font-size:14px;padding:5px 2px;min-width:0}
+}
+@media(max-width:375px){
+  #sky-nav a{font-size:13px;padding:5px 1px}
+}
+
+/* A transient confirmation must never block the next tap. */
+body #toast{pointer-events:none;max-width:calc(100% - 24px);white-space:normal;text-align:center;width:max-content}
