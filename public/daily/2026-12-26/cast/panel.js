@@ -64,6 +64,39 @@ function cuts(){
     </ol>
   </section>`;
 }
+function programme(){
+  return `<div id="cs-programmes" role="group" aria-label="연주 순서 선택" hidden></div>
+    <div id="cs-conductor" hidden>
+      <button id="cs-previous-song" aria-label="이전 곡으로 이동">${icon("left")}</button>
+      <div aria-live="polite" aria-atomic="true"><strong id="cs-artist"></strong><span id="cs-index"></span></div>
+      <button id="cs-following-song" aria-label="다음 곡으로 이동">${icon("right")}</button>
+      <button id="cs-morning">${icon("play")}07시<span id="cs-chord"></span><span class="sr">부터 듣기</span></button>
+    </div>
+    <section id="cs-setlist" aria-labelledby="cs-set-name" hidden>
+      <h3 id="cs-set-name"></h3><p id="cs-set-intro"></p>
+      <div class="cs-columns" aria-hidden="true"><b>아침 7시</b><i>25일</i><i>26일</i><i>기온차</i></div>
+      <ol id="cs-tracks" aria-label="지점을 누르면 이 곡부터 이어 듣기"></ol>
+      <div class="cs-recital-tools">
+        <button id="cs-restart">${icon("reset")}첫 곡부터 듣기</button>
+        <button id="cs-solo">이 곡 악보·음원${icon("right")}</button>
+      </div>
+    </section>`;
+}
+function collection(){
+  return `<section id="cs-library" aria-labelledby="cs-library-title">
+    <div>
+      <h3 id="cs-library-title">열두 시를 지나 <span>기온 오르골 97곡</span></h3>
+      <p>25일과 26일의 같은 시각을 한 박에 담았어요. 악보집의 QR을 누르면 해당 지점의 연주가 열립니다.</p>
+    </div>
+    <div class="cs-bundle">
+      <a id="cs-volume" href="art/musicbox.pdf" download="열두 시를 지나-악보집.pdf">
+        ${icon("save")}<span>악보집 99쪽<small>PDF · 5.5 MB</small></span></a>
+      <a id="cs-album-file" href="art/musicbox.zip" download="열두 시를 지나-97곡.zip">
+        ${icon("save")}<span>전곡 받기<small>ZIP · 30 MB</small></span></a>
+    </div>
+    <p>전곡 파일에는 악보집, 음원, 두 날짜로 나눈 MIDI와 기온표가 들어 있어요. PC에서 압축을 풀고 <b>index.html</b>을 열면 인터넷 없이도 악보를 따라 연주가 이어집니다.</p>
+  </section>`;
+}
 export function panel(){
   return `<div class="cs-editor">
     <div class="cs-top">
@@ -72,9 +105,11 @@ export function panel(){
       <div id="cs-switch" role="group" aria-label="영상 종류">
         <button id="cs-report">${icon("film")}관측 요약</button>
         <button id="cs-music"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="5.5" cy="18" r="3"/><circle cx="17.5" cy="15" r="3"/><path d="M8.5 18V6l12-3v12m-12-5 12-3"/></svg>기온 오르골</button>
+        <button id="cs-recital"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 5h17M3 11h9m-9 6h6M16 10l6 5-6 5Z"/></svg>이어 듣기</button>
       </div>
     </div>
     ${selector()}
+    ${programme()}
     <div id="cs-slot">${player()}</div>
     <dialog id="cs-large" aria-label="우리 동네 16초 크게 보기"></dialog>
     ${palette()}
@@ -86,6 +121,7 @@ export function panel(){
     </div>
     <p id="cs-summary" class="sr" aria-live="polite"></p>
   </div>
+  ${collection()}
   <div id="cs-calendar"></div>
   <div class="cs-notes">
     <p>기상청 도시별 관측을 바탕으로 만든 영상입니다. 배경은 지역을 떠올리며 그린 삽화입니다. 풍경과 열차는 실제 시야나 운행 정보와 관계가 없습니다.</p>

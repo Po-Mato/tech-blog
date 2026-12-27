@@ -648,3 +648,118 @@ body[data-page="cast"] .atmos{background:
 #cs-canvas-wrap #cs-buffer{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
   width:max-content;max-width:96%;border-radius:12px;padding:9px 12px;background:#071c37ea}
 .cs-binding #cs-buffer{padding-top:4px}
+
+/* The train and its controls stay put as each programme moves to the next place. */
+#cs-programmes{grid-area:select;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#cs-programmes button{display:grid;gap:2px;justify-items:center;padding:10px 3px;color:#d2e6f8;
+  border:1px solid var(--thin);border-radius:14px;background:#102b48}
+#cs-programmes button[aria-pressed=true]{border-color:var(--gold);background:#303756;color:var(--gold)}
+#cs-programmes button:hover,#cs-conductor button:hover{border-color:#e7f8ff}
+#cs-programmes span{font-size:14px;font-weight:540}
+#cs-programmes b{font-size:18px;font-weight:730}
+#cs-conductor{grid-area:paint;display:flex;align-items:center;gap:8px}
+#cs-conductor button{border:1px solid var(--thin);background:#152e4a;min-height:44px;border-radius:23px;width:44px;flex:none}
+#cs-conductor>div{display:flex;gap:5px 10px;align-items:baseline;flex-wrap:wrap;justify-content:center;flex:1;min-width:0}
+#cs-artist{font-size:23px;line-height:1.19;font-weight:780}
+#cs-index{font:500 15px/1.3 var(--mono);white-space:nowrap;color:var(--paleblue)}
+#cs-conductor #cs-morning{border-color:#7593a7;min-width:43%;width:auto;color:var(--ice);font-size:17px;padding:0 10px;gap:7px}
+#cs-morning .icon{fill:currentColor;width:15px}
+#cs-chord{border-left:1px solid #9bafc5;color:#ffedbd;padding-left:8px;white-space:nowrap}
+#cs-setlist{grid-area:list;border-top:1px solid var(--hair);padding-top:13px}
+#cs-setlist h3{font-size:clamp(19px,2vw,24px)}
+#cs-set-intro,#cs-library p{color:#c5ddf4;font-weight:490;line-height:1.57;font-size:16px;margin-top:7px}
+#cs-tracks{margin:0;list-style:none;max-height:255px;overflow:auto;position:relative;padding:0 3px 2px 0;
+  scrollbar-width:thin;scrollbar-color:#689bbd #0c2134;scroll-padding-block:4px}
+.cs-columns,#cs-tracks button{
+  display:grid;grid-template-columns:29px minmax(55px,1fr) repeat(3,minmax(60px,1fr)) 14px;
+  gap:6px;align-items:center;min-width:0;text-align:right;padding:0 11px;
+  font-size:16px;letter-spacing:-.035em;line-height:1.27;font-variant-numeric:tabular-nums;
+}
+.cs-columns{font-size:14px;color:var(--paleblue);margin:13px 5px 6px 1px}
+.cs-columns b{grid-column:1/3;text-align:left}
+.cs-columns i{font-style:normal}
+#cs-tracks li+li{margin-top:4px}
+#cs-tracks button{min-height:47px;width:100%;border:1px solid transparent;border-radius:10px;background:#132c49;white-space:nowrap}
+#cs-tracks button[aria-current]{border-color:var(--gold);background:#303856}
+#cs-tracks button:hover{border-color:var(--ice)}
+#cs-tracks button:focus-visible{outline-offset:-3px}
+#cs-tracks b{text-align:left;font-weight:700}
+#cs-tracks i{text-align:left;color:var(--paleblue);font:500 14px var(--mono)}
+#cs-tracks .icon{width:14px;height:14px;fill:currentColor;color:var(--gold);justify-self:end}
+#cs-tracks button:not([aria-current]) .icon{visibility:hidden}
+#cs-tracks strong{color:var(--ice);font-weight:690}
+#cs-tracks button[aria-current] b,#cs-tracks button[aria-current] i{color:var(--gold)}
+.cs-recital-tools{display:flex;gap:8px;justify-content:space-between;margin-top:5px}
+.cs-recital-tools button{color:var(--ice);font-size:16px;min-height:43px;gap:5px}
+#cs-restart{color:var(--gold)}
+.cs-recital-tools .icon{width:18px;height:18px}
+#cs-library{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(350px,1fr);gap:12px 25px;align-items:center;margin-top:29px;
+  border:1px solid #355575;border-radius:19px;padding:24px 27px;background:linear-gradient(115deg,#243458,#122e4d)}
+#cs-library h3{color:#fff2ce;font-size:24px;display:flex;align-items:baseline;gap:2px 13px;flex-wrap:wrap}
+#cs-library h3 span{color:var(--ice);font-size:16px;letter-spacing:-.02em;font-weight:640}
+#cs-library>p{padding-top:13px;margin-top:2px;border-top:1px solid #58719777;font-size:14px;grid-column:1/-1}
+.cs-bundle{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cs-bundle a{display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;color:#ffebb1;
+  padding:12px 5px;background:#102845;border-radius:13px;border:1px solid #7495b3}
+.cs-bundle a:hover{background:#1c3d64;border-color:var(--gold)}
+.cs-bundle small{display:block;font-weight:510;letter-spacing:0;color:var(--paleblue);font-size:14px}
+#cs-library:not([hidden])+#cs-calendar{margin-top:30px}
+@media(max-width:945px){
+  #cs-switch{gap:17px}
+  #cs-switch button{font-size:15px;gap:5px}
+  #cs-programmes b{font-size:16px}
+  #cs-conductor{gap:5px}
+  #cs-artist{font-size:19px}
+  #cs-index{font-size:14px}
+  #cs-conductor #cs-morning{min-width:0;font-size:15px;padding-inline:11px}
+  #cs-set-intro,#cs-library p{font-size:15px}
+  .cs-columns,#cs-tracks button{grid-template-columns:23px minmax(56px,1fr) repeat(3,minmax(53px,1fr)) 12px;gap:4px;padding-inline:9px}
+  #cs-tracks button{font-size:15px}
+  #cs-library{grid-template-columns:1fr;padding:19px}
+}
+@media(max-width:740px){
+  .cs-editor:has(#cs-setlist:not([hidden])){grid-template-areas:"top" "select" "screen" "paint" "list" "actions"}
+  #cs-programmes{gap:5px}
+  #cs-programmes button{padding:8px 1px;border-radius:11px}
+  #cs-programmes span{font-size:12px}
+  #cs-conductor>div{flex-direction:column;align-items:center;gap:2px}
+  #cs-chord{padding-left:5px}
+  #cs-artist{font-size:18px}
+  #cs-conductor #cs-morning{font-size:14px;gap:5px;padding-inline:9px}
+  #cs-library{padding:16px;margin-top:22px}
+  .cs-bundle a{font-size:15px;gap:6px}
+  .cs-bundle small{font-size:13px}
+}
+@media(max-width:390px){
+  #cs-switch{gap:13px;justify-content:space-between}
+  #cs-switch button{font-size:14px;letter-spacing:-.03em}
+  #cs-switch button .icon{width:16px}
+  #cs-programmes b{font-size:15px}
+  #cs-conductor #cs-morning{gap:5px;font-size:14px;padding:0 9px}
+  #cs-conductor #cs-morning .icon{display:none}
+  .cs-columns,#cs-tracks button{grid-template-columns:19px minmax(52px,1fr) repeat(3,minmax(49px,1fr));padding-inline:6px;gap:3px}
+  #cs-tracks button,.cs-columns{font-size:14px}
+  #cs-tracks i{font-size:13px}
+  #cs-tracks .icon{display:none}
+  .cs-recital-tools button{font-size:14px}
+  .cs-bundle .icon{width:16px}
+}
+@media(max-width:350px){
+  #cs-switch button .icon,.cs-bundle .icon{display:none}
+  #cs-conductor,#cs-conductor #cs-morning{gap:4px}
+  #cs-conductor #cs-morning{padding:0 6px}
+  #cs-library{padding:13px}
+  .cs-columns,#cs-tracks button{font-size:13px;padding-inline:4px}
+  #cs-artist{font-size:16px}
+  #cs-programmes span{font-size:11px}
+}
+@media(min-width:520px) and (max-width:740px) and (max-height:485px){
+  .cs-editor:has(#cs-setlist:not([hidden])){grid-template-areas:"screen top" "screen select" "screen paint" "screen actions" "list list"}
+  #cs-switch{gap:8px;justify-content:space-between}
+  #cs-switch button .icon,#cs-morning .icon{display:none}
+  #cs-switch button{font-size:14px}
+  #cs-conductor #cs-morning{padding-inline:6px;font-size:13px}
+  #cs-artist{font-size:16px}
+  #cs-programmes b{font-size:14px}
+  #cs-programmes span{font-size:11px}
+}

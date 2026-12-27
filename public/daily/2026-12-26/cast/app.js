@@ -1,9 +1,10 @@
 import {title} from "../model.js";
 import {tag,read,readings,describe,source,mapLink,second,stamp} from "./story.js";
-import {el,panel,press} from "./panel.js";
+import {el,panel,press} from "./panel.js?v=19";
 import {compose} from "./reel.js";
 import {calendar} from "./calendar.js";
-import {preview} from "./player.js?v=18";
+import {preview} from "./player.js?v=19";
+import {programmes,recital,readRecital,recitalURL,trackState} from "./recital.js";
 import {files} from "./exports.js";
 import {melody,timing,atTime} from "./notes.js";
 import {keyboard} from "./keyboard.js";
@@ -14,19 +15,45 @@ export function cast({stations,find,tease,remember,atMap}){
   const paint=[...root.querySelectorAll("[data-cs-paint]")];
   const scenes=[...el("cuts").querySelectorAll("button")];
   let active=false,state,story,render,previousMetric=1;
+  const library=programmes(stations);
+  const programme=recital(library,choose,()=>player.listen(timing(7,0)),()=>single(true));
   const score=keyboard(t=>player.from(t));
   let showing;
   let book;
   const player=preview(tease,(t,running,sound)=>{
     if(!active||!story?.music)return;
-    score.cursor(t);
+    if(!story.cycle)score.cursor(t);
     book?.cue(t,running,sound);
     if(showing!==atTime(t))align(atTime(t));
+  },sound=>{
+    if(!active||!story?.cycle||document.hidden)return;
+    const next=trackState(library,story.cycle,story.track+1,story.train);
+    if(!next){tease("마지막 곡까지 들었어요.");return}
+    change(next);
+    if(sound)player.listen(0);
+    else player.from(0);
   }),exporter=files();
-  const updateWeek=calendar(stations,hour=>change({hour},false,true),id=>change({id},!!story.music));
+  const updateWeek=calendar(stations,hour=>change({hour},false,true),id=>change({id,cycle:null,track:null},!!story.music));
   const pause=()=>player.pause();
-  const hash=()=>tag(state);
-  const text=()=>describe(story);
+  const hash=()=>state?.cycle?recitalURL(state):tag(state);
+  const text=()=>story?.cycle?"열두 시를 지나 · "+library[story.cycle].name+" · "+story.name+"부터 이어 듣기":describe(story);
+  function choose(cycle,track,play){
+    const next=trackState(library,cycle,track,state.train);
+    if(!next||!active)return;
+    const advance=player.playing();
+    change(next);
+    if(play)player.listen(0);
+    else if(advance)player.from(0);
+  }
+  function single(reveal){
+    if(state.music&&!state.cycle)return;
+    if(!state.music)previousMetric=state.metric;
+    change({music:true,metric:0,cycle:null,track:null},!!state.cycle);
+    if(reveal){
+      el("paper").focus({preventScroll:true});
+      el("score").scrollIntoView({block:"center",behavior:"instant"});
+    }
+  }
   // The music link describes a complete day. Map, postcard, source links
   // and weekly comparison all follow the currently displayed pair of notes.
   function align(hour){
@@ -57,12 +84,16 @@ export function cast({stations,find,tease,remember,atMap}){
     state={...state,...patch};
     story=readings(stations,state);
     const {name,hour,metric,train}=story;
-    const music=!!story.music;
+    const music=!!story.music,tour=!!story.cycle;
+    root.querySelector(".cs-select").hidden=tour;
+    root.querySelector(".cs-trains").hidden=tour;
+    programme.set(story);
+    el("library").hidden=!music;
     el("app").classList.toggle("cs-music",music);
     for(const k of ["kind","list","choose-hour"])el(k).hidden=music;
-    el("start").hidden=el("score").hidden=!music;
-    press(el("report"),!music);press(el("music"),music);
-    if(music)score.set(story.site);
+    el("start").hidden=el("score").hidden=!music||tour;
+    press(el("report"),!music);press(el("music"),music&&!tour);press(el("recital"),tour);
+    if(music&&!tour)score.set(story.site);
     el("name").textContent=name;el("place").setAttribute("aria-label",name+" · 관측 지점 선택");
     el("hour").value=hour;
     press(el("feel"),metric===1);press(el("temp"),metric===0);
@@ -76,8 +107,8 @@ export function cast({stations,find,tease,remember,atMap}){
     const first=story.lows[0];
     el("shortcut").textContent="최저 "+stamp(first)+(first===hour?"":" 선택");
     el("cold").disabled=first===hour;
-    el("summary").textContent=text();
-    document.title=name+(music?" · 기온 오르골 | ":" · 우리 동네 16초 | ")+title;
+    el("summary").textContent=tour?"":text();
+    document.title=tour?text()+" | "+title:name+(music?" · 기온 오르골 | ":" · 우리 동네 16초 | ")+title;
     const t=keep?player.position():music&&fromTable?timing(hour,0):0;
     align(music?atTime(t):hour);
     refresh(t);
@@ -96,11 +127,13 @@ export function cast({stations,find,tease,remember,atMap}){
       book.open(original);
     }catch{tease("악보를 불러올 수 없어요. 연결을 확인해 주세요.")}
   };
-  el("music").onclick=()=>{
-    if(state.music)return;
-    previousMetric=state.metric;change({music:true,metric:0});
+  el("music").onclick=()=>single(false);
+  el("report").onclick=()=>{if(state.music)change({music:false,metric:previousMetric,cycle:null,track:null})};
+  el("recital").onclick=()=>{
+    if(state.cycle)return;
+    if(!state.music)previousMetric=state.metric;
+    pause();choose("drop",0,false);
   };
-  el("report").onclick=()=>{if(state.music)change({music:false,metric:previousMetric})};
   el("place").onclick=()=>{
     pause();
     find({title:"영상에 담을 지점",view:{...state,day:"now"},current:state.id,done:id=>change({id})});
@@ -120,7 +153,7 @@ export function cast({stations,find,tease,remember,atMap}){
   el("link").onclick=()=>document.getElementById("share").click();
   function open(fragment){
     active=true;book?.close();player.standard(false);exporter.close();el("data").open=false;
-    const next=read(fragment,stations,atMap());
+    const next=readRecital(library,fragment)??read(fragment,stations,atMap());
     state=null;previousMetric=1;change(next);
   }
   function close(){

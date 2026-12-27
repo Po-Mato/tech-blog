@@ -630,3 +630,8 @@ body #toast{pointer-events:none;max-width:calc(100% - 24px);white-space:normal;t
   #quick-cast b{font-size:16px}
   #guide #guide-cast span{font-size:12px}
 }
+
+#morning-story{margin:24px 0 0;border-top:1px solid var(--hair);padding:16px 0 0;line-height:1.65}
+#morning-story a{display:inline-flex;align-items:center;min-height:38px;letter-spacing:-.02em}
+#morning-story+#cf-teaser{margin-top:16px}
+@media(max-width:730px){#morning-story a{display:flex;margin:4px 0 0}}

@@ -4,7 +4,7 @@ import {el,press} from "./panel.js";
 import {songURL} from "./encode.js";
 
 const two=n=>String(n).padStart(2,"0");
-export function preview(tease,cue){
+export function preview(tease,cue,finished){
   const canvas=el("canvas"),seek=el("seek"),play=el("play"),sound=el("sound");
   const buttons=[...el("cuts").querySelectorAll("button")];
   const audio=new Audio();audio.preload="none";
@@ -62,19 +62,25 @@ export function preview(tease,cue){
     audio.pause();waitForSound(false);controls();
     tease("음악을 불러오지 못해 소리 없이 재생합니다.");
   }
+  // Only reaching the end during playback advances the queue. Scrubbing,
+  // closing the tab and changing stations must never play the next file.
+  function finish(){
+    at(duration);
+    finished?.(singing);
+  }
   function tick(){
     if(!running)return;
     const now=performance.now();
     let t=playhead;
     if(singing){
-      if(!starting&&audio.ended){at(duration);return}
+      if(!starting&&audio.ended){finish();return}
       if(!starting&&!audio.seeking&&audio.readyState>=2&&audio.currentTime>playhead){
         t=audio.currentTime;advanced=now;
         if(!buffer.hidden)waitForSound(false);
       }else if(now-advanced>9000)silent();
       else if(now-advanced>270)waitForSound(true);
     }else t=Math.max(playhead,(now-start)/1000);
-    if(t>=duration){at(duration);return}
+    if(t>=duration){finish();return}
     render(t);raf=requestAnimationFrame(tick);
   }
   function sync(){
@@ -138,7 +144,7 @@ export function preview(tease,cue){
   return {
     from(t){at(t);toggle()},
     listen(t){singing=true;at(t);toggle()},
-    pause,at,standard,position:()=>playhead,sound:()=>singing,
+    pause,at,standard,playing:()=>running,position:()=>playhead,sound:()=>singing,
     set(frameFn,t=0,song=songURL){
       if(score!==song){
         pause();score=song;

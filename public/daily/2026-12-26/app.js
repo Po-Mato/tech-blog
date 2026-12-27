@@ -12,7 +12,7 @@ let timer=0,toastTimer,options=null,finder=null,flow=!reduced.matches;
 let stage="map",navigation=0;
 const features={};
 const factories={
-  cast:()=>Promise.all([import("./cast/app.js?v=18"),loadStyle("cast/cast.css?v=18")]).then(([m])=>m.cast),
+  cast:()=>Promise.all([import("./cast/app.js?v=19"),loadStyle("cast/cast.css?v=19")]).then(([m])=>m.cast),
   film:()=>Promise.all([import("./film/app.js?v=17"),loadStyle("film/film.css")]).then(([m])=>m.film),
   post:()=>Promise.all([import("./post/app.js"),loadStyle("post/post.css")]).then(([m])=>m.post),
   locker:()=>Promise.all([import("./locker/app.js"),loadStyle("locker/locker.css")]).then(([m])=>m.locker),
@@ -260,7 +260,7 @@ $("share").onclick=async()=>{
   if(navigator.share){
     try{await navigator.share({title,text,url});return}catch(error){if(error.name==="AbortError")return}
   }
-  try{await navigator.clipboard.writeText(url);tease(stage==="cast"?"지점과 열차 색을 담은 영상 링크를 복사했어요.":stage==="film"?"이 장면의 링크를 복사했어요. 퀴즈 기록은 포함되지 않아요.":stage==="post"?(url.includes("/v1/")?"조작 기록이 담긴 대결 링크를 복사했어요.":"우체국 코스 링크를 복사했어요."):stage==="locker"?"기록 화면 링크를 복사했어요. 내 성적은 들어 있지 않아요.":stage==="hearth"?"발전소 링크를 복사했어요.":stage==="base"?"기지 링크를 복사했어요. 내 기록은 포함되지 않아요.":stage==="aerial"?"사진관 링크를 복사했어요":stage==="tower"?"선택한 작전과 날짜의 링크를 복사했어요":stage==="lab"?"실험 설정을 담은 링크를 복사했어요":stage==="flight"?"선택한 비행 경로의 링크를 복사했어요":"선택한 지점과 시각의 링크를 복사했어요")}
+  try{await navigator.clipboard.writeText(url);tease(stage==="cast"?(url.includes("#cast/album/")?"선택한 곡부터 이어 듣는 링크를 복사했어요.":"지점과 열차 색을 담은 영상 링크를 복사했어요."):stage==="film"?"이 장면의 링크를 복사했어요. 퀴즈 기록은 포함되지 않아요.":stage==="post"?(url.includes("/v1/")?"조작 기록이 담긴 대결 링크를 복사했어요.":"우체국 코스 링크를 복사했어요."):stage==="locker"?"기록 화면 링크를 복사했어요. 내 성적은 들어 있지 않아요.":stage==="hearth"?"발전소 링크를 복사했어요.":stage==="base"?"기지 링크를 복사했어요. 내 기록은 포함되지 않아요.":stage==="aerial"?"사진관 링크를 복사했어요":stage==="tower"?"선택한 작전과 날짜의 링크를 복사했어요":stage==="lab"?"실험 설정을 담은 링크를 복사했어요":stage==="flight"?"선택한 비행 경로의 링크를 복사했어요":"선택한 지점과 시각의 링크를 복사했어요")}
   catch{
     const input=$("manual").querySelector("input");input.value=url;
     $("manual").showModal();input.focus();input.select();
