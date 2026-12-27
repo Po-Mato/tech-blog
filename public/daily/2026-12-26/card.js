@@ -26,8 +26,9 @@ export function card(width=1080,height=1350){
       if(symbol.getModule(x,y))d.box(x0+x*scale,y0+y*scale,scale,scale,"#071a32");
     }
   }
-  async function png(name){
-    const blob=await new Promise((resolve,reject)=>ctx.canvas.toBlob(b=>b?resolve(b):reject(new Error("PNG generation")),"image/png"));
+  async function png(name,encode){
+    const prepared=typeof encode==="function"?await encode(ctx.canvas):null;
+    const blob=prepared||await new Promise((resolve,reject)=>ctx.canvas.toBlob(b=>b?resolve(b):reject(new Error("PNG generation")),"image/png"));
     const url=URL.createObjectURL(blob);
     const link=document.createElement("a");
     link.href=url;link.download=name+".png";

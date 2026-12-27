@@ -12,7 +12,8 @@ let timer=0,toastTimer,options=null,finder=null,flow=!reduced.matches;
 let stage="map",navigation=0;
 const features={};
 const factories={
-  aerial:()=>Promise.all([import("./aerial/app.js"),loadStyle("aerial/aerial.css")]).then(([m])=>m.aerial),
+  base:()=>Promise.all([import("./base/app.js"),loadStyle("base/base.css")]).then(([m])=>m.base),
+  aerial:()=>Promise.all([import("./aerial/app.js?v=12"),loadStyle("aerial/aerial.css")]).then(([m])=>m.aerial),
   terrain:()=>Promise.all([import("./terrain/app.js?v=11"),loadStyle("terrain/terrain.css?v=11")]).then(([m])=>m.terrain),
   compare:()=>import("./compare.js?v=5").then(m=>m.comparison),
   report:()=>import("./report.js?v=5").then(m=>m.report),
@@ -91,6 +92,7 @@ function render(){
   all("#map-page button[data-day]").forEach(el=>activate(el,el.dataset.day===day));
   all("#map-page button[data-mode]").forEach(el=>activate(el,Number(el.dataset.mode)===metric));
   for(const a of [$("source-now"),$("station-link")])a.href=observation(day,hour);
+  $("quick-base").href="#base/"+state.id+"/"+(day==="now"?26:25)+"/"+hour;
   $("quick-terrain").href="#terrain/from/"+state.id+"/"+(day==="now"?26:25)+"/"+hour+"/"+metric;
   drawChart();map.render(state);
 }
@@ -99,6 +101,7 @@ function currentHash(){
 }
 function updateUrl(){
   const hash=currentHash();
+  if(stage==="base"||stage==="map")$("sky-base").href=stage==="base"?hash:"#base/"+state.id+"/"+(state.day==="now"?26:25)+"/"+state.hour;
   if(location.hash!==hash){try{history.replaceState(null,"",hash)}catch{/* Sharing still constructs a full URL. */}}
 }
 function playing(on){
@@ -165,6 +168,50 @@ $("keyword").addEventListener("keydown",e=>{
   if(e.key==="ArrowDown"){e.preventDefault();$("list").querySelector("button")?.focus()}
 });
 $("sort").onchange=resultList;
+const directory=$("guide");
+let folder=0;
+function updateGuide(){
+  const {id,day,metric,hour}=state;
+  const date=day==="now"?26:25;
+  const tuple=id+"/"+date+"/"+hour;
+  $("guide-place").textContent=station().name+" · "+dayTitle(day)+" "+clockWord(hour);
+  $("guide-map").href=fragment(state);
+  $("guide-base").href=$("sky-base").getAttribute("href");
+  $("guide-terrain").href="#terrain/from/"+tuple+"/"+metric;
+  $("guide-replay").href="#replay/"+tuple+"/"+metric+"/50";
+  $("guide-lab").href="#lab/"+tuple;
+  $("guide-report").href="#report/"+[metric,hour,hour,"low"].join("/");
+  const ids=[id,...[100,108,159,184].filter(n=>n!==id)].slice(0,4);
+  $("guide-compare").href="#compare/"+[date,metric,hour,ids.join(",")].join("/");
+  const current=++folder;
+  directory.dataset.ready="loading";
+  import("./guide.js").then(({fillGuide})=>{
+    if(directory.open&&current===folder)fillGuide(stations);
+  }).catch(()=>{
+    if(!directory.open||current!==folder)return;
+    directory.dataset.ready="limited";
+    $("guide-store").textContent="진행 기록을 읽지 못했어요.";
+  });
+}
+$("guide-open").onclick=()=>{
+  playing(false);
+  features[stage]?.pause?.();
+  directory.showModal();
+  directory.scrollTop=0;
+  updateGuide();
+};
+directory.addEventListener("click",e=>{
+  const link=e.target.closest("a");
+  if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+  e.preventDefault();
+  directory.close();
+  if(currentHash()!==link.hash)go(link.hash);
+});
+$("guide-about").onclick=()=>{
+  directory.close();
+  document.querySelector(".mast [data-about]").click();
+};
+window.addEventListener("storage",e=>{if(directory.open&&(!e.key||e.key.startsWith("coldmap.")))updateGuide()});
 all("[data-find]").forEach(el=>el.onclick=()=>openFinder());
 all("[data-about]").forEach(el=>el.onclick=()=>{playing(false);features[stage]?.pause?.();$("about").showModal();$("about").scrollTop=0});
 all("[data-close]").forEach(el=>el.onclick=()=>el.closest("dialog").close());
@@ -198,7 +245,7 @@ $("share").onclick=async()=>{
   if(navigator.share){
     try{await navigator.share({title,text,url});return}catch(error){if(error.name==="AbortError")return}
   }
-  try{await navigator.clipboard.writeText(url);tease(stage==="aerial"?"사진관 링크를 복사했어요":stage==="tower"?"선택한 작전과 날짜의 링크를 복사했어요":stage==="lab"?"실험 설정을 담은 링크를 복사했어요":stage==="flight"?"선택한 비행 경로의 링크를 복사했어요":"선택한 지점과 시각의 링크를 복사했어요")}
+  try{await navigator.clipboard.writeText(url);tease(stage==="base"?"기지 링크를 복사했어요. 내 기록은 포함되지 않아요.":stage==="aerial"?"사진관 링크를 복사했어요":stage==="tower"?"선택한 작전과 날짜의 링크를 복사했어요":stage==="lab"?"실험 설정을 담은 링크를 복사했어요":stage==="flight"?"선택한 비행 경로의 링크를 복사했어요":"선택한 지점과 시각의 링크를 복사했어요")}
   catch{
     const input=$("manual").querySelector("input");input.value=url;
     $("manual").showModal();input.focus();input.select();
@@ -236,7 +283,7 @@ async function navigate(initial=false){
     (name==="map"?document.querySelector("#map-page .heading"):$("main")).prepend(masthead);
   }
   stage=name;
-  const sky=["flight","tower","passport","aerial"].includes(stage);
+  const sky=["base","flight","tower","passport","aerial"].includes(stage);
   const sectionTab=stage==="replay"||stage==="terrain"?"map":sky?"flight":stage;
   $("sky-nav").hidden=!sky;
   for(const el of all("[data-sky]")){
@@ -257,7 +304,8 @@ async function navigate(initial=false){
   if(!initial)window.scrollTo({top:0,behavior:"instant"});
   const tab=document.querySelector('[data-view="'+sectionTab+'"]');
   if(tab&&tab.parentElement.scrollWidth>tab.parentElement.clientWidth)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12;
-  document.title=stage==="aerial"?"하늘 사진관 · 한파 항공 촬영 게임 | "+title:stage==="tower"?"한파 관제탑 · 24개 항로 퍼즐 | "+title:stage==="passport"?"전국 탐사 수첩 · 한파 비행대 | "+title:stage==="terrain"?"입체 지형도 · 두 관측 지점의 한파 비교 | "+title:stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
+  $("sky-base").href=(stage!=="map"&&features.base?.hash())||"#base/"+state.id+"/"+(state.day==="now"?26:25)+"/"+state.hour;
+  document.title=stage==="base"?"한파 기지 · 한파 열차와 비행 기록 | "+title:stage==="aerial"?"하늘 사진관 · 한파 항공 촬영 게임 | "+title:stage==="tower"?"한파 관제탑 · 24개 항로 퍼즐 | "+title:stage==="passport"?"전국 탐사 수첩 · 한파 비행대 | "+title:stage==="terrain"?"입체 지형도 · 두 관측 지점의 한파 비교 | "+title:stage==="replay"?"한파 48시간 · 전날과 겹쳐 보기 | "+title:stage==="flight"?"한파 비행대 · 3D 비행 게임 | "+title:(stage==="map"?"":tab.textContent.replaceAll("\u00a0"," ")+" · ")+title+" | 전국 시간별 기온·체감온도 비교";
 }
 $("skip-content").onclick=()=>{
   $("main").focus({preventScroll:true});

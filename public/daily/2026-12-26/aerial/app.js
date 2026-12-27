@@ -3,7 +3,8 @@ import {fleet,hangarLink} from "../fleet.js";
 import {logbook} from "../flight/pilot.js?v=7";
 import {journey} from "./journey.js";
 import {darkroom} from "./proofs.js";
-import {album,opened,adjacent,parseView,viewLink,printLink,score} from "./album.js";
+import {collection} from "./library.js";
+import {opened,adjacent,parseView,viewLink,printLink,score} from "./album.js";
 import {filters,exposed,pose,measure} from "./exposure.js";
 import {panel,write,get,toggle} from "./panel.js";
 import {viewFacts,filmstrip,result} from "./story.js";
@@ -15,7 +16,7 @@ import {download,filter,filtered,reelCard,posterCard} from "./prints.js";
 
 export function aerial({stations,remember,tease}){
   panel();
-  const book=album(stations),team=fleet(stations),pilot=logbook(stations);
+  const book=collection(stations),team=fleet(stations),pilot=logbook(stations);
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   const root=get("app");
   let plan=null,world=null,index=0,item=null,source=null,saved=false,pending=null;
