@@ -1,10 +1,11 @@
 import {time,observation} from "../model.js";
+import {available} from "../chill.js";
 import {progressFor} from "../guide.js?v=14";
 import {sky,reading,entry,baseLink,focusName,deg} from "./weather.js";
 import {spots} from "./controls.js";
 import {chimes} from "./whistle.js";
 import {stage} from "./stage.js";
-import {template,icon,icons} from "./panel.js?v=14";
+import {template,icon,icons} from "./panel.js?v=15";
 import {notices,details,nearby,directions,change} from "./details.js";
 import {trainHash,trainEntry,pickup} from "./ride.js";
 import {conductor} from "./conductor.js";
@@ -78,6 +79,12 @@ export function base({stations,find,atMap,remember,tease}){
       fill("brief-"+key,shelf[key][1]);
       pressed("dock-"+key,zone===key);
     }
+    $("parcel").hidden=route;
+    const place=stations.find(item=>item.id===s.id),h=s.hour;
+    const paired=available(place.prev[h])&&available(place.now[h]);
+    $("parcel").href=paired?"#post/s/"+s.id+"/"+h:"#post/1";
+    fill("pair",paired?s.place+" · "+time(h)+" 비교":"일부 관측 누락");
+    fill("send",paired?"한 곳 배달":"첫 코스");
     $("hearth").hidden=route;
     $("hearth").href=stats.hearth.href;
     const power=stats.hearth,done=power.count+power.paired;

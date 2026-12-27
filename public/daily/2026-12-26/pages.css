@@ -438,23 +438,22 @@
 #guide #guide-base{margin-left:auto;margin-right:14px;align-items:center;gap:6px;color:#f9ffb5;border:1px solid #6a7f87;line-height:1;border-radius:12px;padding:0 9px 0 13px;font-size:15px;font-weight:735;min-height:39px}
 #guide #guide-base:hover{background:#233e56;border-color:#f7ffa2}
 #guide #guide-base .icon{color:inherit}
-.base-preview{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 48%;border:1px solid #38678b;border-radius:22px;background:#0d253e;isolation:isolate;margin:clamp(27px,4vw,44px) 0}
+.base-preview{display:flex;flex-direction:column;overflow:hidden;border-radius:22px;border:1px solid #38678b;background:#0d253e}
 .base-preview:hover{border-color:#75edff}
-.base-preview img{position:absolute;z-index:-2;top:0;right:0;width:57%;height:100%;object-fit:cover;object-position:50% 50%}
-.base-preview::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d243d 42%,#0d243dfa 44%,#0d243d00 58%)}
-.bp-inner{display:flex;flex-direction:column;align-items:flex-start;gap:11px;padding:clamp(24px,3vw,42px);font-size:clamp(16px,1.57vw,19px);color:#c0d7eb;text-wrap:pretty}
+.base-preview img{width:100%;height:auto;aspect-ratio:2.14;object-fit:cover;object-position:center 47%}
+.bp-inner{display:flex;flex-direction:column;align-items:flex-start;flex:1;gap:9px;padding:clamp(21px,2.4vw,32px);font-size:clamp(16px,1.34vw,19px);color:#c0d7eb;text-wrap:pretty}
+.bp-inner>span{padding-bottom:11px}
 .bp-inner small,.bp-inner b{display:flex;align-items:center;gap:7px;color:#96f8ff;font-weight:730}
-.bp-inner strong{color:white;line-height:1.23;font-size:clamp(27px,3vw,45px);letter-spacing:-.04em}
-.bp-inner b{color:#10243c;padding:10px 13px 10px 17px;border-radius:12px;background:#faff98;font-size:16px;margin-top:7px}
+.bp-inner strong{color:white;line-height:1.23;font-size:clamp(28px,2.65vw,39px);letter-spacing:-.04em}
+.bp-inner b{color:#10243c;padding:10px 13px 10px 17px;border-radius:12px;background:#faff98;font-size:16px;margin-top:auto}
 .base-preview:hover b{background:#fff3a6}
 @media(max-width:880px){
   #sky-nav{gap:6px}
   #sky-nav a{padding-inline:8px}
 }
 @media(max-width:740px){
-  .base-preview{display:flex;flex-direction:column;border-radius:15px}
-  .base-preview::before{display:none}
-  .base-preview img{position:static;width:100%;height:auto;aspect-ratio:1.92}
+  .base-preview{border-radius:15px}
+  .base-preview img{aspect-ratio:1.92}
   .bp-inner{padding:18px 20px 20px;font-size:15px;gap:6px}
   .bp-inner small{font-size:14px}
   .bp-inner strong{font-size:26px}
@@ -516,4 +515,36 @@ body #toast{pointer-events:none;max-width:calc(100% - 24px);white-space:normal;t
   #quick-locker .icon:first-child{display:none}
   #quick-locker b{font-size:17px}
   #quick-locker small{font-size:14px}
+}
+
+/* Both entry points work before the 3D modules are requested. */
+.gateways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin:clamp(27px,4vw,44px) 0}
+
+#quick-post .bp-inner small{color:#ffcab6}
+#quick-post .bp-inner b{background:#ffda85}
+#quick-post:hover .bp-inner b{background:#ffe9a7}
+#guide-post{margin:16px 0 0;border:1px solid #49617b;align-items:center;
+  border-radius:13px;overflow:hidden;background:linear-gradient(108deg,#1e354f,#3e364c);font-size:18px;gap:17px}
+#guide-post img{width:134px;height:74px;object-fit:cover;object-position:center 51%}
+#guide-post span,#guide-post b{display:flex;align-items:center;gap:13px}
+#guide-post b{margin-left:auto;margin-right:18px;font-size:16px;color:#ffdd99;gap:5px;white-space:nowrap}
+#guide-post strong{font-weight:762}
+#guide-post small{color:#d9e7fa;font-size:15px;letter-spacing:-.02em}
+#guide #guide-post .icon{font-size:14px;color:inherit}
+#guide-post:hover{border-color:var(--ice)}
+@media(max-width:760px){
+  #guide-post{margin-top:9px;gap:12px;font-size:17px}
+  #guide-post img{width:31%;height:75px}
+  #guide-post span{align-items:flex-start;flex-direction:column;gap:1px}
+  #guide-post small{font-size:13px}
+  #guide-post b{font-size:14px;margin-right:12px}
+}
+@media(max-width:740px){
+  .gateways{grid-template-columns:1fr;gap:20px}
+}
+@media(max-width:374px){
+  #guide-post{gap:9px}
+  #guide-post b{font-size:13px;margin-right:9px}
+  #guide-post .icon{display:none}
+  #guide-post small{font-size:12px}
 }

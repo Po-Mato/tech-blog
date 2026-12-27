@@ -1,4 +1,4 @@
-@font-face{font-family:Frost;src:url(fonts/Sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Frost;src:url(fonts/Sans.woff2?v=15) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Meter;src:url(fonts/Mono.woff2) format("woff2");font-weight:500;font-display:swap}
 :root{
   --bg:#061427;--text:#f4faff;--ice:#75edff;--muted:#a6bed5;--accent:#f8ff88;--hair:rgba(165,207,253,.2);

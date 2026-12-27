@@ -86,6 +86,11 @@ export const template=()=>`
     <span><b>${icon("bolt")}한파 발전소</b><small id="b-heat-count">열여섯 마을 · 난방 전략</small></span>
     <span id="b-heat-label">첫 당직 시작</span>${icon("right")}
   </a>
+  <a id="b-parcel" href="#post/1">
+    <img src="art/post.webp" width="1200" height="720" alt="" loading="lazy" decoding="async">
+    <span><b>${icon("mail")}바람 우체국</b><small id="b-pair"></small></span>
+    <span id="b-send">한 곳 배달</span>${icon("right")}
+  </a>
   <div id="b-manual">
     <span>${icon("orbit")}밀어서 회전 · 건물 버튼으로 이동</span>
     <a id="b-locker" href="#locker"><span id="b-save-state"></span>${icon("right")}</a>
