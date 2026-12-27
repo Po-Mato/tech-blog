@@ -410,3 +410,7 @@ body[data-page=base] #toast{pointer-events:none}
   #b-hearth>.icon{display:none}
   #b-hearth img{width:23%;height:67px}
 }
+
+#b-locker{display:flex;align-items:center;gap:4px;min-height:38px;color:var(--ice);font-weight:660}
+#b-locker:hover{color:#faffac}
+#b-manual #b-locker .icon{margin-right:0;font-size:.89em}

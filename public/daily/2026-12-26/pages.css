@@ -488,3 +488,32 @@
 
 /* A transient confirmation must never block the next tap. */
 body #toast{pointer-events:none;max-width:calc(100% - 24px);white-space:normal;text-align:center;width:max-content}
+
+#guide-locker{align-items:center;gap:7px;border:1px solid #456584;background:#112e4a;border-radius:10px;min-height:41px;padding:5px 12px;font-weight:710}
+#guide-locker b{color:#b5f6fd;font-size:.94em;letter-spacing:0;font-variant-numeric:tabular-nums}
+#guide-locker .icon:last-child{width:13px}
+#guide-store{margin-right:auto}
+@media(max-width:640px){
+  .gd-foot{flex-wrap:wrap}
+  #guide-locker{font-size:14px;min-height:40px;padding:5px 9px;gap:6px}
+  #guide-store{order:1;width:100%;margin:0 0 4px}
+}
+@media(max-width:354px){
+  #guide-locker{font-size:13px;padding:4px 6px;gap:4px}
+  #guide-locker .icon:last-child{display:none}
+}
+
+#quick-locker{width:100%;display:flex;align-items:center;gap:18px;margin-top:20px;padding:17px 22px;border-radius:16px;
+  border:1px solid #446481;background:linear-gradient(110deg,#152c52,#172849);text-align:left}
+#quick-locker:hover{border-color:#8ee8fb}
+#quick-locker small,#quick-locker b{display:block}
+#quick-locker b{font-size:19px;font-weight:720;letter-spacing:-.035em}
+#quick-locker small{color:#cbdcf1;font-size:15px;margin-top:4px;font-weight:510;line-height:1.5}
+#quick-locker .icon:first-child{font-size:24px;color:#ffe1a2}
+#quick-locker .icon:last-child{color:#95f1ff;margin-left:auto}
+@media(max-width:620px){
+  #quick-locker{gap:10px;padding:16px}
+  #quick-locker .icon:first-child{display:none}
+  #quick-locker b{font-size:17px}
+  #quick-locker small{font-size:14px}
+}

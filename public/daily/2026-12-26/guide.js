@@ -1,3 +1,4 @@
+import {sessionOnly} from "./locker/state.js";
 import {journal} from "./hearth/journal.js";
 import {collected} from "./expedition.js";
 import {logbook,progress,liveries} from "./flight/pilot.js?v=7";
@@ -63,7 +64,7 @@ export function progressFor(stations){
   book.refresh();photos.refresh();power.refresh();
   const index=team.refresh();
   return {...activities(stations,book.data,team.log.data,photos.data,index),
-    hearth:power.summary(),saved:power.stored()&&book.stored()&&team.log.stored()&&photos.persistent()&&team.stored()};
+    hearth:power.summary(),saved:!sessionOnly(stations)&&power.stored()&&book.stored()&&team.log.stored()&&photos.persistent()&&team.stored()};
 }
 
 const mark=id=>document.getElementById("guide-"+id);
@@ -99,6 +100,7 @@ export function fillGuide(stations){
   mark("passport").querySelector("small").textContent="도장 "+stamps.places+" / "+stations.length;
   mark("hangar").href=hangar.href;
   mark("hangar").querySelector("small").textContent="기체 "+hangar.open+" / "+models.length;
+  mark("count").textContent=(flight.count+tower.dates+gallery.count+hearth.count+hearth.paired)+" / 164";
   mark("store").textContent=saved?"이 브라우저에 진행 기록이 남아요.":"저장이 제한돼 이 탭에서만 이어 할 수 있어요.";
   document.getElementById("guide").dataset.ready="yes";
 }

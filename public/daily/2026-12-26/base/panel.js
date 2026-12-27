@@ -88,7 +88,7 @@ export const template=()=>`
   </a>
   <div id="b-manual">
     <span>${icon("orbit")}밀어서 회전 · 건물 버튼으로 이동</span>
-    <span id="b-save-state"></span>
+    <a id="b-locker" href="#locker"><span id="b-save-state"></span>${icon("right")}</a>
   </div>
   <div id="b-detail"></div>
   <details class="b-note">
