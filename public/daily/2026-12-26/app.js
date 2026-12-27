@@ -12,7 +12,7 @@ let timer=0,toastTimer,options=null,finder=null,flow=!reduced.matches;
 let stage="map",navigation=0;
 const features={};
 const factories={
-  cast:()=>Promise.all([import("./cast/app.js"),loadStyle("cast/cast.css")]).then(([m])=>m.cast),
+  cast:()=>Promise.all([import("./cast/app.js?v=18"),loadStyle("cast/cast.css?v=18")]).then(([m])=>m.cast),
   film:()=>Promise.all([import("./film/app.js?v=17"),loadStyle("film/film.css")]).then(([m])=>m.film),
   post:()=>Promise.all([import("./post/app.js"),loadStyle("post/post.css")]).then(([m])=>m.post),
   locker:()=>Promise.all([import("./locker/app.js"),loadStyle("locker/locker.css")]).then(([m])=>m.locker),

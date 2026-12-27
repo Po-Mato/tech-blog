@@ -3,7 +3,7 @@ import {tag,read,readings,describe,source,mapLink,second,stamp} from "./story.js
 import {el,panel,press} from "./panel.js";
 import {compose} from "./reel.js";
 import {calendar} from "./calendar.js";
-import {preview} from "./player.js";
+import {preview} from "./player.js?v=18";
 import {files} from "./exports.js";
 import {melody,timing,atTime} from "./notes.js";
 import {keyboard} from "./keyboard.js";

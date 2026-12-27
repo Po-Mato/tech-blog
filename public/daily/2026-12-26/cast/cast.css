@@ -643,3 +643,8 @@ body[data-page="cast"] .atmos{background:
   #cs-printout a{position:absolute;display:block;bottom:2%;right:5%;width:17%;height:12%}
   #cs-printout svg{display:block;width:100%;height:auto;max-height:280mm}
 }
+
+#cs-buffer{font-size:14px;font-weight:670;color:#fff1c8;text-align:center;pointer-events:none}
+#cs-canvas-wrap #cs-buffer{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:max-content;max-width:96%;border-radius:12px;padding:9px 12px;background:#071c37ea}
+.cs-binding #cs-buffer{padding-top:4px}

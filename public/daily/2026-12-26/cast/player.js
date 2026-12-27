@@ -9,6 +9,16 @@ export function preview(tease,cue){
   const buttons=[...el("cuts").querySelectorAll("button")];
   const audio=new Audio();audio.preload="none";
   let score=songURL,frame,playhead=0,raf=0,start=0,last=-1,ticket=0,singing=true,running=false;
+  let starting=false,advanced=0;
+  const buffer=document.createElement("p");buffer.id="cs-buffer";buffer.hidden=true;
+  buffer.setAttribute("role","status");buffer.textContent="음악을 준비하고 있어요.";
+  el("canvas-wrap").append(buffer);
+  function waitForSound(show){
+    if(!show){buffer.hidden=true;return}
+    if(!buffer.hidden)return;
+    const host=el("book")?.open?el("book").querySelector(".cs-binding"):el("canvas-wrap");
+    host.append(buffer);buffer.hidden=false;
+  }
   function render(t,force=false){
     playhead=limit(t,0,duration);
     const index=where(playhead);
@@ -39,43 +49,56 @@ export function preview(tease,cue){
   function pause(){
     ++ticket;
     if(raf)cancelAnimationFrame(raf);
-    running=false;raf=0;audio.pause();controls();
+    running=false;starting=false;raf=0;waitForSound(false);audio.pause();controls();
   }
   function at(t){
     pause();render(t,true);controls();
   }
+  // While audible, the audio is the clock. A slow first packet or a rebuffer
+  // must not seek past the first note or the hour the listener requested.
+  function silent(){
+    ++ticket;singing=false;starting=false;
+    start=performance.now()-playhead*1000;
+    audio.pause();waitForSound(false);controls();
+    tease("음악을 불러오지 못해 소리 없이 재생합니다.");
+  }
   function tick(){
     if(!running)return;
     const now=performance.now();
-    const t=(now-start)/1000;
+    let t=playhead;
+    if(singing){
+      if(!starting&&audio.ended){at(duration);return}
+      if(!starting&&!audio.seeking&&audio.readyState>=2&&audio.currentTime>playhead){
+        t=audio.currentTime;advanced=now;
+        if(!buffer.hidden)waitForSound(false);
+      }else if(now-advanced>9000)silent();
+      else if(now-advanced>270)waitForSound(true);
+    }else t=Math.max(playhead,(now-start)/1000);
     if(t>=duration){at(duration);return}
-    if(singing&&audio.readyState>=2&&!audio.paused&&!audio.seeking){
-      // Keep the first tap responsive even when the sound arrives late.
-      // After that, adjust gently toward the audio clock without going back.
-      const gap=t-audio.currentTime;
-      if(Math.abs(gap)>.18)audio.currentTime=t;
-      else start+=limit(gap*100,-2,2);
-    }
-    render(Math.max(t,playhead));raf=requestAnimationFrame(tick);
+    render(t);raf=requestAnimationFrame(tick);
   }
   function sync(){
-    if(!running||!singing){audio.pause();return}
-    const mark=++ticket;
-    if(audio.src!==score)audio.src=score;
-    audio.currentTime=playhead;
-    audio.play().then(()=>{
-      if(mark===ticket&&running&&Math.abs(audio.currentTime-playhead)>.09)audio.currentTime=playhead;
-    }).catch(()=>{
-      if(mark!==ticket||!running)return;
-      singing=false;controls();tease("음악을 불러오지 못해 소리 없이 재생합니다.");
-    });
+    waitForSound(false);
+    advanced=performance.now();start=advanced-playhead*1000;
+    if(!running||!singing){starting=false;audio.pause();return}
+    const mark=++ticket,target=playhead;
+    starting=true;
+    try{
+      if(audio.src!==score)audio.src=score;
+      audio.currentTime=target;
+      audio.play().then(()=>{
+        if(mark!==ticket||!running)return;
+        // Some players discard seeks made before the metadata loaded.
+        if(audio.currentTime<target-.06)audio.currentTime=target;
+        starting=false;
+      }).catch(()=>{if(mark===ticket&&running)silent()});
+    }catch{if(mark===ticket&&running)silent()}
   }
   function toggle(){
     if(running){pause();return}
     if(!frame&&score===songURL)return;
     if(playhead>=duration)render(0,true);
-    running=true;start=performance.now()-playhead*1000;
-    sync();controls();
+    running=true;sync();controls();
     raf=requestAnimationFrame(tick);
   }
   seek.onpointerdown=pause;
