@@ -98,6 +98,31 @@ for (const file of await fs.readdir('content/daily')) {
   assert(sitemap.includes(`<loc>${url}</loc>`));
   assert(sitemap.includes(`<image:loc>${url}art/share.jpg</image:loc>`));
   await fs.access(`out/daily/${date}/art/share.jpg`);
+  const watchPage = await fs.stat(`public/daily/${date}/film/index.html`).catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (watchPage?.isFile()) {
+    const film = await read(`daily/${date}/film`);
+    const page = readSchema(film);
+    const movie = page.mainEntity;
+    assert.equal(page.url, url + 'film/');
+    assert(standalone.includes('href="film/"') && film.includes('rel="canonical" href="' + page.url + '"'));
+    assert.equal(movie['@type'], 'VideoObject');
+    assert.equal(movie.url, page.url);
+    assert(film.includes('<video ') && film.includes('controls') && !/noindex/i.test(film));
+    const entry = sitemap.split('</url>').find(item => item.includes(`<loc>${page.url}</loc>`));
+    assert(entry && entry.includes('<video:video>'));
+    for (const [field, asset] of [['content_loc', movie.contentUrl], ['thumbnail_loc', movie.thumbnailUrl]]) {
+      assert(asset.startsWith(url + 'art/'));
+      assert(entry.includes(`<video:${field}>${asset}</video:${field}>`));
+      await fs.access('out' + new URL(asset).pathname);
+    }
+    for (const clip of movie.hasPart ?? []) {
+      assert.equal(clip.url, page.url + '?t=' + clip.startOffset);
+      assert(film.includes(`href="?t=${clip.startOffset}"`));
+    }
+  }
 }
 assert(sitemap.includes('<loc>https://po-mato.github.io/games/</loc>'));
 for (const file of await fs.readdir('content/games')) {
