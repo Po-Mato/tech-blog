@@ -1,7 +1,7 @@
 import {CANONICAL,display,dayTitle,kind,observation,time,windName,fragment} from "../model.js";
 import {available} from "../chill.js";
 import {compareHash} from "../series.js";
-import {get,icon,panel,num,write,toggle} from "./panel.js";
+import {get,icon,panel,num,write,toggle} from "./panel.js?v=11";
 import {stage} from "./stage.js";
 import {transect} from "./geo.js";
 import {routes,daily,describe,missingAt,routeIndex,pickRoute,link,readRoute,forMap} from "./routes.js";
@@ -103,6 +103,9 @@ export function terrain({stations,find,remember,tease}){
     get("return").href=link(chosen?{...pickRoute(id),day:"prev"}:pickRoute(saved?id:0));
     const port=[a,b].find(s=>available(s[view.day][view.hour]));
     get("fly").hidden=!port;
+    const photo=get("photo");
+    photo.hidden=![a,b].every(s=>available(s[view.day][view.hour]));
+    if(!photo.hidden)photo.href="#aerial/s/"+[a.id,b.id,view.day==="now"?26:25,view.hour].join("/");
     if(port){
       get("fly").href="#flight/s/"+port.id+"/"+(view.day==="now"?26:25)+"/"+view.hour;
       get("fly").querySelector("span").textContent=port.name+" 비행";

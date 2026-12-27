@@ -277,7 +277,7 @@
 .sky-copy{padding:clamp(19px,2.5vw,32px);display:flex;flex-direction:column;align-items:flex-start;flex:1;font-size:clamp(15px,1.29vw,18px);font-weight:540;color:#e6f6ff;line-height:1.55}
 .sky-copy small{font-size:.94em;color:#96f8ff;font-weight:710}
 .sky-copy strong{font-size:clamp(26px,2.5vw,37px);letter-spacing:-.045em;color:white;font-weight:790;display:block;margin:6px 0 12px;line-height:1.18}
-.sky-copy span:last-of-type{padding-bottom:20px}
+.sky-copy>span:last-of-type{padding-bottom:20px}
 .sky-copy b{display:inline-flex;align-items:center;gap:8px;font-weight:740;border-radius:12px;padding:11px 16px;background:#ffe45e;color:#102440;margin-top:auto;font-size:16px}
 .sky-preview:hover b{background:#fff3a6}
 #quick-tower b{background:#6ef4d1}
@@ -288,6 +288,20 @@
   .sky-copy{padding:18px 20px 20px;font-size:15px}
   .sky-copy strong{font-size:26px;margin:4px 0 8px}
   .sky-copy b{font-size:15px}
-  .sky-copy span:last-of-type{padding-bottom:15px}
+  .sky-copy>span:last-of-type{padding-bottom:15px}
 }
 @media(max-width:370px){.sky-copy{font-size:14px;padding-inline:15px}}
+#quick-aerial b{background:#ffbc73}
+#quick-aerial:hover b{background:#ffdaa3}
+@media(min-width:985px){
+  .sky-pair{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.8vw,24px)}
+  .sky-copy{padding:clamp(17px,1.7vw,22px);font-size:clamp(15px,1.22vw,17px);text-wrap:pretty}
+  .sky-copy strong{font-size:clamp(24px,2.28vw,31px)}
+  .sky-copy b{font-size:15px}
+  .sky-preview img{aspect-ratio:2.13}
+  #quick-demo img{object-position:76% 50%}
+}
+@media(min-width:741px) and (max-width:984px){
+  #quick-aerial{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr}
+  #quick-aerial img{height:100%;aspect-ratio:auto;min-height:0}
+}

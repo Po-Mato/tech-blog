@@ -215,3 +215,7 @@
   #g-home .icon{display:none}
   #g-section{gap:2px}
 }
+
+#g-photo{display:flex;align-items:center;gap:8px;justify-content:center;padding:8px 4px;color:#ffdbb5;min-height:41px;border:1px solid #866654;background:#382d34;border-radius:28px;font-size:15px}
+#g-photo:hover{background:#584139;color:white}
+#g-photo .icon:last-child{font-size:12px}

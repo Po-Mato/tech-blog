@@ -394,3 +394,13 @@ body[data-page="flight"] #flight-page,body[data-page="passport"] #passport-page{
   #quick-terrain{font-size:12px;padding:0 8px}
   #quick-terrain .icon{display:none}
 }
+
+/* Four flight activities keep the full names on a narrow screen. */
+@media(max-width:485px){
+  #sky-nav a{gap:4px;padding-inline:3px;font-size:13px}
+  #sky-nav .icon{width:1.05em}
+}
+@media(max-width:376px){
+  #sky-nav .icon{display:none}
+  #sky-nav a{padding-inline:2px;font-size:13px}
+}

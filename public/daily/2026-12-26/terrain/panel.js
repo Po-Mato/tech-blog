@@ -67,6 +67,7 @@ export function panel(stations){
         '<div class="g-row"><span id="g-index"></span><div class="g-arrows">'+button("prior","이전 추천 구간","left")+button("more","다음 추천 구간","right")+'</div></div>',
         '<h3 id="g-story"></h3><p id="g-copy"></p>',
         '<div class="g-go"><a id="g-return">'+icon("target")+'<span></span></a><a id="g-fly">'+icon("fly")+'<span></span></a></div>',
+        '<a id="g-photo">'+icon("camera")+' 이 구간에서 항공 촬영 '+icon("right")+'</a>',
       '</section>',
     '</div>',
     '<div class="g-caption">양끝은 기상청 지상 관측값입니다. 선은 두 지점을 잇는 지형 단면이에요. <a id="g-source" target="_blank" rel="noreferrer">관측 원문 '+icon("arrow")+'</a></div>',
