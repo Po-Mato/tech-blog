@@ -15,7 +15,7 @@ export function classify(row,cut){
 }
 export function eventStamp(e){
  if(e.date.length===2)return sig(e.date)+" · 시각 미상";
- return sig(e.date)+(e.approx?"께":"")+(e.report?" · 보도·게시":"");
+ return sig(e.date)+(e.approx?"께":"")+(e.observed?" · 화면 확인":e.report?" · 보도·게시":"");
 }
 export function compileTape(rows,asOf){
  const cut=stamp(asOf).slice(3);
@@ -62,7 +62,7 @@ export function tapeTitle(frame,rows){
  if(!count&&!calls)return "이 판의 마지막 확인";
  if(count){
    const {id,n}=frame.events[0],v=rows.find(r=>r.id===id);
-   return displayName(v)+(v.events[n].report?" 보도·게시":" 기록")+(count>1?" 외 "+(count-1)+"건":"")+(calls?" · 공고 "+calls+"건":"");
+   return displayName(v)+(v.events[n].observed?" 화면 확인":v.events[n].report?" 보도·게시":" 기록")+(count>1?" 외 "+(count-1)+"건":"")+(calls?" · 공고 "+calls+"건":"");
  }
  if(calls===1)return displayName(rows.find(r=>r.id===frame.calls[0].id))+" 소집 시각";
  return calls+"개 소집·입장 공고의 시각";

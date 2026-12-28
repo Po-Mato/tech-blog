@@ -26,7 +26,7 @@ export function startCompare(list,jump){
    const {need,gap,minYes,outside}=calc(v,n);
    const thresholds=v.disputed?[]:[v.q,v.voteFloor].filter(a=>a!=null);
    const title=need==null?"판정 보류":need?people(need)+" 부족":"개회 인원 충족";
-   const text=outside?"공고상 전체 인원 "+people(v.base)+"보다 큽니다.":v.disputed?"공고에 적힌 인원과 비율 계산이 한 명 달라 판정을 보류합니다.":need==null?v.choice?"회칙 적용 조건을 확인해야 합니다.":"고정 인원을 확인할 수 없습니다.":
+   const text=outside?"공고상 전체 인원 "+people(v.base)+"보다 큽니다.":typeof v.disputed==="string"?v.disputed:v.disputed?"공고에 적힌 인원과 비율 계산이 한 명 달라 판정을 보류합니다.":need==null?v.choice?"회칙 적용 조건을 확인해야 합니다.":"고정 인원을 확인할 수 없습니다.":
      need?"개회하려면 "+people(v.q)+" 이상 필요합니다.":
      gap?"의결 기준까지 출석 "+people(gap)+"이 더 필요합니다.":
      v.consult?"학생 의견 수렴 절차입니다.":minYes==null?"최소 찬성 수는 원문에서 확인하세요.":"가결에 필요한 찬성은 최소 "+people(minYes)+"입니다.";

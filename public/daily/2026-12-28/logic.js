@@ -1,6 +1,6 @@
 // Browser and build share the same definitions and arithmetic.
 export const stages={
-  call:"소집 공고",entry:"입장 확인",waiting:"출석 확인",opened:"개회 확인",recess:"정회",
+  call:"소집 공고",entry:"입장 확인",floor:"자유발언",waiting:"출석 확인",opened:"개회 확인",recess:"정회",
   passed:"가결",rejected:"부결",opinion:"의견 수렴",adjourned:"미개회",deferred:"연기",
   cancelled:"취소",closed:"종료",follow:"후속 안건",note:"추가 확인",quorum:"정족수 충족"
 };
@@ -71,7 +71,7 @@ export function matches(v,{q="",slot="",area="",type=""}={}){
  if(type==="extras"&&!v.agenda?.other)return false;
  if(type==="end"&&!terminal.includes(currentStage(v)))return false;
  if(type==="votes"&&!v.events?.some(e=>e.vote))return false;
- if(type==="open"&&!["entry","waiting","opened","recess","quorum"].includes(currentStage(v)))return false;
+ if(type==="open"&&!["entry","floor","waiting","opened","recess","quorum"].includes(currentStage(v)))return false;
  if(type==="check"&&currentStage(v)!=="call")return false;
  return search(v,q);
 }
@@ -104,7 +104,7 @@ export function scheduleFor(at,n){
  const list={
    "00:45":["자정을 넘긴","학생총회","전날 저녁 소집된 국립한국교통대 총회.\\n자정을 넘겨 429명이 표결에 참여했습니다.","의왕의 기록 보기"],
    "13:00":["오후 한 시,","여덟 곳의 공고","강릉에서 무안까지. 같은 시각 소집된\\n여덟 곳의 공고를 나란히 살펴보세요."],
-   "14:00":["세 곳의","오후 두 시","노천극장과 잔디광장. 충주·춘천·부여에서\\n오후 두 시에 총회를 소집했습니다."],
+   "14:00":["세 곳의","오후 두 시","충주, 춘천, 부여. 서로 다른 세 도시에서\\n오후 두 시에 총회를 소집했습니다."],
    "15:00":["회칙에 따라","달라지는 숫자","대구한의대가 공지한 두 가지 개회 기준.\\n어떤 조건에서 숫자가 달라질까요?"],
    "16:00":["서명과 출석은","어떻게 다를까","경인교대 인천과 연세대 미래. 각 캠퍼스의\\n소집 절차와 개회 기준을 읽어 보세요."],
    "17:00":["시작하는 수,","결정하는 수","KAIST는 510명으로 문을 열 수 있지만\\n의결하려면 638명 이상이 필요합니다."],

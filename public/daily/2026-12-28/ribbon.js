@@ -1,3 +1,4 @@
+import {logSection} from "./newslog.js";
 import {displayName,stamp,sig,stages,nm,quorum,countLabel} from "./logic.js";
 import {icon,esc,sourceList,evidence} from "./design.js";
 import {bandNames,bands,compileTape,snapshot,tapeTitle,eventStamp,latestNotes} from "./history.js";
@@ -10,14 +11,14 @@ export function newsroom({edition,rows}){
  const latest=lines.filter(({e})=>e.date.length>2&&!["note","follow"].includes(e.stage))
    .filter(({row},i,all)=>all.findIndex(t=>t.row.id===row.id)===i).slice(0,4);
  const done=counts.decided+counts.other;
- const digest=done?`28일 공고 ${day.length}건 중 ${done}건의 결론을 확인했습니다.`:
-    `28일 공고 ${day.length}건과 자정을 넘긴 의왕 표결을 따로 봅니다.`;
+ const digest=`28일 공고 ${day.length}건 중 경과 확인 ${done+counts.seen}건 · 가결·부결 ${counts.decided}건`;
  return `<section class="newsroom" id="report" aria-labelledby="reportTitle">
  <div class="lead-rule"><div><span class="ink-label">12월 28일</span><h2 id="reportTitle">대법원장 탄핵소추와 대학가</h2></div>
  <time datetime="${edition.asOf}">${stamp(edition.asOf)} KST 확인</time></div>
  <div class="bulletin">
- <div><p>${digest}</p><p class="bulletin-caption">소집 공고와 실제 개회, 안건별 표결을 구분했습니다.</p></div>
- <button id="show-tape" class="js" aria-controls="reel" aria-expanded="false">${icon("repeat",17)}<span>시간순으로 다시 보기</span>${icon("down",15)}</button>
+ <div><p>${digest}</p><p class="bulletin-caption">전날 소집된 한국교통대 의왕의 자정 이후 표결은 별도입니다.</p></div>
+ <div class="log-switch js"><button id="show-log" aria-controls="ledger" aria-expanded="false">${icon("list",17)}<span>경과·결과 보기</span>${icon("down",15)}</button>
+ <button id="show-tape" aria-controls="reel" aria-expanded="false">${icon("repeat",17)}<span>시간순 다시 보기</span>${icon("down",15)}</button></div>
  </div>
  <div class="latest" aria-label="최근 확인 기록" role="group">
  ${latest.map(({row:v,e})=>`<a href="#row-${v.id}" data-action="open" data-id="${v.id}">
@@ -25,9 +26,10 @@ export function newsroom({edition,rows}){
  <strong>${esc(displayName(v))} ${icon("arrow",14)}</strong>
  <span>${stages[e.stage]}${e.vote?" · 투표 "+nm(e.vote.total)+"명":e.attendance!=null?" · "+esc(countLabel(e)):e.agenda?" · "+esc(e.agenda):""}</span></a>`).join("")}
  </div>
+ ${logSection(edition)}
  <div class="reel js" id="reel" hidden>
  <div class="deck-head"><h3>그날의 기록</h3><button id="reel-link">${icon("link",16)}장면 링크</button></div>
- <p class="reel-note">발생 시각을 알면 그때로, 모르면 보도·게시 시각으로 돌려놓았습니다. 뒤에 확인한 사실이 앞에 나올 수 있습니다.</p>
+ <p class="reel-note">기준 시각이 없는 자료에는 보도·게시 또는 화면을 확인한 시각을 적었습니다. 나중에 확인한 기록이 앞에 올 수 있습니다.</p>
  <div class="tape-controls">
  <button id="run-tape" aria-pressed="false">${icon("play",16)}재생</button>
  <button id="step-back" aria-label="이전 기록">${icon("prev",20)}</button>
@@ -121,7 +123,7 @@ export function wireTape(model,{jump,copy,interrupt}){
    if(vis)interrupt();
    reel.hidden=!vis;
    toggle.setAttribute("aria-expanded",String(vis));
-   toggle.querySelector("span").textContent=vis?"시간순 기록 접기":"시간순으로 다시 보기";
+   toggle.querySelector("span").textContent=vis?"시간순 접기":"시간순 다시 보기";
    if(vis)move(index);else {
      prevent();
      if(location.hash.startsWith("#replay/"))history.replaceState(null,"","#report");
@@ -149,6 +151,7 @@ export function wireTape(model,{jump,copy,interrupt}){
  if("IntersectionObserver"in window)new IntersectionObserver(([it])=>{if(!it.isIntersecting)prevent();}).observe(reel);
  return {
    stop:prevent,
+   hide(){if(!reel.hidden)open(false,pos,false);},
    visit(hash){
     if(!hash.startsWith("replay/"))return false;
     const key=hash.slice(7);

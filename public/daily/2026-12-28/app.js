@@ -1,3 +1,5 @@
+import {wireLog} from "./newslog.js";
+import {eventStamp} from "./history.js";
 import {model} from "./data.js";
 import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,stamp,decorate,matches} from "./logic.js";
 import {icon,esc,tag,detail,artwork} from "./design.js";
@@ -27,7 +29,8 @@ let saveOnly=false,mode="time",group="",shown=rows,scene=0,auto=0,notice=0;
 const compare=startCompare(rows,jump);
 const restart=startGame($("#game"),model,storage);
 const folio=startFolio(model,{jump,show,copy,getSaved:()=>[...saved],getVisible:()=>shown.map(v=>v.id)});
-const tape=wireTape(model,{jump,copy,interrupt:stop});
+const tape=wireTape(model,{jump,copy,interrupt:()=>{stop();ledger.hide();}});
+const ledger=wireLog(model,{jump,copy,writeCsv,interrupt:()=>{stop();tape.hide();}});
 function toast(message){
  clearTimeout(notice);
  $("#toast").textContent=message;
@@ -255,20 +258,23 @@ $("#csv").onclick=()=>{
  const lines=[cols,...shown.map(v=>{
    const vote=v.events.find(e=>e.vote)?.vote;
    const count=v.events.filter(e=>e.attendance!=null).at(-1);
-   return [v.name,v.campus,v.area,"2026-12-"+v.day,v.time,v.label||"소집",v.place,quorum(v),phase(v,edition.asOf),count?.attendance,count?"12."+count.date+(count.approx?"께":"")+(count.report?" 보도·게시":""):"",count?(count.basis||"출석")+(count.estimated?" 추산":""):"",v.agenda?.items.join(" / "),vote?.total,vote?.yes,vote?.no,vote?.abstain,vote?.invalid,
+   return [v.name,v.campus,v.area,"2026-12-"+v.day,v.time,v.label||"소집",v.place,quorum(v),phase(v,edition.asOf),count?.attendance,count?eventStamp(count):"",count?(count.basis||"출석")+(count.estimated?" 추산":""):"",v.agenda?.items.join(" / "),vote?.total,vote?.yes,vote?.no,vote?.abstain,vote?.invalid,
     v.description+" "+v.events.map(e=>e.body).join(" "),edition.asOf,[...new Set(v.refs.concat(v.events.flatMap(e=>e.refs)))].map(k=>sources[k].url).join(" ")];
  })];
- const blob=new Blob(["\ufeff"+lines.map(row=>row.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="campus-clock-20261228.csv";document.body.append(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ writeCsv(lines,"campus-clock-20261228");
 };
+function writeCsv(lines,name){
+ const blob=new Blob(["\ufeff"+lines.map(row=>row.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name+".csv";document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
 function syncLocation(initial=false){
  const [hash,query=""]=location.hash.slice(1).split("?",2);
  if(hash.startsWith("school/")&&byId(hash.slice(7))){show(hash.slice(7),false);return;}
  if(dialog.open)dismiss();
  const restore=!initial&&panelParent===location.hash;
  panelParent=null;
- if(restore||folio.visit(hash)||tape.visit(hash))return;
+ if(restore||folio.visit(hash)||tape.visit(hash)||ledger.visit(hash,new URLSearchParams(query)))return;
  if(hash==="board"||hash==="map"){
   const params=new URLSearchParams(query);
   reset(false);

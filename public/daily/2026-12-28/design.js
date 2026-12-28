@@ -1,3 +1,4 @@
+import {eventStamp} from "./history.js";
 import {clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,stages,voteParts,ruleText,terminal,countLabel} from "./logic.js";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
@@ -64,7 +65,7 @@ export function evidence(v,e){
 export function timeline(v,sources){
  if(!v.events?.length)return "";
  return `<div class="chronicle"><h3>확인된 기록</h3>${v.events.map(e=>`<article>
- <header><b>${stages[e.stage]}</b><span>${sig(e.date)}${e.approx?"께":""}${e.report?" 보도·게시":""}</span></header>
+ <header><b>${stages[e.stage]}</b><span>${eventStamp(e)}</span></header>
  <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources)}</article>`).join("")}</div>`;
 }
 function agendaNote(v,sources){
