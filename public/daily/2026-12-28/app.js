@@ -1,8 +1,9 @@
+import {wireSwitch} from "./exchange.js?v=6233f7bef344";
 import {wireEdition} from "./edition.js?v=e59c05afc3aa";
 import {wireCalendar} from "./calendar.js?v=0cd8bea1d295";
 import {wireLog} from "./newslog.js?v=ac72cccb1591";
 import {eventStamp} from "./history.js?v=1dda9cee5557";
-import {model} from "./data.js?v=03a93d8f6664";
+import {model} from "./data.js?v=e06df2b07565";
 import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,stamp,decorate,matches} from "./logic.js?v=7bbddb198684";
 import {icon,esc,tag,detail,artwork} from "./design.js?v=cf1df5946dae";
 import {clusters,mapFigure} from "./atlas.js?v=b2cefcbcc9d9";
@@ -33,6 +34,7 @@ const restart=startGame($("#game"),model,storage);
 const folio=startFolio(model,{jump,show,copy,getSaved:()=>[...saved],getVisible:()=>shown.map(v=>v.id)});
 const tape=wireTape(model,{jump,copy,interrupt:()=>{stop();ledger.hide();}});
 const ledger=wireLog(model,{jump,copy,writeCsv,interrupt:()=>{stop();tape.hide();}});
+const exchange=wireSwitch(model,{storage,jump,copy,notify:message=>notify(message),interrupt(){stop();tape.stop();}});
 function toast(message){
  clearTimeout(notice);
  $("#toast").textContent=message;
@@ -269,9 +271,9 @@ document.addEventListener("click",e=>{
  }
 });
 $("#forget").onclick=()=>{
- if(!confirm("저장한 학교와 교열 게임 진행 상황을 이 브라우저에서 지울까요?"))return;
+ if(!confirm("저장한 학교와 두 게임의 진행 상황을 이 브라우저에서 지울까요?"))return;
  ["saved","desk3"].forEach(k=>storage.remove(k));
- saved.clear();saveOnly=false;refresh();restart();notify("이 작품의 저장 기록을 지웠습니다.");
+ saved.clear();saveOnly=false;refresh();restart();exchange.clear();notify("이 작품의 저장 기록을 지웠습니다.");
 };
 const openCalendar=wireCalendar(edition,download);
 $("#calendar").onclick=()=>{stop();tape.stop();openCalendar(shown);};
@@ -302,7 +304,7 @@ function syncLocation(initial=false){
  if(dialog.open)dismiss();
  const restore=!initial&&panelParent===location.hash;
  panelParent=null;
- if(restore||folio.visit(hash)||tape.visit(hash)||ledger.visit(hash,new URLSearchParams(query)))return;
+ if(restore||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash)||ledger.visit(hash,new URLSearchParams(query)))return;
  if(hash==="board"||hash==="map"){
   const params=new URLSearchParams(query);
   reset(false);
