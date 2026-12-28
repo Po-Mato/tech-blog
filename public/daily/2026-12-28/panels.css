@@ -275,3 +275,73 @@ body:has(#calendar-file[open]){overflow:hidden}
 .basis-actions button:hover,.basis-jump:hover,#basis>button:hover{text-decoration:underline}
 @media(max-width:1080px){.basis-matrix{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:725px){.basis-matrix{grid-template-columns:minmax(0,1fr)}#basis summary b{padding:0;display:block}.basis-card{padding:14px 14px 5px}}
+
+/* School lookup, accessible even when a timetable filter is active. */
+.cover-actions{display:flex;align-items:stretch;gap:12px;margin-top:clamp(23px,2.15vw,34px)}
+.cover-actions .primary{margin:0}
+#find-school{color:var(--white);background:#12243ad9;gap:9px;border:1px solid #fffef9a8;border-radius:6px;font-size:15px;font-weight:710;padding:8px 17px}
+[data-period=day] #find-school{background:#fffef9ed;color:var(--deep);border-color:#344963}
+#find-school:focus-visible{outline-color:var(--white);box-shadow:0 0 0 6px var(--deep)}
+#finder{width:min(540px,100% - 32px);margin:max(5dvh,(100dvh - 648px)/2) auto auto;max-height:none;overflow:hidden;box-shadow:0 16px 58px #06183241}
+.finder-frame{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:min(648px,90dvh)}
+.finder-top{padding:14px 24px 0;border-bottom:1px solid var(--rule)}
+.finder-heading,.finder-sum,.finder-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.finder-heading h2{font-size:24px;line-height:1.3;margin:0}
+#finder-close{width:42px;height:42px;border-radius:50%;margin-right:-10px}
+.finder-field{display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--white);color:var(--muted);border:1px solid #958e81;border-radius:6px;margin-top:10px}
+.finder-field:focus-within{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+#finder-query{appearance:none;border:0;background:none;padding:0;border-radius:0;height:46px;min-width:0;flex:1;font-size:16px;outline:none}
+.finder-sum{color:var(--muted);padding:16px 0 10px;font-size:13px}
+#finder-count{color:var(--teal);font-weight:720}
+.finder-results{overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:4px;min-height:0}
+#finder-list{padding:0 23px;margin:0;list-style:none}
+#finder-list li+li{border-top:1px solid var(--rule)}
+#finder-list a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;text-align:left;min-height:69px;padding:11px 0}
+#finder-list strong{display:block;font-size:17px;font-weight:735;line-height:1.4}
+#finder-list strong svg{margin-left:6px;color:var(--accent);fill:var(--tint)}
+#finder-list small{display:block;color:var(--muted);font-size:13px;margin-top:4px;text-wrap:pretty;line-height:1.4}
+#finder-none{max-width:355px;text-align:center;line-height:1.7;margin:24px auto;color:var(--muted);padding:10px 24px}
+.finder-foot{padding:10px 24px;background:var(--soft);border-top:1px solid var(--rule);font-size:14px}
+.finder-foot>*{min-height:44px;font-weight:700}
+#finder-map[hidden]+#finder-more{width:100%}
+#finder-more{color:var(--teal)}
+@media(hover:hover){
+ #find-school:hover{color:var(--ink);background:var(--white)}
+ #finder-close:hover{background:var(--soft)}
+ #finder-list a:hover strong,#finder-more:hover,#finder-map:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+}
+@media(max-width:700px){
+ .cover-actions{gap:9px;margin-top:18px}
+ .cover-actions .primary{margin:0}
+ #find-school{gap:7px;font-size:14px;padding:8px 12px}
+ #finder{width:calc(100% - 20px);margin:clamp(8px,4svh,48px) auto auto}
+ .finder-top{padding:9px 17px 0}
+ .finder-heading h2{font-size:21px}
+ .finder-sum{font-size:12px;padding:11px 0 8px}
+ .finder-field{margin-top:6px}
+ .finder-field #finder-query{height:43px}
+ #finder-list{padding:0 17px}
+ #finder-list a{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ #finder-list a>svg{display:none}
+ #finder-list strong{font-size:16px}
+ #finder-list .tag{font-size:12px;padding:4px 7px}
+ #finder-list small{font-size:12px}
+ .finder-foot{padding:6px 17px;gap:4px;font-size:13px}
+}
+@media(max-width:359px){
+ .cover-actions{gap:7px}
+ .cover-actions .primary{gap:6px;padding-inline:11px}
+ #find-school{padding:8px 10px;gap:5px}
+}
+@media(max-height:455px){
+ #finder{margin:6px auto}
+ .finder-frame{max-height:calc(100dvh - 12px)}
+ .finder-top{padding:4px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center}
+ .finder-heading{display:contents}
+ .finder-heading h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #finder-close{grid-column:2;grid-row:1}
+ .finder-field{grid-column:1;grid-row:1;margin:3px 0}
+ .finder-field #finder-query{height:38px}
+ .finder-sum{grid-column:1/-1;padding:4px 0}
+ .finder-foot{padding-block:2px}
+}

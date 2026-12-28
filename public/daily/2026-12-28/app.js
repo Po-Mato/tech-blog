@@ -1,20 +1,21 @@
-import {wireSheet} from "./sheet.js?v=af1a0d5e94bd";
-import {wireSwitch} from "./exchange.js?v=aa44a788dd72";
-import {wireEdition} from "./edition.js?v=b855eb9ca345";
-import {wireCalendar} from "./calendar.js?v=ecd1937c022d";
-import {wireColleges} from "./college.js?v=f1b6e0b7f4de";
-import {wireMotions} from "./motions.js?v=93b820309a02";
-import {wireLog} from "./newslog.js?v=85f22553f724";
-import {eventStamp} from "./history.js?v=e2f4cddc1988";
-import {model} from "./data.js?v=a79c8188146b";
-import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=80efdff49124";
-import {icon,esc,tag,detail,artwork} from "./design.js?v=70f4f67bb93b";
-import {channels,broadcastList,channelCsv} from "./broadcast.js?v=b52b4ed1df2a";
-import {clusters,mapFigure,regionName} from "./atlas.js?v=6803b5de72a8";
-import {startGame} from "./game.js?v=192327f947d4";
-import {wireTape,wireHeadlines} from "./ribbon.js?v=3ce105cd9b60";
-import {startFolio} from "./folio.js?v=25dd5a92d28e";
-import {startCompare} from "./compare.js?v=bde43de4ea38";
+import {wireFinder} from "./finder.js?v=8aee43218a84";
+import {wireSheet} from "./sheet.js?v=5b0e2dcba765";
+import {wireSwitch} from "./exchange.js?v=df344b8ea7ee";
+import {wireEdition} from "./edition.js?v=92e33b113bd3";
+import {wireCalendar} from "./calendar.js?v=ad6e202d918c";
+import {wireColleges} from "./college.js?v=ad3a3ee176ae";
+import {wireMotions} from "./motions.js?v=54d0b01cfdfd";
+import {wireLog} from "./newslog.js?v=589f97ead9ed";
+import {eventStamp} from "./history.js?v=421b5fb9b88e";
+import {model} from "./data.js?v=3b9cd87c57ff";
+import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=27a329448594";
+import {icon,esc,tag,detail,artwork} from "./design.js?v=4a5cd6fda4ad";
+import {channels,broadcastList,channelCsv} from "./broadcast.js?v=6e14dbe1c9ab";
+import {clusters,mapFigure,regionName} from "./atlas.js?v=d3fd256f79be";
+import {startGame} from "./game.js?v=00d62365d9d6";
+import {wireTape,wireHeadlines} from "./ribbon.js?v=fecf017c9c7c";
+import {startFolio} from "./folio.js?v=a3efe2ce3cdf";
+import {startCompare} from "./compare.js?v=48a7e8c4457b";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
@@ -386,7 +387,16 @@ function syncLocation(initial=false){
   record.open=true;requestAnimationFrame(()=>jump(hash));
  }
 }
-window.addEventListener("hashchange",()=>syncLocation(false));
+const finder=wireFinder(rows,edition,saved,{
+ interrupt(){stop();tape.stop();},
+ show,
+ map(query){
+   const next="#map"+(query?"?"+new URLSearchParams({q:query}):"");
+   if(next!==location.hash)history.pushState(null,"",next);
+   syncLocation();
+ }
+});
+window.addEventListener("hashchange",()=>{finder.close();syncLocation(false);});
 refresh();
 document.documentElement.classList.add("ready");
 syncLocation(true);

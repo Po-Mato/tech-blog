@@ -48,7 +48,13 @@ const consonants="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 const clean=s=>s.normalize("NFC").toLowerCase().replaceAll("대학교","대").replaceAll("캠퍼스","").replace(/[^a-z가-힣0-9ㄱ-ㅎ]/g,"");
 const initials=s=>[...s].map(c=>c>="가"&&c<="힣"?consonants[Math.floor((c.charCodeAt(0)-44032)/588)]:c).join("");
 function keywords(v){
-  const fields=[displayName(v),v.name+v.area,v.name+v.city,v.alias||"",v.aka||"",v.place,v.area+" "+v.city,v.name+v.campus+"캠",v.campus+"캠"];
+  // Concatenating unrelated words creates nonexistent names such as
+  // "대구대" from the area 대구 and city 대구 of a different school.
+  const aliases=[v.alias,v.aka].filter(Boolean).flatMap(s=>s.split(/\s+/));
+  const fields=[displayName(v),v.name,v.area,v.city,...aliases,v.place,v.name+v.campus+"캠",v.campus+"캠"];
+  fields.push(v.name+v.area);
+  if(v.city!==v.area)fields.push(v.name+v.city);
+  if(v.area!==v.city)fields.push(v.area+v.city);
   if(v.campus==="삼척·도계")fields.push("강원대 도계","강원대학교 삼척");
   if(v.id==="hufs")fields.push("한국외국어대 글로벌","외대 글캠","외대 글로벌");
   if(v.id==="kaist")fields.push("카이스트","한국과학기술대");
@@ -64,6 +70,8 @@ export function search(row,q){
  // The historical name 강릉원주대 contains both city names. Searching either
  // city's current campus must not leak the other campus's proceedings.
  const pair=row.id==="gangneung"||row.id==="wonju";
+ if(!q.trim())return true;
+ if(!clean(q))return false;
  return q.trim().split(/\s+/).every(s=>{
    const part=clean(s);
    if(pair){
@@ -71,6 +79,12 @@ export function search(row,q){
     if(["강릉원주","강릉원주대","ㄱㄹㅇㅈ","ㄱㄹㅇㅈㄷ"].includes(old))return true;
     const site=old.replace(/^(?:강릉원주대|강원대)/,"").replace(/캠$/,"");
     if(["강릉","원주","ㄱㄹ","ㅇㅈ"].includes(site))return site===row.campus||site===initials(row.campus);
+   }
+   // Short English school codes denote whole aliases (KNU ≠ KNUE).
+   if(/^[a-z]{2,4}$/.test(part))return terms.includes(part);
+   if(/^[가-힣]+대$/.test(part)){
+    const names=[row.name,...(row.alias||"").split(/\s+/)].map(clean);
+    return names.some(s=>s.endsWith(part));
    }
    return terms.some(v=>v.includes(part));
  });

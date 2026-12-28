@@ -82,7 +82,7 @@ function reset() {
   refresh();
 }
 function unfocusHash() {
-  if (location.hash==="#atlas" || shared.has(location.hash) || schools.some(({el})=>location.hash==="#"+el.id)) {
+  if (location.hash.startsWith("#finder?") || location.hash==="#atlas" || shared.has(location.hash) || schools.some(({el})=>location.hash==="#"+el.id)) {
     history.replaceState(null,"",location.pathname+location.search);
   }
 }
@@ -106,6 +106,16 @@ $("#clear").addEventListener("click",()=>{q.value="";q.focus();change();});
 $("#reset").addEventListener("click",()=>{unfocusHash();reset();$("#finder").scrollIntoView();q.focus({preventScroll:true});});
 
 function openFromHash() {
+  // The Dec 28 clock links here when a campus is outside its shorter list.
+  // Only the local filter sees the text. It never becomes a selector or markup.
+  if (location.hash.startsWith("#finder?")) {
+    selected="all";
+    region.value="";
+    q.value=(new URLSearchParams(location.hash.slice(8)).get("q")||"").slice(0,q.maxLength);
+    refresh();
+    $("#finder").scrollIntoView({block:"start"});
+    return;
+  }
   if (location.hash==="#atlas" || shared.has(location.hash)) {
     selected=shared.get(location.hash) || "all";
     region.value="";

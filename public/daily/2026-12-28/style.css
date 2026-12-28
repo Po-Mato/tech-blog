@@ -1,5 +1,5 @@
-@font-face{font-family:Type;src:url("./fonts/type.woff2?v=4de0975a719b") format("woff2");font-display:swap;font-weight:100 900}
-@font-face{font-family:Story;src:url("./fonts/story.woff2?v=120ed81e6ea8") format("woff2");font-display:swap;font-weight:800}
+@font-face{font-family:Type;src:url("./fonts/type.woff2?v=a1804722b2e0") format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:Story;src:url("./fonts/story.woff2?v=456f91044803") format("woff2");font-display:swap;font-weight:800}
 @font-face{font-family:Mono;src:url("./fonts/mono.woff2?v=fd15aa84ee22") format("woff2");font-display:swap;font-weight:500}
 :root{
  --paper:#faf8f1;--white:#fffef9;--soft:#f3efe5;--ink:#19293c;--muted:#5b626b;
