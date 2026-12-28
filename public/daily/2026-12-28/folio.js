@@ -1,6 +1,6 @@
 import {mainEvent,displayName,phase,currentStage,quorum,mark,stamp,nm,people,totals,voteParts,countLabel,scheduleFor} from "./logic.js?v=a4f192a8cdbd";
 import {eventStamp} from "./history.js?v=a6da3cfdc861";
-import {locationOf,icon,esc} from "./design.js?v=0242dd75d3e4";
+import {locationOf,icon,esc} from "./design.js?v=6e41d9147e81";
 
 // Selections contain record identifiers, not prose. Even a hand-edited URL
 // can only rearrange the evidence in this edition. Do not serialize search,

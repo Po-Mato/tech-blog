@@ -1,9 +1,9 @@
 // The event log is a projection of confirmed day-28 records only. The
 // midnight ballot and the earlier call that prompted it remain linked apart.
 import {mainEvent as primary,currentStage,stageTitle,displayName,quorum,people,countLabel,terminal,voteParts,nm,stamp,moment,search} from "./logic.js?v=a4f192a8cdbd";
-import {cutoff,keyFor,changedItems,editionFilter,revisionView} from "./changes.js?v=a0af8ab04c37";
+import {cutoff,keyFor,changedItems,editionFilter,revisionView} from "./changes.js?v=e54a6c40c139";
 import {eventStamp} from "./history.js?v=a6da3cfdc861";
-import {icon,esc,tag,locationOf} from "./design.js?v=0242dd75d3e4";
+import {icon,esc,tag,locationOf} from "./design.js?v=6e41d9147e81";
 
 const status={all:"전체",decided:"가결·부결",seen:"진행 확인",other:"그 외 결론"};
 function band(v){

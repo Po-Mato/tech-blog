@@ -1,22 +1,24 @@
-import {wireSwitch} from "./exchange.js?v=81be34d6a630";
+import {wireSwitch} from "./exchange.js?v=3b8d1256b2d1";
 import {wireEdition} from "./edition.js?v=29150439a099";
 import {wireCalendar} from "./calendar.js?v=e2e9750091b1";
-import {wireColleges} from "./college.js?v=c77a4ae926cf";
-import {wireMotions} from "./motions.js?v=607bbcd273f6";
-import {wireLog} from "./newslog.js?v=bc929b81ef16";
+import {wireColleges} from "./college.js?v=adf2c5538861";
+import {wireMotions} from "./motions.js?v=fd1d3b11bd22";
+import {wireLog} from "./newslog.js?v=6060d72e5760";
 import {eventStamp} from "./history.js?v=a6da3cfdc861";
-import {model} from "./data.js?v=4ceaa57adbc5";
+import {model} from "./data.js?v=698ecea47c52";
 import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=a4f192a8cdbd";
-import {icon,esc,tag,detail,artwork} from "./design.js?v=0242dd75d3e4";
-import {clusters,mapFigure} from "./atlas.js?v=20730cd85635";
-import {startGame} from "./game.js?v=b98e2f93c660";
-import {wireTape} from "./ribbon.js?v=166d800784a8";
-import {startFolio} from "./folio.js?v=cbb62ecc1593";
-import {startCompare} from "./compare.js?v=3dd04ab1ef2e";
+import {icon,esc,tag,detail,artwork} from "./design.js?v=6e41d9147e81";
+import {channels,broadcastList,channelCsv} from "./broadcast.js?v=7b42454000fd";
+import {clusters,mapFigure} from "./atlas.js?v=6a07f6c4d42a";
+import {startGame} from "./game.js?v=57648b8f2b00";
+import {wireTape} from "./ribbon.js?v=30a5a28fb622";
+import {startFolio} from "./folio.js?v=486bd1656f7f";
+import {startCompare} from "./compare.js?v=115cd4f33e4a";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
 const rows=model.rows.map(decorate);
+const stations=channels(rows,sources);
 const byId=id=>rows.find(v=>v.id===id);
 const slots=timeSpots(rows);
 const records=new Map(all(".record").map(d=>[d.dataset.id,d]));
@@ -123,7 +125,9 @@ observer?.observe($(".scene"));
 function updateSaved(){
  all('[data-action="save"]').forEach(b=>{
   const on=saved.has(b.dataset.id);
-  b.innerHTML=icon("bookmark",15)+(on?"저장됨":"저장");
+  const label=on?"저장됨":"저장";
+  b.innerHTML=icon("bookmark",15)+label;
+  if(b.classList.contains("channel-save"))b.setAttribute("aria-label",displayName(byId(b.dataset.id))+" "+label);
   b.setAttribute("aria-pressed",on);
  });
  $("#saved-count").textContent=saved.size;
@@ -135,28 +139,34 @@ function filteredUrl(){
  for(const [k,v] of Object.entries(state()))if(v)params.set(k,v);
  if(group)params.set("place",group);
  if(saveOnly||picked)params.set("pick",shown.map(v=>v.id).join(","));
- return edition.url+"#"+(mode==="time"?"board":"map")+(params.size?"?"+params:"");
+ return edition.url+"#"+(mode==="time"?"board":mode)+(params.size?"?"+params:"");
 }
 let picked=null;
 function refresh(){
  const filters=state();
- const filtered=rows.filter(v=>(!picked||picked.includes(v.id))&&(!saveOnly||saved.has(v.id))&&matches(v,filters));
+ const airing=mode==="broadcast";
+ const filtered=rows.filter(v=>(!airing||stations.has(v.id))&&(!picked||picked.includes(v.id))&&(!saveOnly||saved.has(v.id))&&matches(v,filters));
  const g=clusters.find(g=>g.id===group);
  if(!g||!filtered.some(v=>g.ids.includes(v.id))||mode!=="map")group="";
  shown=group?filtered.filter(v=>g.ids.includes(v.id)):filtered;
  const on=new Set(shown.map(v=>v.id));
  for(const [id,el] of records){el.hidden=!on.has(id);}
  const mapped=mode==="map";
- $("#boardTitle").textContent=mapped?"전국 지도":"전국 시간표";
+ $("#boardTitle").textContent=mapped?"전국 지도":airing?"중계 원문":"전국 시간표";
+ $("#records").hidden=airing&&!!shown.length;
+ $("#air-list").hidden=!airing;
+ $("#air-list").innerHTML=airing?broadcastList(shown,stations,edition):"";
+ $("#csv").innerHTML=icon("download",16)+(airing?"중계 CSV":"시간표 CSV");
  $("#board").classList.toggle("mapped",mapped);
+ $("#board").classList.toggle("airing",airing);
  $("#map").hidden=!mapped;
  if(mapped)$("#map").innerHTML=mapFigure(filtered,group);
  all("button[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===mode));
  const changed=!!(group||saveOnly||picked||Object.values(filters).some(Boolean));
- $("#count").textContent=(group?g.name+" ":changed?"선택 ":"전체 ")+shown.length+"건"+(picked?" · 공유 목록":"");
+ $("#count").textContent=(group?g.name+" ":changed?"선택 ":airing?"중계 ":"전체 ")+shown.length+"건"+(picked?" · 공유 목록":"");
  $("#reset").hidden=!changed;
  $("#empty").hidden=shown.length>0;
- $("#empty-help").textContent=saveOnly&&!saved.size?"학교 이름을 누른 뒤 ‘저장’을 누르면 여기에 모아 볼 수 있습니다.":"검색어를 짧게 입력하거나 필터를 초기화해 보세요.";
+ $("#empty-help").textContent=saveOnly&&!saved.size?"학교 이름을 누른 뒤 ‘저장’을 누르면 여기에 모아 볼 수 있습니다.":airing?"해당 조건의 중계 원문을 찾지 못했습니다. 시간표나 지도에서 전체 공고를 볼 수 있습니다.":"검색어를 짧게 입력하거나 필터를 초기화해 보세요.";
  $("#calendar").disabled=$("#csv").disabled=$("#print").disabled=$("#permalink").disabled=!shown.length;
  updateSaved();
 }
@@ -229,7 +239,7 @@ async function copy(text){
 }
 $("#permalink").onclick=()=>copy(filteredUrl());
 wireEdition(edition,()=>ledger.location()||tape.location()||motions.location()||
-  (location.hash.startsWith("#map")||location.hash.startsWith("#board")?
+  (mode==="broadcast"||location.hash.startsWith("#map")||location.hash.startsWith("#board")?
    new URL(filteredUrl()).hash:"#report"));
 document.addEventListener("click",e=>{
  const el=e.target.closest("a,button");if(!el)return;
@@ -273,7 +283,8 @@ document.addEventListener("click",e=>{
  }
  if(action==="save"){
    if(saved.has(id))saved.delete(id);else saved.add(id);
-   refresh();
+   if(saveOnly)refresh();else updateSaved();
+   if(!el.isConnected&&el.classList.contains("channel-save"))$("#saved").focus({preventScroll:true});
    const success=storage.set("saved",[...saved]);
    notify(success?(saved.has(id)?"이 브라우저에 저장했습니다.":"저장을 해제했습니다."):"현재 화면에서만 저장됩니다.");
  }
@@ -288,6 +299,7 @@ $("#calendar").onclick=()=>{stop();tape.stop();openCalendar(shown);};
 $("#print").onclick=()=>{document.documentElement.classList.remove("printing-folio");window.print();};
 const cell=value=>'"'+String(value??"").replaceAll('"','""')+'"';
 $("#csv").onclick=()=>{
+ if(mode==="broadcast")return writeCsv(channelCsv(shown,stations,edition),"campus-broadcasts-20261228");
  const cols=["대학","캠퍼스","지역","소집일","공고 시각","시각 구분","장소","개회 기준","확인 단계","최근 출석 등","출석 시점 또는 보도 시점","인원 구분","공고·보도상 안건 요약","주요 안건","투표 수","찬성","반대","기권","무효","비고","확인 기준 KST","원문"];
  const lines=[cols,...shown.map(v=>{
    const main=mainEvent(v),vote=main?.vote;
@@ -314,7 +326,7 @@ function syncLocation(initial=false){
  panelParent=null;
  if(restore||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash,new URLSearchParams(query))||ledger.visit(hash,new URLSearchParams(query))||motions.visit(hash,new URLSearchParams(query)))return;
  if(hash==="colleges"){openColleges();return;}
- if(hash==="board"||hash==="map"){
+ if(hash==="board"||hash==="map"||hash==="broadcast"){
   const params=new URLSearchParams(query);
   reset(false);
   for(const k of fields){
@@ -322,11 +334,12 @@ function syncLocation(initial=false){
    if(k==="q")el.value=v.slice(0,72);else if(Array.from(el.options).some(o=>o.value===v))el.value=v;
   }
   if(params.has("pick"))picked=params.get("pick").split(",").filter(byId);
-  mode=hash==="map"?"map":"time";group=params.get("place")||"";
+  mode=hash==="board"?"time":hash;group=params.get("place")||"";
   refresh();requestAnimationFrame(()=>jump("board"));
  }else if(hash.startsWith("row-")&&records.has(hash.slice(4))){
   const record=records.get(hash.slice(4));
-  if(record.hidden)reset();
+  if(mode==="broadcast")mode="time";
+  if(record.hidden||$("#records").hidden||$("#board").classList.contains("airing"))reset();
   record.open=true;requestAnimationFrame(()=>jump(hash));
  }
 }

@@ -3,6 +3,7 @@ import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,p
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const paths={
+  radio:"M9.8 9a3 3 0 1 1 4.4 0 3 3 0 0 1-4.4 0ZM7 3Q3 7 7 12M17 3q4 4 0 9M12 10 7 22m5-12 5 12M9 18h6",
   calendar:"M4 5h16v16H4ZM8 3v5m8-5v5M4 11h16m-11 5h6m-3-3v6",
   page:"M3 4h18v16H3Zm4 4h10M7 12h4v4H7Zm8 0h2m-2 4h2",
   back:"M20 12H4m7 7-7-7 7-7",arrow:"M4 12h16m-7-7 7 7-7 7",

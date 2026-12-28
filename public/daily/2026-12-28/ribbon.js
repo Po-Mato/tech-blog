@@ -1,9 +1,9 @@
-import {mapFrame,regionFor} from "./timeatlas.js?v=1bb8723c5192";
-import {motionSection} from "./motions.js?v=607bbcd273f6";
-import {highlights} from "./changes.js?v=a0af8ab04c37";
-import {logSection} from "./newslog.js?v=bc929b81ef16";
+import {mapFrame,regionFor} from "./timeatlas.js?v=70d8e9a3e680";
+import {motionSection} from "./motions.js?v=fd1d3b11bd22";
+import {highlights} from "./changes.js?v=e54a6c40c139";
+import {logSection} from "./newslog.js?v=6060d72e5760";
 import {displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=a4f192a8cdbd";
-import {icon,esc,sourceList,evidence} from "./design.js?v=0242dd75d3e4";
+import {icon,esc,sourceList,evidence} from "./design.js?v=6e41d9147e81";
 import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=a6da3cfdc861";
 
 // This summary is served in the first HTML. It is usable without JS.
