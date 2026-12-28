@@ -7,7 +7,7 @@ import {wireColleges} from "./college.js?v=62608e7bf4fe";
 import {wireMotions} from "./motions.js?v=c54f86aae7df";
 import {wireLog} from "./newslog.js?v=59cca7d97459";
 import {eventStamp} from "./history.js?v=bfa900c8b778";
-import {model} from "./data.js?v=daec469d7221";
+import {model} from "./data.js?v=57a5c50ca435";
 import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches,csvSource} from "./logic.js?v=6dd08bc76478";
 import {icon,esc,tag,detail,artwork} from "./design.js?v=588b8aa9ad3e";
 import {channels,broadcastList,channelCsv} from "./broadcast.js?v=a8c477733bf5";
@@ -15,7 +15,7 @@ import {clusters,mapFigure,regionName} from "./atlas.js?v=07a53e229028";
 import {startGame} from "./game.js?v=e729a0d35326";
 import {wireTape,wireHeadlines} from "./ribbon.js?v=cffdfd3d7216";
 import {startFolio} from "./folio.js?v=a40b3169b0a7";
-import {startCompare} from "./compare.js?v=bed250b94bb4";
+import {startCompare} from "./compare.js?v=ca1e58c3b1c8";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
