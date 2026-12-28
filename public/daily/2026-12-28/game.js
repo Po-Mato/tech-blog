@@ -1,5 +1,5 @@
-import {icon,sourceList,esc} from "./design.js?v=707a6476bd7f";
-import {displayName} from "./logic.js?v=20b56062a2fc";
+import {icon,sourceList,esc} from "./design.js?v=062596ba4d0d";
+import {displayName} from "./logic.js?v=e10cedc3fe53";
 
 // A puzzle is about reading one specific source. No points depend on a
 // reader's position on an agenda, or on guessing an eventual result.

@@ -1,5 +1,5 @@
-import {nm,people,voteShare} from "./logic.js?v=20b56062a2fc";
-import {esc,icon} from "./design.js?v=707a6476bd7f";
+import {nm,people,voteShare} from "./logic.js?v=e10cedc3fe53";
+import {esc,icon} from "./design.js?v=062596ba4d0d";
 
 // Only the opening headcount changes. The recorded vote always has its own denominator.
 export function attendanceCase(row,forms){

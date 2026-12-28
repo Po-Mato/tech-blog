@@ -1,9 +1,9 @@
 // Printable text and source links for a frozen selection. No query or school
 // is sent to a QR service. Long search strings fall back to the full table.
 import {QrCode} from "./qr.js?v=0e04326549d0";
-import {decision,displayName,eventSource,nm,stages,stamp,voteParts,voteShare,voteBases} from "./logic.js?v=20b56062a2fc";
-import {eventStamp} from "./history.js?v=1dec85fd7677";
-import {esc,privateSource} from "./design.js?v=707a6476bd7f";
+import {decision,displayName,eventSource,nm,stages,stamp,voteParts,voteShare,voteBases} from "./logic.js?v=e10cedc3fe53";
+import {eventStamp} from "./history.js?v=3051820001a2";
+import {esc,privateSource} from "./design.js?v=062596ba4d0d";
 
 export function groupPages(groups,limit=7){
  if(!Number.isSafeInteger(limit)||limit<1)throw RangeError("invalid page limit");
@@ -56,7 +56,7 @@ function motionLine({row,e},sources,rates){
  return `<article class="ballot-slip">
  <div><h3>${esc(displayName(row))}</h3>
  <p>12.${row.day} ${row.time} ${esc(row.label||"소집")}</p>
- <p>${isFollow?"후속·별도":"주요 안건"} <strong>${stages[decision(e)]}</strong></p></div>
+ <p>${e.procedural?"절차 안건":isFollow?"후속·별도":"주요 안건"} <strong>${stages[decision(e)]}</strong></p></div>
  <div><h4>${esc(e.agenda)}</h4>
  <div class="ballot-tally">${tally(e,rates)}</div>
  <div class="ballot-proof"><time>${eventStamp(e)}</time> · ${refs.join(" / ")}</div></div></article>`;

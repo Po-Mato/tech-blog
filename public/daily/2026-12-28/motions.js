@@ -1,17 +1,19 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
-import {decision,secondaryStatus,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,voteBases,nm} from "./logic.js?v=20b56062a2fc";
-import {eventStamp} from "./history.js?v=1dec85fd7677";
-import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=707a6476bd7f";
+import {decision,secondaryStatus,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,voteBases,nm} from "./logic.js?v=e10cedc3fe53";
+import {eventStamp} from "./history.js?v=3051820001a2";
+import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=062596ba4d0d";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
-const category=e=>e.stage==="follow"?"후속·별도 안건":"주요 안건";
+const category=e=>e.procedural?"절차 안건":e.stage==="follow"?"후속·별도 안건":"주요 안건";
 export function resolved(rows){
  return rows.filter(row=>row.events.some(decision)).map(row=>{
    const items=row.events.filter(decision);
    const latest=moment(items.at(-1).date);
-   // A later correction to the first tally must not put it after a delegation.
-   items.sort((a,b)=>Number(a.stage==="follow")-Number(b.stage==="follow"));
+   // Resolutions may be announced or checked out of order. The main
+   // motion can itself come after a vote granting deliberation powers.
+   const ordinal=e=>e.motionNo??(e.stage==="follow"?2:row.agenda?.primary||1);
+   items.sort((a,b)=>ordinal(a)-ordinal(b));
    return {row,items,latest};
  }).sort((a,b)=>b.row.day-a.row.day||b.latest-a.latest||displayName(a.row).localeCompare(displayName(b.row),"ko"));
 }
@@ -60,7 +62,7 @@ export function shareList(groups,sources){
  return groups.flatMap(({row:v,items})=>items.map(e=>{
    const parts=e.vote?voteParts(e.vote):[];
    const name=esc(displayName(v));
-   const title=e.stage==="follow"?"후속·별도":"주요";
+   const title=e.procedural?"절차":e.stage==="follow"?"후속·별도":"주요";
    const text=parts.length?`<span class="rate-strip" aria-hidden="true">${parts.map(p=>`<i class="v-${p.key}" style="width:${p.count/e.vote.total*100}%"></i>`).join("")}</span>
      <span class="rate-values">${parts.map(p=>`<span><span class="rate-label"><i aria-hidden="true" class="v-${p.key}"></i>${esc(p.name)}</span><b>${nm(p.count)}표</b><span>${voteShare(p.count,e.vote.total)}</span></span>`).join("")}</span>`
      :`<span class="rate-unknown">${e.review?"표수 대조 중":"표수 미확인"}</span>`;
@@ -100,7 +102,7 @@ function agendaMap(rows){
    return count?`<a href="#map?type=${type}">${text} ${icon("map",16)}<span class="sr"> 지도 열기</span></a>`:`<span>${text}</span>`;
  }
  return `<div class="js agenda-map">
- <span>28일 주요 안건을 의결한 ${pending+covered}곳 · 나머지 안건</span>
+ <span>28일 소집분 · 주요 안건을 의결한 곳 중 다른 안건도 있는 ${pending+covered}곳</span>
  <div>${link(covered,"covered","결과 확인")}${link(pending,"pending","결과 미확인")}</div>
  <small>공고에 실린 다른 안건 중 결과를 확인하지 못한 게 하나라도 있으면 ‘미확인’에 포함합니다.</small></div>`;
 }
@@ -140,7 +142,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!panel.open||printer||loading)return;
    loading=true;
    try{
-     const mod=await import("./motion-print.js?v=81c410031f33");
+     const mod=await import("./motion-print.js?v=002d43b36fc2");
      printer=mod.printMotions;
    }catch{
      // Keep CSV, links and the interactive list working offline.

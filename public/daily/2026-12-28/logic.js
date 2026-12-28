@@ -10,7 +10,11 @@ export const mainEvent=v=>(v.events||[]).findLast(e=>e.stage!=="note"&&e.stage!=
 // Keep the initial caption on the time axis. Only the revised return goes into result totals.
 export const decision=e=>e?.superseded?null:["passed","rejected"].includes(e?.stage)?e.stage:
   e?.stage==="follow"&&["passed","rejected"].includes(e.outcome)?e.outcome:null;
-export const stageTitle=e=>e.superseded?stages[e.stage]+" · 첫 집계":e.stage==="follow"&&decision(e)?stages[e.stage]+" · "+stages[decision(e)]:stages[e.stage];
+export function stageTitle(e){
+ const name=e.procedural?"절차 안건":stages[e.stage];
+ if(e.superseded)return name+" · 첫 집계";
+ return e.stage==="follow"&&decision(e)?name+" · "+stages[decision(e)]:name;
+}
 export const currentStage=v=>mainEvent(v)?.stage||"call";
 
 // Follow the published agenda, not report order. In a full two-item agenda

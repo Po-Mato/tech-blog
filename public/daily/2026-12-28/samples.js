@@ -1,8 +1,8 @@
 // A plotted measurement must have one known basis, a time of collection and
 // an unambiguous value. Keep screens and news reports on the record as text.
-import {moment,nm,people,sig,stamp,countLabel,stageTitle,displayName,eventSource,csvSource} from "./logic.js?v=20b56062a2fc";
-import {eventStamp} from "./history.js?v=1dec85fd7677";
-import {icon,esc,narrative,sourceList} from "./design.js?v=707a6476bd7f";
+import {moment,nm,people,sig,stamp,countLabel,stageTitle,displayName,eventSource,csvSource} from "./logic.js?v=e10cedc3fe53";
+import {eventStamp} from "./history.js?v=3051820001a2";
+import {icon,esc,narrative,sourceList} from "./design.js?v=062596ba4d0d";
 
 const allow=new Set(["재석","출석","참석","입회","현장","참여","입장"]);
 const basis=e=>e.basis||"출석";
