@@ -1,6 +1,10 @@
 /* Nine snapshots of the same issue, printed on paper around a night dial. */
 #night{margin:16px 0 18px;--night:#122739;--line:#cfc8b9;--light:#fff4db;--mint:#85d9c7}
-#night>summary{display:flex;align-items:center;gap:14px;background:linear-gradient(95deg,#102236 23%,#11243bb8 68%,#102238ef),url("./art/night-sm.webp") 70% 46%/cover;color:#fffbf1;min-height:66px;padding:12px 22px;border-radius:4px}
+#night>summary{display:flex;align-items:center;gap:14px;position:relative;isolation:isolate;background:var(--night);color:#fffbf1;min-height:66px;padding:12px 22px;border-radius:4px}
+#night>summary:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(95deg,#102236 23%,#11243bb8 68%,#102238ef)}
+.night-backdrop{position:absolute;inset:0;z-index:-2;border-radius:inherit;overflow:hidden;pointer-events:none}
+.night-backdrop img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 73%}
+#night>summary .night-backdrop img{object-position:70% 46%}
 #night[open]>summary{border-radius:4px 4px 0 0}
 #night[open]>summary>svg{transform:rotate(180deg)}
 #night h3{font:800 21px/1.45 var(--serif);letter-spacing:-.043em}
@@ -43,7 +47,7 @@
 .night-tabs button[aria-pressed=false]:hover{background:#254663;text-decoration:underline;text-underline-offset:4px}
 .night-tabs button:focus-visible{outline:3px solid currentColor;outline-offset:-5px}
 #night [data-scene=clock] .night-reading,#night [data-scene=ratio] .night-reading,#night [data-scene=slate] .night-reading{flex-direction:row-reverse;gap:clamp(18px,2.5vw,35px);text-align:left}
-#night [data-scene=clock]:before{background:linear-gradient(105deg,#061c3ccc 5%,#19304cec 62%,#0e243aeb),url("./art/night-sm.webp") center 73%/cover;opacity:1}
+#night [data-scene=clock]:before{background:linear-gradient(105deg,#061c3ccc 5%,#19304cec 62%,#0e243aeb);border-radius:inherit;opacity:1}
 .night-clock{color:var(--gold);width:36%;max-width:142px;flex:none;filter:drop-shadow(0 0 7px #ffc06c3a)}
 .night-scale,.night-stripe{position:relative;width:100%;max-width:354px;height:12px;background:#4a637a;border-radius:1px}
 .night-stripe{margin-top:4px;display:flex;height:16px}

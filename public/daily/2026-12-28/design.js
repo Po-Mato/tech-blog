@@ -30,11 +30,23 @@ export const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox
 export const tower=`<svg viewBox="0 0 40 46" width="31" height="37" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 43h34M7 43V16m26 0v27M3 16 20 5l17 11ZM20 5V1M6 34h28M12 39v4m8-4v4m8-4v4"/><circle cx="20" cy="25" r="6.5"/><path d="M20 21v4l3 1.5" stroke-width="1.85"/></svg>`;
 // The panorama fills a wide artboard on mobile, but only its center-right
 // portion is visible. Keep high-DPR phones on the smaller copy for all scenes.
-export function artwork(period,initial=false){
+// Use identical candidates in the cover and the book so the selected file
+// can be shared, including on high-density desktops and after a resize.
+const smallScreen="(max-width: 900px)";
+const coverWidth="(min-width: 1652px) 1651px, 100vw";
+const candidates=src=>`${src}-sm.webp 1200w, ${src}.webp 1983w`;
+export function coverPreload(){
+ const src="./art/night";
+ return `<link rel="preload" as="image" fetchpriority="high" media="${smallScreen}" href="${src}-sm.webp">
+<link rel="preload" as="image" fetchpriority="high" media="not all and ${smallScreen}" imagesrcset="${candidates(src)}" imagesizes="${coverWidth}">`;
+}
+function sceneImage(period,attributes,options){
  if(!["night","day","dusk"].includes(period))throw Error("unknown period");
  const src=`./art/${period}`;
- return `<picture class="painting" data-paint="${period}"><source media="(max-width: 900px)" srcset="${src}-sm.webp"><img src="${src}.webp" srcset="${src}-sm.webp 1200w, ${src}.webp 1983w" sizes="(min-width: 1652px) 1651px, 100vw" alt="" width="1983" height="793"${initial?' fetchpriority="high"':""}></picture>`;
+ return `<picture ${attributes}><source media="${smallScreen}" srcset="${src}-sm.webp"><img src="${src}.webp" srcset="${candidates(src)}" sizes="${coverWidth}" alt="" width="1983" height="793"${options}></picture>`;
 }
+export const artwork=(period,initial=false)=>sceneImage(period,`class="painting" data-paint="${period}"`,initial?' fetchpriority="high"':"");
+export const nightBackdrop=()=>sceneImage("night",'class="night-backdrop" aria-hidden="true"',' loading="lazy" decoding="async"');
 export function dial(at){
  const [h,m]=clockPose(at);
  const ticks=Array.from({length:60},(_,n)=>`<path transform="rotate(${n*6})" d="M0 -56v${n%5?3:9}" stroke-width="${n%5?1.4:3.4}"/>`).join("");
@@ -55,7 +67,7 @@ export function sourceList(ids,sources,e){
  return `<ul class="refs">${[...new Set(ids)].map(id=>{
    const s=eventSource(sources,id,e);
    if(s.privateAt)return `<li>${privateSource(s)}</li>`;
-   return `<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}"><strong>${esc(s.by)}</strong> <span>${esc(s.title)}${s.date?" · "+sig(s.date)+(s.kind==="stream"?" 화면 확인":""):""}</span> ${icon("out",14)}<span class="sr"> (새 창)</span></a></li>`;
+   return `<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}"><strong>${esc(s.by)}</strong> <span>${esc(s.title)}${s.date?" · "+sig(s.date)+(s.kind==="stream"?" 화면 확인":""):""}</span><span class="sr"> (새 창)</span></a></li>`;
  }).join("")}</ul>`;
 }
 export function ballots(vote){

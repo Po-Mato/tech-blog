@@ -1,5 +1,5 @@
 import {displayName,search,mainEvent,decision,stamp} from "./logic.js?v=e10cedc3fe53";
-import {esc,icon,tag,locationOf} from "./design.js?v=062596ba4d0d";
+import {esc,icon,tag,locationOf} from "./design.js?v=9bf115e7c461";
 import {eventStamp} from "./history.js?v=3051820001a2";
 
 // The quick list and the board must return the same campuses. Keep explicit

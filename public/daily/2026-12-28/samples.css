@@ -65,9 +65,8 @@
 .trace-notes{color:var(--accent);font-weight:700;font-size:14px;margin:7px 0 8px}
 #trace-source .refs{margin:11px 0;border-top:1px solid var(--rule)}
 #trace-source .refs a{display:block;position:relative;min-height:39px;padding:9px 24px 5px 0;line-height:1.56}
-#trace-source .refs svg{position:absolute;right:0;top:12px}
+#trace-source .refs a:after{position:absolute;right:0;top:12px}
 #trace-source .refs a strong{display:inline;margin-right:4px}
-#trace-source .refs a svg{vertical-align:middle}
 #trace-detail{background:transparent;color:var(--teal)}
 #trace-table{border-top:1px solid var(--rule);font-size:14px}
 #trace-table summary{min-height:44px;font-size:15px;font-weight:750;color:var(--teal);list-style:none}

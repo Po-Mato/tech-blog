@@ -161,6 +161,10 @@ dd{font-weight:650}
 .refs a{justify-content:start;gap:7px;min-height:29px;font-size:14px}
 .refs a strong{color:#264f71;min-width:fit-content}
 .refs a span{overflow-wrap:anywhere}
+/* There can be over a thousand citations on the static page. The arrow is
+   decorative. Keep the explicit screen reader notice in each link. */
+.refs a:after{content:"";flex:none;width:14px;height:14px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 18 18 6M6 6h12v12' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(forced-colors:active){.refs a:after{background:LinkText;forced-color-adjust:none}}
 .chronicle article{border-left:2px solid #bea27e;padding:0 0 17px 20px;margin-left:4px;position:relative;font-size:15px}
 .chronicle article:last-child{padding-bottom:0}
 .chronicle article:before{content:"";position:absolute;top:8px;left:-6px;width:10px;height:10px;background:#8d4733;border-radius:50%}

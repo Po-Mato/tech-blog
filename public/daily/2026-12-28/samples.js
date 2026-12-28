@@ -2,7 +2,7 @@
 // an unambiguous value. Keep screens and news reports on the record as text.
 import {moment,nm,people,sig,stamp,countLabel,stageTitle,displayName,eventSource,csvSource} from "./logic.js?v=e10cedc3fe53";
 import {eventStamp} from "./history.js?v=3051820001a2";
-import {icon,esc,narrative,sourceList} from "./design.js?v=062596ba4d0d";
+import {icon,esc,narrative,sourceList} from "./design.js?v=9bf115e7c461";
 
 const allow=new Set(["재석","출석","참석","입회","현장","참여","입장"]);
 const basis=e=>e.basis||"출석";
@@ -181,7 +181,7 @@ export function wireTrace(model,{jump,copy,interrupt,writeCsv}){
   return traceHash(active.item,active.group.points[active.index],active.fixed);
  }
  function select(k){
-  const {item,group}=active;
+  const {group}=active;
   const last=group.points.length-1;
   const index=active.index=Math.min(last,Math.max(0,k));
   const p=group.points[index],e=p.e;

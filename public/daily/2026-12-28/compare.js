@@ -1,5 +1,5 @@
 import {displayName,people,calc,quorum,ruleText,nm} from "./logic.js?v=e10cedc3fe53";
-import {esc,icon,privateSource} from "./design.js?v=062596ba4d0d";
+import {esc,icon,privateSource} from "./design.js?v=9bf115e7c461";
 
 export function startCompare(list,jump){
  const $=sel=>document.querySelector(sel);
