@@ -57,17 +57,40 @@ export function motionSection({rows,sources,edition}){
  <select id="motion-day" aria-label="의결표의 소집일"><option value="">모든 소집일</option><option value="28">28일 소집</option><option value="27">27일 소집</option></select>
  <select id="motion-kind" aria-label="의결표의 안건 구분">${Object.entries(modes).map(([k,label])=>`<option value="${k}">${label}</option>`).join("")}</select></div>
  <div class="motion-tools js"><span id="motion-n" role="status"></span>
- <button id="motion-link">${icon("link",15)}의결표 링크</button><button id="motion-file" aria-label="선택한 의결표 CSV 받기">${icon("download",15)}CSV</button></div>
+ <button id="motion-link">${icon("link",15)}의결표 링크</button><button id="motion-file" aria-label="선택한 의결표 CSV 받기">${icon("download",15)}CSV</button>
+ <button id="motion-print" aria-label="선택한 의결표 A4 인쇄" disabled>${icon("print",15)}A4 인쇄</button></div>
  <div id="motion-list">${groups.map(g=>report(g,sources)).join("")}</div>
  <div id="motion-none" hidden><p>조건에 맞는 의결 기록이 없습니다.</p><button id="motion-reset" class="outline">전체 안건 보기</button></div>
  <p class="motion-end">27일 소집 후 자정을 넘긴 의왕의 의결은 28일 소집 건수에서 뺐습니다. 표수 미확인은 결과만 확인된 경우입니다. 자료가 다를 때는 채택한 수치의 근거를 안건 아래에 적었습니다. 내역을 가리기 어려운 경우에는 표수 계산을 보류합니다. CSV의 빈칸은 미확인, 0은 해당 표가 없다고 확인된 경우입니다.</p>
  <div class="reel-lower js"><button id="motion-hide">의결표 접기 ${icon("top",15)}</button></div></div>
  </details>`;
 }
-export function wireMotions(model,{copy,writeCsv,jump,interrupt}){
+export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
  const $=q=>document.querySelector(q);
  const panel=$("#results"),q=$("#motion-q"),day=$("#motion-day"),kind=$("#motion-kind");
  const all=resolved(model.rows);
+ const print=$("#motion-print");
+ let printer,loading=false;
+ async function prepare(){
+   if(!panel.open||printer||loading)return;
+   loading=true;
+   try{
+     const mod=await import("./motion-print.js?v=69f1bdc68bf2");
+     printer=mod.printMotions;
+   }catch{
+     // Keep CSV, links and the interactive list working offline.
+   }finally{
+     loading=false;
+     print.disabled=!hits.length;
+   }
+ }
+ panel.addEventListener("toggle",prepare);
+ print.onclick=async()=>{
+   if(!printer)await prepare();
+   if(!printer){toast("인쇄 파일을 불러오지 못했습니다. 연결을 확인해 주세요.");return;}
+   if(!hits.length||!panel.open)return;
+   try{printer(hits,model,route());}catch{toast("인쇄 창을 열지 못했습니다. CSV로도 저장할 수 있습니다.");}
+ };
  let hits=all;
  const cards=[...panel.querySelectorAll("article")];
  function route(){
@@ -87,6 +110,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt}){
   $("#motion-n").textContent="총회 "+hits.length+"건 · 의결 "+count(hits)+"건";
   $("#motion-none").hidden=!!hits.length;
   $("#motion-file").disabled=!hits.length;
+  print.disabled=!hits.length||loading;
  }
  function select(params){
   const date=params.get("day"),view=params.get("kind");
@@ -108,7 +132,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt}){
  $("#motion-file").onclick=()=>writeCsv(motionCsv(hits,model),"campus-motions-20261228");
  $("#motion-reset").onclick=()=>{select(new URLSearchParams());jump("results");q.focus({preventScroll:true});};
  $("#motion-hide").onclick=()=>{clearLink();panel.open=false;jump("results");panel.querySelector("summary").focus({preventScroll:true});};
- render();
+ render();void prepare();
  return {
   location:()=>panel.open?route():"",
   hide(){if(panel.open){clearLink();panel.open=false;}},

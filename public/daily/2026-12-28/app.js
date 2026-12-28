@@ -3,18 +3,18 @@ import {wireSwitch} from "./exchange.js?v=aa44a788dd72";
 import {wireEdition} from "./edition.js?v=b855eb9ca345";
 import {wireCalendar} from "./calendar.js?v=ecd1937c022d";
 import {wireColleges} from "./college.js?v=f1b6e0b7f4de";
-import {wireMotions} from "./motions.js?v=38a000c088e5";
+import {wireMotions} from "./motions.js?v=cf093cefc874";
 import {wireLog} from "./newslog.js?v=85f22553f724";
 import {eventStamp} from "./history.js?v=e2f4cddc1988";
-import {model} from "./data.js?v=9e63450c1474";
+import {model} from "./data.js?v=93ae9dbf5001";
 import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=80efdff49124";
 import {icon,esc,tag,detail,artwork} from "./design.js?v=70f4f67bb93b";
 import {channels,broadcastList,channelCsv} from "./broadcast.js?v=b52b4ed1df2a";
 import {clusters,mapFigure,regionName} from "./atlas.js?v=6803b5de72a8";
 import {startGame} from "./game.js?v=192327f947d4";
-import {wireTape,wireHeadlines} from "./ribbon.js?v=fd20ca4864c4";
+import {wireTape,wireHeadlines} from "./ribbon.js?v=853f9ad31e6b";
 import {startFolio} from "./folio.js?v=25dd5a92d28e";
-import {startCompare} from "./compare.js?v=e31b7ce78d19";
+import {startCompare} from "./compare.js?v=bde43de4ea38";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
@@ -44,7 +44,7 @@ const folio=startFolio(model,{jump,show,copy,getSaved:()=>[...saved],getVisible:
 const sheet=wireSheet(model,{jump,copy,interrupt:()=>{stop();tape.hide();ledger.hide();motions.hide();}});
 const tape=wireTape(model,{jump,copy,interrupt:()=>{stop();sheet.hide();ledger.hide();motions.hide();}});
 const ledger=wireLog(model,{jump,copy,writeCsv,interrupt:()=>{stop();sheet.hide();tape.hide();motions.hide();}});
-const motions=wireMotions(model,{jump,copy,writeCsv,interrupt:()=>{stop();sheet.hide();tape.hide();ledger.hide();}});
+const motions=wireMotions(model,{jump,copy,writeCsv,toast,interrupt:()=>{stop();sheet.hide();tape.hide();ledger.hide();}});
 const exchange=wireSwitch(model,{storage,jump,copy,notify:message=>notify(message),interrupt(){stop();tape.stop();}});
 function toast(message){
  clearTimeout(notice);
@@ -330,7 +330,7 @@ $("#forget").onclick=()=>{
 };
 const openCalendar=wireCalendar(edition,download);
 $("#calendar").onclick=()=>{stop();tape.stop();openCalendar(shown);};
-$("#print").onclick=()=>{document.documentElement.classList.remove("printing-folio");window.print();};
+$("#print").onclick=()=>{document.documentElement.classList.remove("printing-folio","printing-motions","printing-sheet");window.print();};
 const cell=value=>'"'+String(value??"").replaceAll('"','""')+'"';
 $("#csv").onclick=()=>{
  if(mode==="broadcast")return writeCsv(channelCsv(shown,stations,edition),"campus-broadcasts-20261228");
