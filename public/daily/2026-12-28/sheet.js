@@ -1,7 +1,7 @@
 // The horizontal axis is a sequence of dated observations. Neither the
 // space between them nor the width of a mark measures attendance or duration.
 import {displayName,groupFor,groupLabels,mainEvent,moment,stamp,stageTitle} from "./logic.js?v=ceab06f14ba5";
-import {icon,esc} from "./design.js?v=755730e2cea5";
+import {icon,esc} from "./design.js?v=a357ef339b67";
 import {eventStamp} from "./history.js?v=1ee94eb96807";
 
 export const sheetOrders={time:"공고 시각순",area:"지역순",stage:"단계별"};

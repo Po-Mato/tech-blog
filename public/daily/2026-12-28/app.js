@@ -1,20 +1,20 @@
-import {wireSheet} from "./sheet.js?v=a9f65e718ef0";
-import {wireSwitch} from "./exchange.js?v=9fee1de255fc";
+import {wireSheet} from "./sheet.js?v=c9a28289d2bd";
+import {wireSwitch} from "./exchange.js?v=41e61bd99abf";
 import {wireEdition} from "./edition.js?v=225bddafe610";
 import {wireCalendar} from "./calendar.js?v=c2e757501b2f";
-import {wireColleges} from "./college.js?v=377d3143a3b4";
-import {wireMotions} from "./motions.js?v=165814305f3a";
-import {wireLog} from "./newslog.js?v=f8245d16b81a";
+import {wireColleges} from "./college.js?v=83c474029c80";
+import {wireMotions} from "./motions.js?v=2ad0cfc4d939";
+import {wireLog} from "./newslog.js?v=2f37a3b545a8";
 import {eventStamp} from "./history.js?v=1ee94eb96807";
-import {model} from "./data.js?v=53a6b39db4a1";
+import {model} from "./data.js?v=5f277549eeea";
 import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=ceab06f14ba5";
-import {icon,esc,tag,detail,artwork} from "./design.js?v=755730e2cea5";
-import {channels,broadcastList,channelCsv} from "./broadcast.js?v=e1cea8d41a34";
-import {clusters,mapFigure,regionName} from "./atlas.js?v=114e3523bb5f";
-import {startGame} from "./game.js?v=a4a36349d5c7";
-import {wireTape} from "./ribbon.js?v=5922308b0c28";
-import {startFolio} from "./folio.js?v=f8c2e4a95b1d";
-import {startCompare} from "./compare.js?v=7476cee050bc";
+import {icon,esc,tag,detail,artwork} from "./design.js?v=a357ef339b67";
+import {channels,broadcastList,channelCsv} from "./broadcast.js?v=e7bcbabae293";
+import {clusters,mapFigure,regionName} from "./atlas.js?v=e4424338e44a";
+import {startGame} from "./game.js?v=de3cd99833f4";
+import {wireTape} from "./ribbon.js?v=9913a6c08d6a";
+import {startFolio} from "./folio.js?v=a3f529023057";
+import {startCompare} from "./compare.js?v=5adf7374aeaf";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
@@ -275,6 +275,17 @@ document.addEventListener("click",e=>{
   if(dialog.open){panelParent=null;dismiss();history.replaceState(null,"","#paper/"+id);}
   folio.collect((id||"").split(","));
  }
+ if(action==="basis"){
+  const hash="#basis/"+id;
+  if(dialog.open){panelParent=null;dismiss();history.replaceState(null,"",hash);}
+  else if(location.hash!==hash)history.pushState(null,"",hash);
+  goBasis(id);
+ }
+ if(action==="basis-link")copy(edition.url+"#basis/"+id);
+ if(action==="collapse-basis"){
+  $("#basis").open=false;
+  $("#basis summary").focus({preventScroll:true});jump("basis");
+ }
  if(action==="colleges"){
    if(dialog.open){panelParent=null;dismiss();history.replaceState(null,"","#colleges");}
    openColleges();
@@ -319,6 +330,14 @@ function download(blob,name){
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
+function goBasis(id){
+ const panel=$("#basis"),card=id&&byId(id)?.disputed&&document.getElementById("basis-"+id);
+ panel.open=true;
+ requestAnimationFrame(()=>{
+   (card||panel).scrollIntoView({block:"start"});
+   (card||panel.querySelector("summary")).focus({preventScroll:true});
+ });
+}
 function syncLocation(initial=false){
  if($("#calendar-file").open)$("#calendar-file").close();
  const [hash,query=""]=location.hash.slice(1).split("?",2);
@@ -327,6 +346,7 @@ function syncLocation(initial=false){
  const restore=!initial&&panelParent===location.hash;
  panelParent=null;
  if(restore||sheet.visit(hash,new URLSearchParams(query))||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash,new URLSearchParams(query))||ledger.visit(hash,new URLSearchParams(query))||motions.visit(hash,new URLSearchParams(query)))return;
+ if(hash==="basis"||hash.startsWith("basis/")){goBasis(hash.slice(6));return;}
  if(hash==="colleges"){openColleges();return;}
  if(hash==="board"||hash==="map"||hash==="broadcast"){
   const params=new URLSearchParams(query);

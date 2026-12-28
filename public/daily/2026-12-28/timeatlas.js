@@ -1,10 +1,10 @@
 // This view always slices the 41 Dec 28 calls. The national clock advances
 // even when replay is following one school. No percentage of attendance is
 // encoded by the size or fill of a marker.
-import {clusters,regionalPlot,regionName} from "./atlas.js?v=114e3523bb5f";
+import {clusters,regionalPlot,regionName} from "./atlas.js?v=e4424338e44a";
 import {bands,bandNames,eventStamp} from "./history.js?v=1ee94eb96807";
 import {displayName,sig,mainEvent,countLabel} from "./logic.js?v=ceab06f14ba5";
-import {esc,icon} from "./design.js?v=755730e2cea5";
+import {esc,icon} from "./design.js?v=a357ef339b67";
 
 export function timeSlices(list){
  return bands.map(id=>({id,label:bandNames[id],n:list.filter(v=>v.band===id).length})).filter(part=>part.n);

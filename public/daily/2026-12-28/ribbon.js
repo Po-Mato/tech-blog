@@ -1,9 +1,9 @@
-import {mapFrame,regionFor} from "./timeatlas.js?v=66fb19d72053";
-import {motionSection} from "./motions.js?v=165814305f3a";
-import {highlights} from "./changes.js?v=37777d7003ad";
-import {logSection} from "./newslog.js?v=f8245d16b81a";
+import {mapFrame,regionFor} from "./timeatlas.js?v=cf645d67a4b0";
+import {motionSection} from "./motions.js?v=2ad0cfc4d939";
+import {highlights} from "./changes.js?v=8fad5a36afe6";
+import {logSection} from "./newslog.js?v=2f37a3b545a8";
 import {groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=ceab06f14ba5";
-import {icon,esc,sourceList,evidence} from "./design.js?v=755730e2cea5";
+import {icon,esc,sourceList,evidence} from "./design.js?v=a357ef339b67";
 import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=1ee94eb96807";
 
 export function stageLinks(counts){

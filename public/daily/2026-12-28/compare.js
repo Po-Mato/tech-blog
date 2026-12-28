@@ -1,5 +1,5 @@
 import {displayName,people,calc,quorum,ruleText,nm} from "./logic.js?v=ceab06f14ba5";
-import {esc,icon} from "./design.js?v=755730e2cea5";
+import {esc,icon} from "./design.js?v=a357ef339b67";
 
 export function startCompare(list,jump){
  const $=sel=>document.querySelector(sel);
@@ -39,6 +39,7 @@ export function startCompare(list,jump){
    ${v.voteFloor?`<div><dt>의결 출석</dt><dd>${people(v.voteFloor)}</dd></div>`:""}
    <div><dt>찬성 요건</dt><dd>${v.consult?"의견 수렴":ruleText(v)}</dd></div></dl>
    <div class="toolrow">${thresholds.map(t=>`<button data-n="${t}">${people(t)} 대입</button>`).join("")}
+   ${v.disputed?`<button data-action="basis" data-id="${v.id}">출처별 숫자 ${icon("down",14)}</button>`:""}
    ${v.colleges?`<button data-colleges>단과대별 실험 ${icon("down",13)}</button>`:""}<button data-action="open" data-id="${v.id}">공고 ${icon("out",13)}</button></div>`};
  }
  function update(){
@@ -79,4 +80,64 @@ export function startCompare(list,jump){
    if(!ids.includes(id)){ids[step]=id;step=1-step;build();}
    jump("compare");
  };
+}
+
+// Values are transcribed separately so a corrected caption never silently
+// replaces the numbers a reader saw. These are not inputs to calc().
+export const variants={
+ kwangwoon:["공고와 중계",[
+   [770,"총학생회 공고","재학생 7,693명의 10분의 1 이상","o-kwangwoon0"],
+   [767,"대학 방송","18시 28분 개회 선언 자막","kwuniv"]
+ ]],
+ daegu:["공고와 중계",[
+   [1463,"총학생회 안내","재학생 14,627명의 10분의 1 이상","o-daegu1"],
+   [1433,"학생총회 방송","18시 31분 재석 173명과 함께 표시","dulive"]
+ ]],
+ sku:["같은 공고 안의 차이",[
+   [1600,"총학생회 공고","본문의 개회 인원","o-skuniv0"],
+   [1601,"비율로 계산","재학생 4,801명의 3분의 1을 올림","o-skuniv0"]
+ ]],
+ hufs:["공고와 중계",[
+   [425,"총학생회 공고","정회원 15분의 1 이상","o-hufs-global0"],
+   [430,"외대교육방송","14시 5분에 확인한 자유발언 자막","fbs28"],
+   [431,"외대교육방송","18시 31분에 확인한 정회 이후 자막","fbs28"]
+ ]],
+ mju:["시간에 따라 달라진 자막",[
+   [1042,"명지대 방송","14시 기준 정족수","mbs28"],
+   [1034,"명지대 방송","14시 30분 기준 정족수","mbs28"],
+   [1044,"명지대 방송","16시 기준 정족수","mbs28"],
+   [1044,"뉴스1","17시 기준 정족수","gyn1"]
+ ]],
+ chosun:["공고와 현장 보도",[
+   [1687,"총학생회 안내","개회 정족수","o-chosun1"],
+   [1678,"천지일보","1·8극장 현장 보도","cjcho1526"],
+   [1687,"조선대 방송","16시 13분에 확인한 자막","cueb28"]
+ ]]
+};
+
+export function standardPanel({rows,sources}){
+ const cases=rows.filter(v=>v.day===28&&v.disputed).sort((a,b)=>displayName(a).localeCompare(displayName(b),"ko"));
+ const topic=v=>{
+   const [why,items]=variants[v.id],nums=items.map(([n])=>n);
+   const spread=Math.max(...nums)-Math.min(...nums);
+   const name=esc(displayName(v));
+   const row=([n,from,detail,key])=>{
+     const source=sources[key];
+     return `<li><strong>${people(n)}</strong><div><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer" title="${esc(source.title)}">${esc(from)} ${icon("out",14)}<span class="sr"> ${name} ${people(n)}의 근거 · 새 창</span></a>
+     <span>${esc(detail)}</span></div></li>`;
+   };
+   return `<article id="basis-${v.id}" class="basis-card" tabindex="-1" aria-label="${name} 개회 기준 대조">
+    <div><h3>${name}</h3><span>${people(spread)} 차이</span></div>
+    <p>${esc(why)}</p><ul>${items.map(row).join("")}</ul>
+    <div class="basis-actions"><button data-action="open" data-id="${v.id}">학교 기록 ${icon("out",14)}</button>
+    <button data-action="basis-link" data-id="${v.id}" aria-label="${name} 기준 비교 링크 복사">${icon("link",15)}링크 복사</button></div>
+   </article>`;
+ };
+ return `<details id="basis">
+ <summary><span>개회 기준이 왜 다를까요? <b>${cases.length}곳의 출처 대조</b></span>${icon("down",18)}</summary>
+ <p>한 학교에서도 공고·보도·방송에 나온 숫자가 다를 수 있습니다. 차이는 가장 큰 값과 작은 값의 간격입니다. 각 출처를 눌러 원문을 확인하세요.</p>
+ <p>표기가 엇갈린 곳은 자동 계산을 보류합니다. 개회 선언과 표결은 별도로 확인해 학교 기록에 남깁니다.</p>
+ <div class="basis-matrix">${cases.map(topic).join("")}</div>
+ <button data-action="collapse-basis">대조표 접기 ${icon("top",15)}</button>
+ </details>`;
 }

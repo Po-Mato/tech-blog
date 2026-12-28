@@ -246,3 +246,32 @@ body:has(#calendar-file[open]){overflow:hidden}
  .college-head,.college-row{grid-template-columns:minmax(0,1fr) 72px 72px;gap:8px}
  .college-buttons button{font-size:13px;padding-inline:8px}
 }
+
+/* Side-by-side sources use the same rules and type as the comparison panel. */
+#basis{border-block:1px solid var(--rule);margin-top:24px}
+#basis+#colleges{border-top:none;margin-top:0}
+#basis summary,.basis-card>div,.basis-actions button,.basis-card li a,.basis-jump,#basis>button{display:flex;align-items:center;gap:6px}
+#basis summary,.basis-card>div{justify-content:space-between;gap:10px}
+#basis summary{color:var(--teal);font-weight:700;padding:13px 0}
+#basis summary b{color:var(--ink);padding-left:8px}
+#basis[open] summary svg{transform:rotate(180deg)}
+#basis>p{font-size:14px;color:var(--muted);max-width:80ch}
+#basis summary+p{margin:8px 0 4px}
+.basis-matrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.basis-card{display:flex;flex-direction:column;background:var(--white);border:1px solid var(--rule);padding:18px 18px 8px;border-radius:10px;scroll-margin-top:18px}
+.basis-card:focus{outline:2px solid var(--brick);outline-offset:3px}
+.basis-card>div>span{padding:3px 8px;background:var(--tint);color:var(--accent);border-radius:4px;font-size:13px;font-weight:700;white-space:nowrap}
+.basis-card h3{font:800 20px/1.4 Type,sans-serif}
+.basis-card p,.basis-card li span:not(.sr){font-size:13px;color:var(--muted)}
+.basis-card p{margin:4px 0 12px}
+.basis-card ul{list-style:none;padding:0;margin:0 0 auto}
+.basis-card li{display:grid;grid-template-columns:max(80px,27%) 1fr;gap:8px;border-top:1px dashed var(--rule);padding:9px 0 12px}
+.basis-card li strong{font-size:18px;line-height:1.6;font-weight:750;font-variant-numeric:tabular-nums}
+.basis-card li a{justify-content:flex-start;min-height:30px;font-size:15px;font-weight:700;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.basis-card li span:not(.sr){display:block}
+.basis-actions{border-top:1px solid var(--rule);margin-top:6px}
+.basis-actions button,.basis-jump,#basis>button{min-height:40px;font-size:14px;font-weight:700;color:var(--teal)}
+#basis>button{margin:0 auto 10px}
+.basis-actions button:hover,.basis-jump:hover,#basis>button:hover{text-decoration:underline}
+@media(max-width:1080px){.basis-matrix{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:725px){.basis-matrix{grid-template-columns:minmax(0,1fr)}#basis summary b{padding:0;display:block}.basis-card{padding:14px 14px 5px}}
