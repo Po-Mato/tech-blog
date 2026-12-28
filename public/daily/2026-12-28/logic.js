@@ -47,8 +47,17 @@ export function decorate(row){
 }
 export function search(row,q){
  const terms=row.terms||decorate(row).terms;
+ // The historical name 강릉원주대 contains both city names. Searching either
+ // city's current campus must not leak the other campus's proceedings.
+ const pair=row.id==="gangneung"||row.id==="wonju";
  return q.trim().split(/\s+/).every(s=>{
    const part=clean(s);
+   if(pair){
+    const old=part.replace(/^국립/,"");
+    if(["강릉원주","강릉원주대","ㄱㄹㅇㅈ","ㄱㄹㅇㅈㄷ"].includes(old))return true;
+    const site=old.replace(/^(?:강릉원주대|강원대)/,"").replace(/캠$/,"");
+    if(["강릉","원주","ㄱㄹ","ㅇㅈ"].includes(site))return site===row.campus||site===initials(row.campus);
+   }
    return terms.some(v=>v.includes(part));
  });
 }
