@@ -36,6 +36,7 @@ function marker(p,r){
   const kind=p.link.dataset.view;
   const dot=svgItem("g",{class:"school-dot","data-view":kind,transform:`translate(${p.x} ${p.y})`});
   const sides={
+    opinion:[[-1.15*r,0],[-.58*r,-r],[.58*r,-r],[1.15*r,0],[.58*r,r],[-.58*r,r]],
     unheld:[[-r*1.2,-r*.55],[r*1.2,-r*.55],[r*1.2,r*.55],[-r*1.2,r*.55]],
     opened:[[-r,-r],[r,-r],[r,r],[-r,r]],
     statement:[[-r,-r],[r,-r],[r,r],[-r,r]],

@@ -1,4 +1,4 @@
-import {icon,sourceList,esc} from "./design.js?v=9bf115e7c461";
+import {icon,sourceList,esc} from "./design.js?v=ea6f9e87fbbc";
 import {displayName} from "./logic.js?v=e10cedc3fe53";
 
 // A puzzle is about reading one specific source. No points depend on a

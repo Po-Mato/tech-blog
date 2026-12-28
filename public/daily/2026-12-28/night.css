@@ -53,6 +53,7 @@
 .night-stripe{margin-top:4px;display:flex;height:16px}
 .night-stripe b,.night-scale i,.night-stripe i{height:100%;display:block;background:var(--mint)}
 .night-stripe i{background:var(--gold)}
+.night-stripe em{position:absolute;width:2px;top:-4px;bottom:-4px;background:#fff;box-shadow:0 0 0 1px #14283c}
 .night-caption{display:flex;align-items:center;gap:8px;width:100%;max-width:354px;color:#f5f6f6;font-size:13px;line-height:1.35;margin-top:-5px}
 .night-caption>span:first-child:before,.night-caption>span:nth-child(2):before{display:inline-block;content:"";margin-right:5px;width:9px;height:9px;background:var(--gold)}
 .night-caption>span:nth-child(2):before{background:var(--mint)}

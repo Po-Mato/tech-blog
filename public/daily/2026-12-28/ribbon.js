@@ -1,10 +1,10 @@
-import {traceLaunch} from "./samples.js?v=036be62191e3";
-import {mapFrame,regionFor} from "./timeatlas.js?v=52e1652406fd";
-import {motionSection} from "./motions.js?v=e0b5b1a5e09d";
-import {highlights} from "./changes.js?v=445da476be86";
-import {logSection,confirmed} from "./newslog.js?v=2ad6ebb6f470";
+import {traceLaunch} from "./samples.js?v=b5ca9a833aae";
+import {mapFrame,regionFor} from "./timeatlas.js?v=0d92a01adbce";
+import {motionSection} from "./motions.js?v=0f286b1edc09";
+import {highlights} from "./changes.js?v=2185cd89e987";
+import {logSection,confirmed} from "./newslog.js?v=327cd7ee25b5";
 import {decision,mainEvent,groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=e10cedc3fe53";
-import {icon,esc,sourceList,evidence,narrative} from "./design.js?v=9bf115e7c461";
+import {icon,esc,sourceList,evidence,narrative} from "./design.js?v=ea6f9e87fbbc";
 import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=3051820001a2";
 
 export function stageLinks(counts){
@@ -106,6 +106,14 @@ export function wireHeadlines(rows,saved){
  };
 }
 
+export function otherConclusions(day){
+ const items=day.filter(v=>v.band==="other");
+ if(!items.length)return "";
+ return `<div class="other-ends" role="group" aria-label="그 외 결론의 학교별 기록">${items.map(v=>
+  `<a href="#row-${v.id}" data-action="open" data-id="${v.id}"><b>${stageTitle(mainEvent(v))}</b>${esc(displayName(v))}${icon("arrow",14)}</a>`
+ ).join("")}</div>`;
+}
+
 // This summary is served in the first HTML. It is usable without JS.
 export function newsroom({edition,rows,sources,changes},nightBook=""){
  const frames=compileTape(rows,edition.asOf);
@@ -124,6 +132,7 @@ export function newsroom({edition,rows,sources,changes},nightBook=""){
  <button id="show-tape" aria-controls="reel" aria-expanded="false">${icon("repeat",17)}<span>시간순 다시 보기</span>${icon("down",15)}</button></div>
  </div>
  ${stageLinks(counts)}
+ ${otherConclusions(day)}
  ${frontStrip(rows)}
  ${nightBook}
  <div class="report-extras js"><a class="js" id="show-sheet" aria-controls="sheet" aria-expanded="false" href="#sheet">${icon("page",19)}<b>전국 총회 기록표</b><span>41건을 한 장에 · PNG / A4</span>${icon("next",16)}</a>

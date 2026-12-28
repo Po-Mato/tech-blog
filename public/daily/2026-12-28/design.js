@@ -91,7 +91,7 @@ function agendaRows(v){
  const items=agendaItems(v);
  if(!items.some(item=>item.e))return items.map(item=>`<li>${esc(item.title)}</li>`).join("");
  return items.map(({title,e,outcome,step,index})=>{
-   const result=outcome?stages[outcome]:step?step+" · 결과 미확인":"결과 미확인";
+   const result=outcome?stages[outcome]:e?.stage==="opinion"?"의견 수렴 · 공식 의결 제외":step?step+" · 결과 미확인":v.consult?"의견 집계 미확인":"결과 미확인";
    const evidence=e?`<button type="button" class="js" data-action="agenda" data-index="${index}"><time>${eventStamp(e)}</time> 근거 ${icon("down",14)}</button>`:"";
    return `<li>${esc(title)}<span class="item-step"><b class="${outcome?"voted":"unchecked"}">${esc(result)}</b>${evidence}</span></li>`;
  }).join("");

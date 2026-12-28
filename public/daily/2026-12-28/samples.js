@@ -2,7 +2,7 @@
 // an unambiguous value. Keep screens and news reports on the record as text.
 import {moment,nm,people,sig,stamp,countLabel,stageTitle,displayName,eventSource,csvSource} from "./logic.js?v=e10cedc3fe53";
 import {eventStamp} from "./history.js?v=3051820001a2";
-import {icon,esc,narrative,sourceList} from "./design.js?v=9bf115e7c461";
+import {icon,esc,narrative,sourceList} from "./design.js?v=ea6f9e87fbbc";
 
 const allow=new Set(["재석","출석","참석","입회","현장","참여","입장"]);
 const basis=e=>e.basis||"출석";

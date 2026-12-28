@@ -2,7 +2,7 @@
 // different voters, a different outcome or no breakdown at all.
 import {decision,secondaryStatus,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,voteBases,nm} from "./logic.js?v=e10cedc3fe53";
 import {eventStamp} from "./history.js?v=3051820001a2";
-import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=9bf115e7c461";
+import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=ea6f9e87fbbc";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.procedural?"절차 안건":e.stage==="follow"?"후속·별도 안건":"주요 안건";
@@ -142,7 +142,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!panel.open||printer||loading)return;
    loading=true;
    try{
-     const mod=await import("./motion-print.js?v=1945beed3357");
+     const mod=await import("./motion-print.js?v=0b97de165ba4");
      printer=mod.printMotions;
    }catch{
      // Keep CSV, links and the interactive list working offline.
