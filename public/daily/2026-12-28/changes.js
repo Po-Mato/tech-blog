@@ -1,7 +1,7 @@
 // Readers can compare published snapshots without storing reading activity.
 import {stageTitle,displayName,sig,eventSource} from "./logic.js?v=7f0154c84a4b";
 import {eventStamp} from "./history.js?v=1f40d448bc13";
-import {esc,icon,ballots,narrative,privateSource} from "./design.js?v=dd82f3ddb8ab";
+import {esc,icon,ballots,narrative,privateSource} from "./design.js?v=e315a58ba0ec";
 export const keyFor=stamp=>stamp.replace(" ","-");
 export const cutoff=(changes,key)=>changes.times.slice(0,-1).findIndex(v=>keyFor(v)===key);
 

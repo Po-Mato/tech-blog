@@ -1,6 +1,6 @@
 // Keep references to school broadcasters and on-site press separate from
 // verified meeting events. No embedding, client clock or playback detection.
-import {esc,icon,tag,locationOf} from "./design.js?v=dd82f3ddb8ab";
+import {esc,icon,tag,locationOf} from "./design.js?v=e315a58ba0ec";
 import {displayName,phase,sig,mainEvent,countLabel,eventSource,stageTitle} from "./logic.js?v=7f0154c84a4b";
 import {eventStamp} from "./history.js?v=1f40d448bc13";
 

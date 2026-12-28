@@ -1,9 +1,10 @@
-import {mapFrame,regionFor} from "./timeatlas.js?v=ec944928f48b";
-import {motionSection} from "./motions.js?v=714028b5d1be";
-import {highlights} from "./changes.js?v=8e792a9d5e6b";
-import {logSection,confirmed} from "./newslog.js?v=7539b86d745e";
+import {traceLaunch} from "./samples.js?v=2499b764b738";
+import {mapFrame,regionFor} from "./timeatlas.js?v=39f535a9c73d";
+import {motionSection} from "./motions.js?v=1f10d43d2e3d";
+import {highlights} from "./changes.js?v=810e25655634";
+import {logSection,confirmed} from "./newslog.js?v=66cb0d0e74a5";
 import {decision,mainEvent,groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=7f0154c84a4b";
-import {icon,esc,sourceList,evidence,narrative} from "./design.js?v=dd82f3ddb8ab";
+import {icon,esc,sourceList,evidence,narrative} from "./design.js?v=e315a58ba0ec";
 import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=1f40d448bc13";
 
 export function stageLinks(counts){
@@ -124,7 +125,8 @@ export function newsroom({edition,rows,sources,changes}){
  </div>
  ${stageLinks(counts)}
  ${frontStrip(rows)}
- <a class="js" id="show-sheet" aria-controls="sheet" aria-expanded="false" href="#sheet">${icon("page",19)}<b>전국 총회 기록표</b><span>41건을 한 장에 · PNG / A4</span>${icon("next",16)}</a>
+ <div class="report-extras js"><a class="js" id="show-sheet" aria-controls="sheet" aria-expanded="false" href="#sheet">${icon("page",19)}<b>전국 총회 기록표</b><span>41건을 한 장에 · PNG / A4</span>${icon("next",16)}</a>
+ ${traceLaunch(rows)}</div>
  ${motionSection({edition,rows,sources})}
  ${logSection(edition,changes,rows)}
  <div class="reel js" id="reel" hidden>

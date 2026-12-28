@@ -3,7 +3,7 @@
 import {QrCode} from "./qr.js?v=0e04326549d0";
 import {decision,displayName,eventSource,nm,stages,stamp,voteParts,voteShare} from "./logic.js?v=7f0154c84a4b";
 import {eventStamp} from "./history.js?v=1f40d448bc13";
-import {esc,privateSource} from "./design.js?v=dd82f3ddb8ab";
+import {esc,privateSource} from "./design.js?v=e315a58ba0ec";
 
 export function groupPages(groups,limit=7){
  if(!Number.isSafeInteger(limit)||limit<1)throw RangeError("invalid page limit");

@@ -88,6 +88,7 @@ function agendaNote(v,sources){
 }
 export function detail(v,sources){
  return `<div class="brief">${readout(v,sources)}
+ ${v.day===28&&v.events?.some(e=>e.attendance!=null)?`<button class="js trace-launch" data-action="attendance" data-id="${v.id}">${icon("clock",16)}시각별 인원·근거 보기 ${icon("next",14)}</button>`:""}
  <dl><div><dt>${v.label||"소집 시간"}</dt><dd>12.${v.day} ${v.time}</dd></div>
  <div><dt>캠퍼스 · 장소</dt><dd>${locationOf(v)} · ${esc(v.place)}${v.hybrid?" + 온라인":""}</dd></div>
  <div><dt>개회 기준</dt><dd>${quorum(v)}${v.base?` <small>(${people(v.base)} 중 ${v.ratio}분의 1)</small>`:""}</dd></div>

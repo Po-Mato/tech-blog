@@ -1,5 +1,5 @@
 import {displayName,people,calc,quorum,ruleText,nm} from "./logic.js?v=7f0154c84a4b";
-import {esc,icon,privateSource} from "./design.js?v=dd82f3ddb8ab";
+import {esc,icon,privateSource} from "./design.js?v=e315a58ba0ec";
 
 export function startCompare(list,jump){
  const $=sel=>document.querySelector(sel);
@@ -118,7 +118,8 @@ export const variants={
    [1046,"명지대 방송","19시 30분부터 21시 사이 정족수","mbs28"],
    [1047,"명지대 방송","21시 30분 기준 정족수","mbs28"],
    [1048,"명지대 방송","22시 30분 자막 · 출석의원 932명","mbs28"],
-   [1049,"명지대 방송","23시·23시 30분 자막 · 출석의원 987명에서 1,044명으로 변경","mbs28"]
+   [1049,"명지대 방송","23시·23시 30분 자막 · 출석의원 987명에서 1,044명으로 변경","mbs28"],
+   [1050,"명지대 방송","29일 0시 46분 화면 · 출석의원 1,126명과 현재 의원 1,007명","mbs28"]
  ]],
  chosun:["공고와 현장 보도",[
    [1687,"총학생회 안내","개회 정족수","o-chosun1"],
