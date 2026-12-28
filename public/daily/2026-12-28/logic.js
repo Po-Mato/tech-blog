@@ -1,0 +1,104 @@
+// Browser and build share the same definitions and arithmetic.
+export const stages={
+  call:"소집 공고",entry:"입장 안내",waiting:"출석 확인",opened:"개회 확인",recess:"정회",
+  passed:"가결",rejected:"부결",opinion:"의견 수렴",adjourned:"미개회",deferred:"연기",
+  cancelled:"취소",closed:"종료",follow:"후속 안건",note:"추가 확인",quorum:"정족수 충족"
+};
+export const terminal=["passed","rejected","opinion","adjourned","deferred","cancelled","closed"];
+export function currentStage(v){
+  return (v.events||[]).filter(e=>e.stage!=="note"&&e.stage!=="follow").at(-1)?.stage||"call";
+}
+export const displayName=v=>v.name+(v.campus?" "+v.campus:"");
+export const nm=n=>n==null?"미확인":n.toLocaleString("ko-KR");
+export const people=n=>n==null?"미확인":nm(n)+"명";
+export const mark=v=>v.day===27?"00:45":v.time;
+export const stamp=t=>"12."+t.replace("T"," ").slice(8,16);
+export const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(-2));
+export const moment=s=>Number(s.slice(0,2))*1440+(s.length>2?minutes(s.slice(-5)):0);
+export const sig=s=>s.split(" ").map((q,i)=>i?q:"12."+q).join(" ");
+export const phase=(v,asOf)=>currentStage(v)!=="call"?stages[currentStage(v)]:
+  moment(v.day+" "+v.time)<=moment(stamp(asOf).slice(3))?"결과 미확인":v.label?"입장 예정":"소집 예정";
+export const quorum=v=>v.q!=null?people(v.q)+(v.disputed?" (공고)":""):v.choice|| (v.ratio?"정회원 "+v.ratio+"분의 1":"인원 미확인");
+export const ruleText=v=>v.rule==="major"?"출석 과반수":v.rule==="two"?"출석 3분의 2 이상":"원문 확인";
+export function calc(v,n){
+  if(!Number.isSafeInteger(n)||n<0||n>99999)return null;
+  const outside=v.base!=null&&n>v.base;
+  const hold=outside||!!v.disputed;
+  const need=v.q==null||hold?null:Math.max(0,v.q-n);
+  const floor=v.voteFloor??v.q;
+  const gap=floor==null||hold?null:Math.max(0,floor-n);
+  const minYes=gap!==0?null:v.rule==="major"?Math.floor(n/2)+1:v.rule==="two"?Math.ceil(n*2/3):null;
+  return {need,gap,minYes,outside};
+}
+const consonants="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const clean=s=>s.normalize("NFC").toLowerCase().replaceAll("대학교","대").replaceAll("캠퍼스","").replace(/[^a-z가-힣0-9ㄱ-ㅎ]/g,"");
+const initials=s=>[...s].map(c=>c>="가"&&c<="힣"?consonants[Math.floor((c.charCodeAt(0)-44032)/588)]:c).join("");
+function keywords(v){
+  const fields=[displayName(v),v.name+v.area,v.name+v.city,v.alias||"",v.aka||"",v.place,v.area+" "+v.city,v.name+v.campus+"캠",v.campus+"캠"];
+  if(v.campus==="삼척·도계")fields.push("강원대 도계","강원대학교 삼척");
+  if(v.id==="hufs")fields.push("한국외국어대 글로벌","외대 글캠","외대 글로벌");
+  if(v.id==="kaist")fields.push("카이스트","한국과학기술대");
+  if(v.name.startsWith("국립"))fields.push(v.name.slice(2)+v.campus);
+  return fields.map(clean).filter(Boolean);
+}
+export function decorate(row){
+ const terms=keywords(row);
+ return {...row,terms:terms.concat(terms.map(initials))};
+}
+export function search(row,q){
+ const terms=row.terms||decorate(row).terms;
+ return q.trim().split(/\s+/).every(s=>{
+   const part=clean(s);
+   return terms.some(v=>v.includes(part));
+ });
+}
+export function matches(v,{q="",slot="",area="",type=""}={}){
+ if(slot&&slot!==mark(v)||area&&area!==v.area)return false;
+ if(type==="day"&&v.day!==28)return false;
+ if(type==="known"&&v.q==null)return false;
+ if(type==="joint"&&!v.hybrid)return false;
+ if(type==="end"&&!terminal.includes(currentStage(v)))return false;
+ if(type==="votes"&&!v.events?.some(e=>e.vote))return false;
+ if(type==="open"&&!["waiting","opened","recess","quorum"].includes(currentStage(v)))return false;
+ if(type==="check"&&currentStage(v)!=="call")return false;
+ return search(v,q);
+}
+export function timeSpots(list){
+ return [...new Set(list.map(mark))].sort().map(at=>({at,rows:list.filter(v=>mark(v)===at)}));
+}
+export function totals(list){
+ const day=list.filter(v=>v.day===28);
+ return {calls:day.length,schools:new Set(day.map(v=>v.school)).size,thresholds:day.filter(v=>v.q!=null).length,
+   decisions:day.filter(v=>["passed","rejected"].includes(currentStage(v))).length,
+   unheld:day.filter(v=>currentStage(v)==="adjourned").length,
+   news:day.filter(v=>currentStage(v)!=="call").length};
+}
+export const voteLabel={yes:"찬성",no:"반대",abstain:"기권",invalid:"무효",other:"그 외",unknown:"세부 미확인"};
+export function voteParts(v){
+ const rows=Object.entries(voteLabel).filter(([key])=>Number.isSafeInteger(v[key])).map(([key,name])=>({key,name,count:v[key]}));
+ const rest=v.total-rows.reduce((n,r)=>n+r.count,0);
+ if(rest>0)rows.push({key:"unknown",name:"세부 미확인",count:rest});
+ return rows;
+}
+export function clockPose(at){
+ const m=minutes(at);
+ return [m*.5%360,m*6%360];
+}
+export function project(v){
+ return {x:236+(v.lon-127.65)*100*Math.cos(35.93*Math.PI/180),y:285+(35.93-v.lat)*100};
+}
+export function scheduleFor(at,n){
+ const list={
+   "00:45":["자정을 넘긴","학생총회","전날 저녁 소집된 국립한국교통대 총회.\\n자정을 넘겨 429명이 표결에 참여했습니다.","의왕의 기록 보기"],
+   "13:00":["오후 한 시,","여덟 곳의 공고","강릉에서 무안까지. 같은 시각 소집된\\n여덟 곳의 공고를 나란히 살펴보세요."],
+   "14:00":["세 곳의","오후 두 시","노천극장과 잔디광장. 충주·춘천·부여에서\\n오후 두 시에 총회를 소집했습니다."],
+   "15:00":["회칙에 따라","달라지는 숫자","대구한의대가 공지한 두 가지 개회 기준.\\n어떤 조건에서 숫자가 달라질까요?"],
+   "16:00":["서명과 출석은","어떻게 다를까","경인교대 인천과 연세대 미래. 각 캠퍼스의\\n소집 절차와 개회 기준을 읽어 보세요."],
+   "17:00":["시작하는 수,","결정하는 수","KAIST는 510명으로 문을 열 수 있지만\\n의결하려면 638명 이상이 필요합니다."],
+   "18:00":["하루 중 가장","붐비는 시간","총회와 입장 공고 14건이 겹칩니다.\\n강원대 세 곳과 부산 세 곳도 포함됩니다."],
+   "18:30":["사전 신청과","당일 출석","경북대 사전 신청은 4,000명. 개회하려면\\n실제로 2,000명 이상이 참석해야 합니다."],
+   "19:00":["저녁 일곱 시,","두 개의 강당","부산가톨릭대와 한국교원대. 한쪽은\\n현장과 온라인 출석을 함께 셉니다."]
+ };
+ const [title,line,copy,cta]=list[at];
+ return {title,line,copy:copy.replace("\\n","\n"),cta:cta||nm(n)+"곳 모아 보기",period:at<"06:00"||at>="18:00"?"night":at>="16:00"?"dusk":"day"};
+}

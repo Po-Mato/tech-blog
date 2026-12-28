@@ -1,0 +1,79 @@
+import {clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,stages,voteParts,ruleText,terminal} from "./logic.js";
+
+export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+const paths={
+  back:"M20 12H4m7 7-7-7 7-7",arrow:"M4 12h16m-7-7 7 7-7 7",
+  out:"M6 18 18 6M6 6h12v12",close:"M6 18 18 6M6 6l12 12",down:"m6 9 6 6 6-6",
+  next:"m9 6 6 6-6 6",prev:"m15 6-6 6 6 6",top:"M12 21V3M5 10l7-7 7 7",
+  eye:"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
+  play:"M6 4 20 12 6 20Z",pause:"M6 4h4v16H6zM14 4h4v16h-4z",repeat:"M4 11a8 8 0 1 1 2 6M4 4v7h7",
+  search:"M18 10a8 8 0 1 0-16 0 8 8 0 1 0 16 0ZM16 16l6 6",
+  map:"m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15",
+  list:"M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1",
+  clock:"M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0ZM12 6v6l4 2",
+  link:"M8 10 5 13a4 4 0 0 0 6 6l3-3M16 14l3-3a4 4 0 0 0-6-6l-3 3M9 15l6-6",
+  share:"M8 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0ZM22 5a3 3 0 1 0-6 0 3 3 0 1 0 6 0ZM22 19a3 3 0 1 0-6 0 3 3 0 1 0 6 0ZM8 11l8-5M8 13l8 5",
+  plus:"M5 12h14m-7-7v14",minus:"M5 12h14",check:"m4 12 5 5L20 6",download:"M12 2v14M6 10l6 6 6-6M3 17v4h18v-4",bookmark:"M6 3h12v18l-6-4-6 4Z",
+  info:"M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0ZM12 11v6M12 7v.4",
+  compare:"M4 7h16l-4-4M20 17H4l4 4",pencil:"M3 21l1-6L16 3q1-1 2 0l3 3q1 1 0 2L9 20zM14 5l5 5",
+  print:"M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1",
+  sound:"M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14",mute:"M3 9h4l5-5v16l-5-5H3zM16 9l6 6M22 9l-6 6"
+};
+export const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="${["play","pause"].includes(name)?"currentColor":"none"}" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="${paths[name]}"/></svg>`;
+export const tower=`<svg viewBox="0 0 40 46" width="31" height="37" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 43h34M7 43V16m26 0v27M3 16 20 5l17 11ZM20 5V1M6 34h28M12 39v4m8-4v4m8-4v4"/><circle cx="20" cy="25" r="6.5"/><path d="M20 21v4l3 1.5" stroke-width="1.85"/></svg>`;
+export function dial(at){
+ const [h,m]=clockPose(at);
+ const ticks=Array.from({length:60},(_,n)=>`<path transform="rotate(${n*6})" d="M0 -56v${n%5?3:9}" stroke-width="${n%5?1.4:3.4}"/>`).join("");
+ return `<svg class="dial" aria-hidden="true" viewBox="0 0 1983 793" xmlns="http://www.w3.org/2000/svg">
+ <g transform="translate(1449.5 305)" stroke="#3d2c29" fill="#3d2c29" stroke-linecap="round">${ticks}
+ <g id="hour" transform="rotate(${h})"><path d="M0 11 0-32" stroke-width="5.2"/><path d="M0 -36 4 -25 0 -28 -4 -25Z"/></g>
+ <g id="minute" transform="rotate(${m})"><path d="M0 12 0-45" stroke-width="3.2"/><path d="M0 -48 3 -38 0 -40 -3 -38Z"/></g>
+ <circle r="5"/><circle r="2" stroke="none" fill="#f1bf6f"/></g></svg>`;
+}
+export const locationOf=v=>v.area+(v.area!==v.city?" "+v.city:"");
+export const tag=(v,date)=>{
+ const value=currentStage(v);
+ const tone=terminal.includes(value)?"end":value!=="call"?"open":phase(v,date)==="결과 미확인"?"none":"call";
+ return `<span class="tag ${tone}">${phase(v,date)}</span>`;
+};
+export function sourceList(ids,sources){
+ return `<ul class="refs">${[...new Set(ids)].map(id=>{
+   const s=sources[id];
+   return `<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}"><strong>${esc(s.by)}</strong> <span>${esc(s.title)}${s.date?" · "+sig(s.date):""}</span> ${icon("out",14)}<span class="sr"> (새 창)</span></a></li>`;
+ }).join("")}</ul>`;
+}
+export function ballots(vote){
+ const parts=voteParts(vote);
+ return `<div class="ballots"><b>투표 ${nm(vote.total)}명</b><div class="strips" aria-hidden="true">${parts.map(p=>`<i class="v-${p.key}" style="width:${p.count/vote.total*100}%"></i>`).join("")}</div>
+ <div class="breakdown">${parts.map(p=>`<span><i class="v-${p.key}"></i>${p.name} <b>${nm(p.count)}</b></span>`).join("")}</div></div>`;
+}
+export function timeline(v,sources){
+ if(!v.events?.length)return "";
+ return `<div class="chronicle"><h3>확인된 기록</h3>${v.events.map(e=>`<article>
+ <header><b>${stages[e.stage]}</b><span>${sig(e.date)}${e.approx?"께":""}${e.report?" 보도·게시":""}</span></header>
+ <p>${esc(e.body)}</p>${e.vote?ballots(e.vote):""}${sourceList(e.refs,sources)}</article>`).join("")}</div>`;
+}
+export function detail(v,sources){
+ return `<div class="brief">
+ <dl><div><dt>${v.label||"소집 시간"}</dt><dd>12.${v.day} ${v.time}</dd></div>
+ <div><dt>캠퍼스 · 장소</dt><dd>${locationOf(v)} · ${esc(v.place)}${v.hybrid?" + 온라인":""}</dd></div>
+ <div><dt>개회 기준</dt><dd>${quorum(v)}${v.base?` <small>(${people(v.base)} 중 ${v.ratio}분의 1)</small>`:""}</dd></div>
+ ${v.rule?`<div><dt>의결 기준</dt><dd>${v.voteFloor?people(v.voteFloor)+" 이상 출석 · ":""}${ruleText(v)} 찬성</dd></div>`:""}
+ </dl>
+ ${v.consult?'<p class="consult">학생 의견을 수렴하는 절차입니다. 의결 건수에서 제외합니다.</p>':""}
+ <p>${esc(v.description)}</p>
+ ${timeline(v,sources)}<h3>공고와 보도</h3>${sourceList(v.refs,sources)}
+ </div>`;
+}
+export function record(v,edition,sources){
+ const extra=v.day===27?"전날 소집":v.label?"입장":v.consult?"의견 수렴":"";
+ return `<details class="record" id="row-${v.id}" data-id="${v.id}"><summary>
+ <span class="record-at"><span class="mono">${mark(v)}${v.day===27?"<sup>께</sup>":""}</span>${extra?`<small>${extra}</small>`:""}</span>
+ <span class="uni"><b>${esc(displayName(v))}</b><small>${locationOf(v)} · ${esc(v.place)}${v.hybrid?" + 온라인":""}</small></span>
+ <span class="threshold">${quorum(v)}</span>${tag(v,edition.asOf)}<span class="chevron">${icon("down",18)}</span>
+ </summary>
+ <div class="inside"><div class="toolrow js"><button data-action="open" data-id="${v.id}">${icon("out",16)}기록 열기</button><button data-action="save" data-id="${v.id}">${icon("bookmark",15)}저장</button>
+ <button data-action="compare" data-id="${v.id}">${icon("compare",16)}비교</button><button data-action="copy" data-id="${v.id}">${icon("link",16)}링크</button></div>
+ ${detail(v,sources)}</div>
+ </details>`;
+}

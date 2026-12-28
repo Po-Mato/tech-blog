@@ -1,0 +1,277 @@
+import {model} from "./data.js";
+import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,stamp,decorate,matches} from "./logic.js";
+import {icon,esc,tag,detail} from "./design.js";
+import {clusters,mapFigure} from "./atlas.js";
+import {startGame} from "./game.js";
+import {startCompare} from "./compare.js";
+
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
+const {sources,edition}=model;
+const rows=model.rows.map(decorate);
+const byId=id=>rows.find(v=>v.id===id);
+const slots=timeSpots(rows);
+const records=new Map(all(".record").map(d=>[d.dataset.id,d]));
+const fields=["q","slot","area","type"];
+const dialog=$("#detail");
+const key=k=>"belfry-dec28."+k;
+const storage={
+ get(k){try{return JSON.parse(localStorage.getItem(key(k)));}catch{return null;}},
+ set(k,val){try{localStorage.setItem(key(k),JSON.stringify(val));return true;}catch{return false;}},
+ remove(k){try{localStorage.removeItem(key(k));}catch{}}
+};
+const store=storage.get("saved");
+const saved=new Set(Array.isArray(store)?store.filter(byId):[]);
+let saveOnly=false,mode="time",group="",shown=rows,scene=0,auto=0,notice=0;
+const compare=startCompare(rows,jump);
+const restart=startGame($("#game"),model,storage);
+function toast(message){
+ clearTimeout(notice);
+ $("#toast").textContent=message;
+ $("#toast").classList.add("show");
+ notice=setTimeout(()=>$("#toast").classList.remove("show"),2300);
+}
+function jump(id){
+ const el=document.getElementById(id);
+ if(!el)return;
+ el.scrollIntoView({block:"start"});
+}
+function stop(){
+ clearInterval(auto);auto=0;
+ $("#play span").innerHTML=icon("play",15);
+ $("#play b").textContent="자동 재생";
+ $("#play").setAttribute("aria-pressed","false");
+ $("#play").setAttribute("aria-label","자동 재생 · 시간 순으로");
+ $("#story").setAttribute("aria-live","polite");
+}
+function paint(period){
+ const vista=$(".vista");
+ let el=$('.painting[data-paint="'+period+'"]');
+ if(!el){
+   el=document.createElement("div");el.className="painting";el.dataset.paint=period;
+   const img=new Image();img.alt="";img.width=1983;img.height=793;
+   img.sizes="(max-width: 900px) 950px, 100vw";
+   img.srcset="./art/"+period+"-sm.webp 1200w, ./art/"+period+".webp 1983w";
+   img.src="./art/"+period+".webp";
+   el.append(img);vista.prepend(el);
+ }
+ const img=el.firstElementChild;
+ const apply=()=>{
+  if(scheduleFor(slots[scene].at,0).period!==period)return;
+  $(".scene").dataset.period=period;
+ };
+ if(img.complete&&img.naturalWidth)apply();
+ else {img.onload=apply;img.onerror=()=>toast("삽화를 불러오지 못했습니다. 시각과 기록은 그대로 볼 수 있습니다.");}
+}
+function setScene(i,{center=true}={}){
+ scene=(i+slots.length)%slots.length;
+ const {at,rows:list}=slots[scene];
+ const {title,line,copy,cta,period}=scheduleFor(at,list.length);
+ const [h,m]=clockPose(at);
+ paint(period);
+ $("#hour").setAttribute("transform","rotate("+h+")");
+ $("#minute").setAttribute("transform","rotate("+m+")");
+ $("#story h2").innerHTML=esc(title)+"<br>"+esc(line);$("#story p").textContent=copy;
+ $("#read span").textContent=cta;$("#read").href=scene?"#board?slot="+at:"#row-knut";
+ $("#moment").innerHTML=at+(scene?"<small>공고</small>":"<small>께 · 표결</small>");
+ all("[data-at]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.at===at));
+ const selected=$('[data-at="'+at+'"]');
+ const rail=$(".rail");
+ if(center)rail.scrollLeft=selected.offsetLeft-(rail.clientWidth-selected.offsetWidth)/2;
+}
+function step(n){stop();setScene(scene+n);}
+$("#play").onclick=()=>{
+ if(auto){stop();return;}
+ $("#play span").innerHTML=icon("pause",14);
+ $("#play b").textContent="일시 정지";
+ $("#play").setAttribute("aria-pressed","true");
+ $("#play").setAttribute("aria-label","일시 정지 · 자동 재생");
+ $("#story").setAttribute("aria-live","off");
+ setScene(scene+1);
+ auto=setInterval(()=>{if(scene===slots.length-1)stop();else setScene(scene+1);},7500);
+};
+$("#prev").onclick=()=>step(-1);
+$("#next").onclick=()=>step(1);
+$(".rail").onclick=e=>{
+ const btn=e.target.closest("[data-at]");if(!btn)return;
+ stop();setScene(slots.findIndex(s=>s.at===btn.dataset.at));
+};
+$(".rail").onkeydown=e=>{
+ const n={ArrowLeft:-1,ArrowRight:1,Home:-scene,End:slots.length-scene-1}[e.key];
+ if(n==null)return;
+ e.preventDefault();step(n);$('.beat[aria-pressed="true"]').focus({preventScroll:true});
+};
+$("#read").onclick=e=>{
+ e.preventDefault();stop();
+ if(!scene)return show("knut");
+ reset(false);$("#slot").value=slots[scene].at;mode="time";refresh();jump("board");
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+const observer="IntersectionObserver" in window?new IntersectionObserver(([e])=>{if(!e.isIntersecting&&auto)stop();}):null;
+observer?.observe($(".scene"));
+function updateSaved(){
+ all('[data-action="save"]').forEach(b=>{
+  const on=saved.has(b.dataset.id);
+  b.innerHTML=icon("bookmark",15)+(on?"저장됨":"저장");
+  b.setAttribute("aria-pressed",on);
+ });
+ $("#saved-count").textContent=saved.size;
+ $("#saved").setAttribute("aria-pressed",saveOnly);
+}
+function state(){return Object.fromEntries(fields.map(k=>[k,$("#"+k).value.trim()]));}
+function filteredUrl(){
+ const params=new URLSearchParams();
+ for(const [k,v] of Object.entries(state()))if(v)params.set(k,v);
+ if(group)params.set("place",group);
+ if(saveOnly||picked)params.set("pick",shown.map(v=>v.id).join(","));
+ return edition.url+"#"+(mode==="time"?"board":"map")+(params.size?"?"+params:"");
+}
+let picked=null;
+function refresh(){
+ const filters=state();
+ const filtered=rows.filter(v=>(!picked||picked.includes(v.id))&&(!saveOnly||saved.has(v.id))&&matches(v,filters));
+ const g=clusters.find(g=>g.id===group);
+ if(!g||!filtered.some(v=>g.ids.includes(v.id))||mode!=="map")group="";
+ shown=group?filtered.filter(v=>g.ids.includes(v.id)):filtered;
+ const on=new Set(shown.map(v=>v.id));
+ for(const [id,el] of records){el.hidden=!on.has(id);}
+ const mapped=mode==="map";
+ $("#boardTitle").textContent=mapped?"전국 지도":"전국 시간표";
+ $("#board").classList.toggle("mapped",mapped);
+ $("#map").hidden=!mapped;
+ if(mapped)$("#map").innerHTML=mapFigure(filtered,group);
+ all("button[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===mode));
+ const changed=!!(group||saveOnly||picked||Object.values(filters).some(Boolean));
+ $("#count").textContent=(group?g.name+" ":changed?"선택 ":"전체 ")+shown.length+"건"+(picked?" · 공유 목록":"");
+ $("#reset").hidden=!changed;
+ $("#empty").hidden=shown.length>0;
+ $("#empty-help").textContent=saveOnly&&!saved.size?"학교 이름을 누른 뒤 ‘저장’을 누르면 여기에 모아 볼 수 있습니다.":"검색어를 짧게 입력하거나 필터를 초기화해 보세요.";
+ $("#csv").disabled=$("#print").disabled=$("#permalink").disabled=!shown.length;
+ updateSaved();
+}
+function reset(shouldRefresh=true){
+ fields.forEach(k=>$("#"+k).value="");
+ group="";picked=null;saveOnly=false;
+ if(shouldRefresh)refresh();
+}
+function changeView(view,scroll){
+ stop();mode=view;group="";refresh();
+ if(scroll)jump("board");
+}
+fields.forEach(k=>$("#"+k).addEventListener("input",()=>{group="";refresh();}));
+$("#reset").onclick=()=>reset();
+$("#saved").onclick=()=>{saveOnly=!saveOnly;group="";refresh();};
+$("#map").onclick=e=>{
+ const btn=e.target.closest("[data-group]");if(!btn)return;
+ group=group===btn.dataset.group?"":btn.dataset.group;
+ refresh();
+ if(group&&matchMedia("(max-width: 860px)").matches)jump("records");
+ else $("#map").querySelector('[data-group="'+btn.dataset.group+'"]')?.focus({preventScroll:true});
+};
+function show(id,push=true){
+ const v=byId(id);if(!v)return;
+ stop();
+ if(push&&location.hash!=="#school/"+id){
+   if(dialog.open)history.replaceState(history.state,"","#school/"+id);
+   else history.pushState({panel:true},"","#school/"+id);
+ }
+ const index=rows.indexOf(v);
+ $("#panel").innerHTML=`<div class="panel-head"><div><small>${mark(v)}${v.day===27?"께 · 표결":" · "+(v.label||"소집 공고")} ${tag(v,edition.asOf)}</small>
+ <h2 id="detailTitle">${esc(displayName(v))}</h2></div><button id="close" aria-label="닫기">${icon("close",24)}</button></div>
+ <div class="panel-actions toolrow"><button data-action="save" data-id="${id}">저장</button><button data-action="compare" data-id="${id}">${icon("compare",16)}비교</button>
+ <button data-action="copy" data-id="${id}">${icon("link",15)}링크 복사</button></div>
+ ${detail(v,sources)}
+ <p class="fine">${stamp(edition.asOf)} 한국 시각 기준 · 공고 시각과 실제 개회 시각은 다를 수 있습니다.</p>
+ <div class="panel-nav"><button data-action="open" data-id="${rows[(index+rows.length-1)%rows.length].id}">${icon("prev",14)} 이전</button><span class="mono">${index+1} / ${rows.length}</span>
+ <button data-action="open" data-id="${rows[(index+1)%rows.length].id}">다음 ${icon("next",14)}</button></div>`;
+ updateSaved();
+ if(!dialog.open){dialog.showModal();document.body.classList.add("locked");}
+ $("#close").onclick=closeDetail;
+ $("#close").focus({preventScroll:true});
+ dialog.scrollTop=0;
+}
+function dismiss(){
+ if(dialog.open)dialog.close();
+ document.body.classList.remove("locked");
+}
+function closeDetail(){
+ dismiss();
+ if(location.hash.startsWith("#school/")){
+   if(history.state?.panel)history.back();
+   else history.replaceState(null,"",location.pathname+location.search);
+ }
+}
+dialog.addEventListener("cancel",e=>{e.preventDefault();closeDetail();});
+dialog.addEventListener("click",e=>{if(e.target===dialog)closeDetail();});
+const notify=(message)=>{
+ const toastEl=$("#toast");
+ const destination=dialog.open?dialog:document.body;
+ if(toastEl.parentElement!==destination)destination.append(toastEl);
+ toast(message);
+};
+async function copy(text){
+ try{await navigator.clipboard.writeText(text);notify("링크를 복사했습니다.");}
+ catch{window.prompt("링크를 선택해 복사하세요.",text);}
+}
+$("#permalink").onclick=()=>copy(filteredUrl());
+document.addEventListener("click",e=>{
+ const el=e.target.closest("a,button");if(!el)return;
+ const {view,action,id}=el.dataset;
+ if(view){
+  e.preventDefault();changeView(view,el.tagName==="A");return;
+ }
+ if(!action)return;
+ if(action==="reset")reset();
+ if(action==="open")show(id);
+ if(action==="copy")copy(edition.url+"#school/"+id);
+ if(action==="compare"){
+  if(dialog.open){dismiss();history.replaceState(null,"","#compare");}
+  compare(id);
+ }
+ if(action==="save"){
+   if(saved.has(id))saved.delete(id);else saved.add(id);
+   refresh();
+   const success=storage.set("saved",[...saved]);
+   notify(success?(saved.has(id)?"이 브라우저에 저장했습니다.":"저장을 해제했습니다."):"현재 화면에서만 저장됩니다.");
+ }
+});
+$("#forget").onclick=()=>{
+ if(!confirm("저장한 학교와 교열 게임 진행 상황을 이 브라우저에서 지울까요?"))return;
+ ["saved","desk3"].forEach(k=>storage.remove(k));
+ saved.clear();saveOnly=false;refresh();restart();notify("이 작품의 저장 기록을 지웠습니다.");
+};
+$("#print").onclick=()=>window.print();
+const cell=value=>'"'+String(value??"").replaceAll('"','""')+'"';
+$("#csv").onclick=()=>{
+ const cols=["대학","캠퍼스","지역","소집일","공고 시각","시각 구분","장소","개회 기준","확인 단계","투표 수","찬성","반대","기권","무효","비고","확인 기준 KST","원문"];
+ const lines=[cols,...shown.map(v=>{
+   const vote=v.events.find(e=>e.vote)?.vote;
+   return [v.name,v.campus,v.area,"2026-12-"+v.day,v.time,v.label||"소집",v.place,quorum(v),phase(v,edition.asOf),vote?.total,vote?.yes,vote?.no,vote?.abstain,vote?.invalid,
+    v.description+" "+v.events.map(e=>e.body).join(" "),edition.asOf,[...new Set(v.refs.concat(v.events.flatMap(e=>e.refs)))].map(k=>sources[k].url).join(" ")];
+ })];
+ const blob=new Blob(["\ufeff"+lines.map(row=>row.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="campus-clock-20261228.csv";document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+function syncLocation(initial=false){
+ const [hash,query=""]=location.hash.slice(1).split("?");
+ if(hash.startsWith("school/")&&byId(hash.slice(7))){show(hash.slice(7),false);return;}
+ if(dialog.open)dismiss();
+ if(!initial)return;
+ if(hash==="board"||hash==="map"){
+  const params=new URLSearchParams(query);
+  reset(false);
+  for(const k of fields){
+   const v=params.get(k)||"",el=$("#"+k);
+   if(k==="q")el.value=v.slice(0,72);else if(Array.from(el.options).some(o=>o.value===v))el.value=v;
+  }
+  if(params.has("pick"))picked=params.get("pick").split(",").filter(byId);
+  mode=hash==="map"?"map":"time";group=params.get("place")||"";
+  refresh();requestAnimationFrame(()=>jump("board"));
+ }else if(hash.startsWith("row-")&&records.has(hash.slice(4))){
+  records.get(hash.slice(4)).open=true;requestAnimationFrame(()=>jump(hash));
+ }
+}
+window.addEventListener("hashchange",()=>syncLocation(false));
+refresh();
+document.documentElement.classList.add("ready");
+syncLocation(true);
