@@ -119,7 +119,7 @@ export function detail(v,sources){
  </dl>
  ${v.disputed?`<button class="js basis-jump" data-action="basis" data-id="${v.id}">${icon("compare",16)}개회 기준 출처별로 대조하기</button>`:""}
  ${v.proxy?`<button class="js basis-jump" data-action="proxy">${icon("compare",16)}개회 인원과 투표수가 다른 이유</button>`:""}
- ${v.consult?'<p class="consult">학생 의견을 수렴하는 절차입니다. 의결 건수에서 제외합니다.</p>':""}
+ ${v.consult?'<p class="consult">소집 공고에 따라 학생 의견 수렴으로 분류합니다. 총학생회의 가결 발표는 별도로 적고, 구속력 있는 의결 건수에서 제외합니다.</p>':""}
  <p>${esc(v.description)}</p>
  ${v.colleges?`<details class="college-list"><summary>단과대별 최소 인원 ${icon("down",14)}</summary>
  <ul>${v.colleges.items.map(([title,,minimum])=>`<li>${esc(title)} <b>${people(minimum)}</b></li>`).join("")}</ul>

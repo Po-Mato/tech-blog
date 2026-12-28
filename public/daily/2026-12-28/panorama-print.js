@@ -1,7 +1,7 @@
 // A single drawing pass for an offline PNG and a searchable, linked A4 sheet.
 // The QR encoder and the two maps run locally. Nothing is sent to a map server.
 import {QrCode} from "./qr.js?v=0e04326549d0";
-import {esc} from "./design.js?v=e67d708053a9";
+import {esc} from "./design.js?v=dadbb86dd923";
 
 const ink="#132941",gray="#49586a",muted="#aeb7ba",paper="#fffef9",tan="#f7f2e8",teal="#075c4c",gold="#8c461b";
 const colors={call:"#68665f",seen:"#955000",opened:"#20588c",passed:teal,rejected:"#9e3026",cancelled:"#9e3026",adjourned:"#69443c",closed:"#69443c",opinion:"#7e335e",deferred:"#674396"};

@@ -1,8 +1,9 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
 import {decision,secondaryStatus,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,voteBases,nm} from "./logic.js?v=95768e3d3efb";
+import {scaleNo,scalePrompt,scaleLead} from "./scale.js?v=0155e8c20795";
 import {eventStamp} from "./history.js?v=055bc6d29820";
-import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=e67d708053a9";
+import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=dadbb86dd923";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.procedural?"절차 안건":e.stage==="follow"?"후속·별도 안건":"주요 안건";
@@ -12,8 +13,7 @@ export function resolved(rows){
    const latest=moment(items.at(-1).date);
    // Resolutions may be announced or checked out of order. The main
    // motion can itself come after a vote granting deliberation powers.
-   const ordinal=e=>e.motionNo??(e.stage==="follow"?2:row.agenda?.primary||1);
-   items.sort((a,b)=>ordinal(a)-ordinal(b));
+   items.sort((a,b)=>scaleNo(row,a)-scaleNo(row,b));
    return {row,items,latest};
  }).sort((a,b)=>b.row.day-a.row.day||b.latest-a.latest||displayName(a.row).localeCompare(displayName(b.row),"ko"));
 }
@@ -73,7 +73,7 @@ export function shareList(groups,sources){
    <span class="rate-marks">${text}</span>${compareBases(e)}</summary>
    <div class="rate-proof"><div><a data-action="open" data-id="${v.id}" href="#row-${v.id}">${name} 기록 ${icon("arrow",14)}</a>
     <span>12.${v.day} ${v.time} ${esc(v.label||"소집")}</span></div>
-    <p><time>${eventStamp(e)}</time>　${narrative(e.body)}</p>${proxyButton(v,e)}<div class="motion-sources">${motionReferences(e,sources)}</div></div>
+    <p><time>${eventStamp(e)}</time>　${narrative(e.body)}</p>${proxyButton(v,e)}${scalePrompt(v,e)}<div class="motion-sources">${motionReferences(e,sources)}</div></div>
    </details>`;
  })).join("");
 }
@@ -81,7 +81,7 @@ function card(v,e,sources){
  const references=motionReferences(e,sources);
  const title=e.explain||(e.vote?"집계 근거":"의결 근거");
  const proof=e.review?"":`<details class="motion-proof"><summary><span class="sr">${esc(displayName(v))} ${category(e)} </span>${esc(title)} ${icon("down",14)}</summary>
- <p>${narrative(e.body)}</p>${proxyButton(v,e)}</details>`;
+ <p>${narrative(e.body)}</p>${proxyButton(v,e)}${scalePrompt(v,e)}</details>`;
  return `<div class="motion-line"><div class="motion-name">
  <small>${category(e)}</small><h5>${esc(e.agenda)} <strong>${stages[decision(e)]}</strong></h5>
  <time>${eventStamp(e)}</time><div class="motion-sources">${references}</div>
@@ -114,6 +114,7 @@ export function motionSection({rows,sources,edition}){
  <div class="motion-desk">
  <p>${stamp(edition.asOf)} KST까지 가결·부결이 확인된 안건만 실었습니다. 같은 총회라도 안건마다 투표 인원이 다를 수 있습니다. 학교가 기권과 무효를 합산한 경우 합계만 표시하고 두 칸은 비워 둡니다.</p>
  ${agendaMap(rows)}
+ ${scaleLead(rows)}
  <div class="rate-switch js" role="group" aria-label="의결표 보기 방식">
   <button id="motion-full" aria-pressed="true" aria-controls="motion-list">안건 상세</button>
   <button id="motion-rates" aria-pressed="false" aria-controls="motion-comparison">표수·비율 비교</button>
@@ -142,7 +143,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!panel.open||printer||loading)return;
    loading=true;
    try{
-     const mod=await import("./motion-print.js?v=55cfb6186c76");
+     const mod=await import("./motion-print.js?v=1add311ecfa8");
      printer=mod.printMotions;
    }catch{
      // Keep CSV, links and the interactive list working offline.

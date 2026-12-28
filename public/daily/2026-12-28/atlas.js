@@ -1,4 +1,4 @@
-import {icon} from "./design.js?v=e67d708053a9";
+import {icon} from "./design.js?v=dadbb86dd923";
 import {groupFor,groupLabels,project} from "./logic.js?v=95768e3d3efb";
 
 // Label anchors sit outside the densest area of the map. Each marker still

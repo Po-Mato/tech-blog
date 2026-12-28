@@ -1,25 +1,26 @@
-import {wirePanorama} from "./panorama.js?v=b8b6f46dce05";
+import {wirePanorama} from "./panorama.js?v=efc7ebab3b89";
 import {wireNight} from "./night.js?v=86d7196b3d1f";
-import {wireFinder} from "./finder.js?v=f0197d5d2ae1";
-import {wireTrace} from "./samples.js?v=0a6f8d84422f";
-import {wireSheet} from "./sheet.js?v=fa03d37b2ab7";
-import {wireSwitch} from "./exchange.js?v=7093cb753c0d";
+import {wireFinder} from "./finder.js?v=b5b93b433f3d";
+import {wireTrace} from "./samples.js?v=573b12425b9e";
+import {wireSheet} from "./sheet.js?v=6b4c8aa1273e";
+import {wireSwitch} from "./exchange.js?v=d9d9550c0e68";
 import {wireEdition} from "./edition.js?v=81be7c395a5c";
 import {wireCalendar} from "./calendar.js?v=bbb07e0e93ee";
-import {wireProxy} from "./proxy.js?v=7031ac39be24";
-import {wireColleges} from "./college.js?v=8ee2d8f48f4e";
-import {wireMotions} from "./motions.js?v=a2149358759d";
-import {wireLog} from "./newslog.js?v=8462c9fb64fa";
+import {wireProxy} from "./proxy.js?v=5e515f022a53";
+import {wireColleges} from "./college.js?v=35fac0dca364";
+import {wireScale} from "./scale.js?v=0155e8c20795";
+import {wireMotions} from "./motions.js?v=05d57d19772b";
+import {wireLog} from "./newslog.js?v=0a7d4669de85";
 import {eventStamp} from "./history.js?v=055bc6d29820";
-import {model} from "./data.js?v=5f0345dd746b";
+import {model} from "./data.js?v=c52e9f7f908f";
 import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches,csvSource} from "./logic.js?v=95768e3d3efb";
-import {icon,esc,tag,detail,artwork} from "./design.js?v=e67d708053a9";
-import {channels,broadcastList,channelCsv} from "./broadcast.js?v=688be9b1fedc";
-import {clusters,mapFigure,regionName} from "./atlas.js?v=36293cdbc770";
-import {startGame} from "./game.js?v=6c24c17a1208";
-import {wireTape,wireHeadlines} from "./ribbon.js?v=7a0eeb51b6df";
-import {startFolio} from "./folio.js?v=8a35839b0426";
-import {startCompare} from "./compare.js?v=1f6a928d8a8c";
+import {icon,esc,tag,detail,artwork} from "./design.js?v=dadbb86dd923";
+import {channels,broadcastList,channelCsv} from "./broadcast.js?v=10638f350fa6";
+import {clusters,mapFigure,regionName} from "./atlas.js?v=aaa7f018c925";
+import {startGame} from "./game.js?v=aad28e9b4571";
+import {wireTape,wireHeadlines} from "./ribbon.js?v=d77a9975350d";
+import {startFolio} from "./folio.js?v=e4423efd495c";
+import {startCompare} from "./compare.js?v=4bb749a802ab";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
@@ -56,6 +57,9 @@ const night=wireNight(edition,{copy,interrupt(){
  stop();trace.hide();sheet.hide();tape.hide();ledger.hide();motions.hide();
 }});
 const panorama=wirePanorama(model,{show,copy,writeCsv,interrupt(){stop();tape.stop();},fallback(){changeView("map",true);}});
+const voteScale=wireScale(model,{show,copy,writeCsv,interrupt(){stop();tape.stop();},fallback(){
+ history.replaceState(null,"","#results?view=rates");motions.visit("results",new URLSearchParams("view=rates"));
+}});
 const exchange=wireSwitch(model,{storage,jump,copy,notify:message=>notify(message),interrupt(){stop();tape.stop();}});
 function toast(message){
  clearTimeout(notice);
@@ -267,7 +271,7 @@ dialog.addEventListener("cancel",e=>{e.preventDefault();closeDetail();});
 dialog.addEventListener("click",e=>{if(e.target===dialog)closeDetail();});
 const notify=(message)=>{
  const toastEl=$("#toast");
- const destination=dialog.open?dialog:$("#pano-detail[open]")||$("#panorama[open]")||document.body;
+ const destination=dialog.open?dialog:$("#vote-scale[open]")||$("#pano-detail[open]")||$("#panorama[open]")||document.body;
  if(toastEl.parentElement!==destination)destination.append(toastEl);
  toast(message);
 };
@@ -276,7 +280,7 @@ async function copy(text){
  catch{window.prompt("링크를 선택해 복사하세요.",text);}
 }
 $("#permalink").onclick=()=>copy(filteredUrl());
-wireEdition(edition,()=>panorama.location()||night.location()||trace.location()||proxy.location()||sheet.location()||ledger.location()||tape.location()||motions.location()||
+wireEdition(edition,()=>voteScale.location()||panorama.location()||night.location()||trace.location()||proxy.location()||sheet.location()||ledger.location()||tape.location()||motions.location()||
   (mode==="broadcast"||location.hash.startsWith("#map")||location.hash.startsWith("#board")?
    new URL(filteredUrl()).hash:"#report"));
 document.addEventListener("click",e=>{
@@ -393,11 +397,12 @@ function syncLocation(initial=false){
  if($("#calendar-file").open)$("#calendar-file").close();
  const [hash,query=""]=location.hash.slice(1).split("?",2);
  if(hash!=="panorama")panorama.hide();
+ if(hash!=="scale"&&!hash.startsWith("scale/"))voteScale.hide();
  if(hash.startsWith("school/")&&byId(hash.slice(7))){show(hash.slice(7),false);return;}
  if(dialog.open)dismiss();
- const restore=!initial&&panelParent===location.hash;
+ const restore=!initial&&(voteScale.restore(hash)||panelParent===location.hash);
  panelParent=null;
- if(panorama.visit(hash,new URLSearchParams(query))||restore||night.visit(hash,new URLSearchParams(query))||trace.visit(hash,new URLSearchParams(query))||sheet.visit(hash,new URLSearchParams(query))||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash,new URLSearchParams(query))||ledger.visit(hash,new URLSearchParams(query))||motions.visit(hash,new URLSearchParams(query)))return;
+ if(voteScale.visit(hash,new URLSearchParams(query))||panorama.visit(hash,new URLSearchParams(query))||restore||night.visit(hash,new URLSearchParams(query))||trace.visit(hash,new URLSearchParams(query))||sheet.visit(hash,new URLSearchParams(query))||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash,new URLSearchParams(query))||ledger.visit(hash,new URLSearchParams(query))||motions.visit(hash,new URLSearchParams(query)))return;
  if(hash==="basis"||hash.startsWith("basis/")){goBasis(hash.slice(6));return;}
  if(hash==="proxy"){stop();tape.stop();proxy.open(new URLSearchParams(query).get("forms"));return;}
  if(hash==="colleges"){openColleges();return;}
