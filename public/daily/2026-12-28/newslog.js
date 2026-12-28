@@ -1,7 +1,7 @@
 // The event log is a projection of confirmed day-28 records only. The
 // midnight ballot and the earlier call that prompted it remain linked apart.
 import {mainEvent as primary,currentStage,stageTitle,displayName,quorum,people,countLabel,terminal,voteParts,nm,stamp,moment,search,eventSource,csvSource} from "./logic.js?v=7f0154c84a4b";
-import {cutoff,keyFor,changedItems,editionFilter,revisionView} from "./changes.js?v=12e82ab3e0a4";
+import {cutoff,keyFor,changedItems,editionFilter,revisionView} from "./changes.js?v=8e792a9d5e6b";
 import {eventStamp} from "./history.js?v=1f40d448bc13";
 import {icon,esc,tag,locationOf,narrative,privateSource} from "./design.js?v=dd82f3ddb8ab";
 
@@ -14,20 +14,42 @@ function band(v){
 export function confirmed(rows){
  return rows.filter(v=>v.day===28&&primary(v));
 }
-export function listing(rows,{q="",view="all",order="recent",changes=null,cut=-1,edits=false}={}){
+// Use the printed KST date of the record. Publication editions are a
+// separate dimension: an older event may be confirmed after midnight.
+const hourKey=e=>e.date.length>2?e.date.slice(0,5).replace(" ","-"):"";
+const within=(e,k)=>k.length===2?e.date.slice(0,2)===k:hourKey(e)===k;
+export function hours(rows){
+ const dates=new Map();
+ for(const row of confirmed(rows))for(const e of row.events){
+   const d=e.date.slice(0,2);
+   if(!dates.has(d))dates.set(d,new Set());
+   if(hourKey(e))dates.get(d).add(hourKey(e));
+ }
+ return [...dates.keys()].sort().reverse().flatMap(d=>[
+   [d,d==="29"?"29일 0시 이후":d+"일 전체"],
+   ...[...dates.get(d)].sort().reverse().map(k=>[k,d+"일 "+k.slice(3)+":00~"+k.slice(3)+":59"])
+ ]);
+}
+export function listing(rows,{q="",view="all",order="recent",changes=null,cut=-1,edits=false,when=""}={}){
  const bySchool=new Map();
  const list=confirmed(rows).filter(v=>search(v,q)).filter(v=>{
-   if(!changes||cut<0)return true;
-   const entries=changedItems(v,changes,cut,edits);
+   const compare=changes&&cut>=0;
+   if(!compare&&!when)return true;
+   let entries=compare?changedItems(v,changes,cut,edits):v.events.map(e=>({e})).reverse();
+   if(when)entries=entries.filter(t=>within(t.e,when));
    if(!entries.length)return false;
    bySchool.set(v.id,entries);return true;
  });
  const groups=Object.keys(status).map(id=>({
   id,label:status[id],count:id==="all"?list.length:list.filter(v=>band(v)===id).length
  }));
+ const last=v=>{
+  const item=bySchool.get(v.id)?.[0];
+  return moment(item?.at||item?.e.date||primary(v).date);
+ };
  const visible=list.filter(v=>view==="all"||band(v)===view).sort((a,b)=>{
    const diff=order==="time"?a.time.localeCompare(b.time):order==="school"?0:
-    moment(bySchool.get(b.id)?.[0].at||primary(b).date)-moment(bySchool.get(a.id)?.[0].at||primary(a).date)||moment(primary(b).date)-moment(primary(a).date);
+    last(b)-last(a)||moment(primary(b).date)-moment(primary(a).date);
    return diff||displayName(a).localeCompare(displayName(b),"ko");
  });
  return {groups,visible,bySchool};
@@ -40,7 +62,7 @@ export function logCsv(list,{sources,edition,changes},bySchool=null,cut=-1){
  const changesOnly=bySchool&&cut>=0;
  if(changesOnly)head.push("비교 기준판 KST","변경","최초 반영판 KST","최종 반영판 KST");
  head.push("그 외","표수 대조 중","기권·무효 합계");
- return [head,...list.flatMap(v=>(changesOnly?bySchool.get(v.id):v.events.map(e=>({e}))).map(({e,action,at,first})=>{
+ return [head,...list.flatMap(v=>(bySchool?.get(v.id)??v.events.map(e=>({e}))).map(({e,action,at,first})=>{
    const ballot=e.vote;
    const missing=ballot?voteParts(ballot).find(s=>s.key==="unknown")?.count:undefined;
    return [v.name,v.campus,v.area,"2026-12-"+v.day,v.label||"소집",v.time,quorum(v),"2026-12-"+e.date.slice(0,2),e.date.slice(3),eventTime(e),stageTitle(e),
@@ -80,11 +102,11 @@ function summary(v,{edition,sources},items){
  ${items?revisionView(v,items,sources):tagText+observations(v)}
  <div class="log-refs">${items?"":refs}<button data-action="open" data-id="${v.id}">${history} 보기 ${icon("next",13)}</button></div></div></article>`;
 }
-export function logSection(edition,changes){
+export function logSection(edition,changes,rows){
  return `<section id="ledger" class="reel js" aria-labelledby="ledger-name" hidden>
   <div class="deck-head"><h3 id="ledger-name">경과와 결과</h3><button id="log-link">${icon("link",16)}목록 링크</button></div>
   <p class="reel-note">28일 소집 건 · ${stamp(edition.asOf)} KST 확인</p>
-  ${editionFilter(changes)}
+  ${editionFilter(changes,hours(rows))}
   <div class="log-filters">
   <div class="searchbox"><label for="log-q" class="sr">경과와 결과에서 학교 검색</label>${icon("search",18)}<input id="log-q" maxlength="72" type="search" autocomplete="off" placeholder="학교·캠퍼스·지역"></div>
   <select id="log-order" aria-label="경과와 결과 정렬"><option value="recent">최근 기록순</option><option value="time">공고 시각순</option><option value="school">학교 이름순</option></select>
@@ -103,11 +125,12 @@ export function wireLog(model,{jump,copy,writeCsv,interrupt}){
  const $=s=>document.querySelector(s);
  const ledger=$("#ledger"),button=$("#show-log"),query=$("#log-q"),sort=$("#log-order");
  const tabs=[...ledger.querySelectorAll("[data-log]")];
- const since=$("#log-since"),edited=$("#log-edits"),{changes}=model;
+ const when=$("#log-when"),since=$("#log-since"),edited=$("#log-edits"),{changes}=model;
  let filter="all",hits=[],entryMap=null,cut=-1;
  function route(){
    const params=new URLSearchParams();
    if(filter!=="all")params.set("view",filter);
+   if(when.value)params.set("when",when.value);
    if(since.value)params.set("since",since.value);
    if(since.value&&edited.checked)params.set("edits","1");
    if(sort.value!=="recent")params.set("sort",sort.value);
@@ -118,14 +141,16 @@ export function wireLog(model,{jump,copy,writeCsv,interrupt}){
   cut=cutoff(changes,since.value);
   if(cut<0)edited.checked=false;
   $(".edits-filter").hidden=$(".log-diff-note").hidden=cut<0;
-  const {groups,visible,bySchool}=listing(model.rows,{q:query.value.trim(),order:sort.value,view:filter,changes,cut,edits:edited.checked});
+  $(".log-time-note").hidden=!when.value;
+  $(".log-diff-note span").hidden=!!when.value;
+  const {groups,visible,bySchool}=listing(model.rows,{when:when.value,q:query.value.trim(),order:sort.value,view:filter,changes,cut,edits:edited.checked});
   entryMap=bySchool;
   hits=visible;
   for(const g of groups){
    const b=tabs.find(el=>el.dataset.log===g.id);
    b.setAttribute("aria-pressed",String(filter===g.id));b.querySelector("b").textContent=g.count;
   }
-  const count=hits.reduce((n,v)=>n+v.events.length,0);
+  const count=hits.reduce((n,v)=>n+(entryMap.get(v.id)?.length??v.events.length),0);
   if(cut<0)$("#log-n").textContent="총회 "+hits.length+"건 · 경과 "+count+"건";
   else{
    const selected=hits.flatMap(v=>entryMap.get(v.id));
@@ -148,22 +173,30 @@ export function wireLog(model,{jump,copy,writeCsv,interrupt}){
  button.onclick=()=>toggle(ledger.hidden);
  $("#log-hide").onclick=()=>{toggle(false);button.focus({preventScroll:true});};
  function reset(){
-  filter="all";query.value="";sort.value="recent";since.value="";edited.checked=false;
+  filter="all";query.value="";sort.value="recent";when.value="";since.value="";edited.checked=false;
  }
  $("#changes-shortcut")?.addEventListener("click",()=>{
    reset();since.value=keyFor(changes.times.at(-2));toggle(true);since.focus({preventScroll:true});
  });
+ $("#night-shortcut")?.addEventListener("click",()=>{
+   reset();when.value="29";toggle(true);when.focus({preventScroll:true});
+ });
  $("#log-reset").onclick=()=>{reset();render();query.focus({preventScroll:true});};
- query.oninput=sort.onchange=since.onchange=edited.onchange=render;
+ query.oninput=sort.onchange=when.onchange=since.onchange=edited.onchange=render;
  for(const b of tabs)b.onclick=()=>{filter=b.dataset.log;render();};
  $("#log-link").onclick=()=>copy(model.edition.url+route());
- $("#log-export").onclick=()=>writeCsv(logCsv(hits,model,entryMap,cut),cut<0?"campus-evidence-20261228":"campus-updates-"+since.value.replace(/\D/g,""));
+ $("#log-export").onclick=()=>{
+  const name=cut<0?"campus-evidence-20261228":"campus-updates-"+since.value.replace(/\D/g,"");
+  writeCsv(logCsv(hits,model,entryMap,cut),name+(when.value?"-kst-"+when.value:""));
+ };
  return {
   location:()=>ledger.hidden?"":route(),
   hide(){if(!ledger.hidden)toggle(false,false);},
   visit(hash,params){
    if(hash!=="ledger")return false;
    const view=params.get("view"),order=params.get("sort"),baseline=params.get("since");
+   const windowKey=params.get("when");
+   when.value=[...when.options].some(o=>o.value===windowKey)?windowKey:"";
    since.value=cutoff(changes,baseline)>=0?baseline:"";
    edited.checked=!!since.value&&params.get("edits")==="1";
    filter=Object.hasOwn(status,view)?view:"all";

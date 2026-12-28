@@ -87,6 +87,11 @@ export function startCompare(list,jump){
 // Values are transcribed separately so a corrected caption never silently
 // replaces the numbers a reader saw. These are not inputs to calc().
 export const variants={
+ cup:["소집 공고와 현장 보도",[
+   [641,"총학생회 공고","재적생의 6분의 1 이상","o-busan-catholic0"],
+   [637,"뉴스1","22시 30분 기준 참석 328명","bus2315"],
+   [637,"뉴스1","22시 54분 기준 참석 301명","bus2324"]
+ ]],
  kwangwoon:["공고와 중계",[
    [770,"총학생회 공고","재학생 7,693명의 10분의 1 이상","o-kwangwoon0"],
    [767,"대학 방송","18시 28분 개회 선언 자막","kwuniv"]
@@ -113,7 +118,7 @@ export const variants={
    [1046,"명지대 방송","19시 30분부터 21시 사이 정족수","mbs28"],
    [1047,"명지대 방송","21시 30분 기준 정족수","mbs28"],
    [1048,"명지대 방송","22시 30분 자막 · 출석의원 932명","mbs28"],
-   [1049,"명지대 방송","23시 자막 · 출석의원 987명","mbs28"]
+   [1049,"명지대 방송","23시·23시 30분 자막 · 출석의원 987명에서 1,044명으로 변경","mbs28"]
  ]],
  chosun:["공고와 현장 보도",[
    [1687,"총학생회 안내","개회 정족수","o-chosun1"],
