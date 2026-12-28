@@ -1,5 +1,5 @@
 import {traceLaunch} from "./samples.js?v=b5ca9a833aae";
-import {mapFrame,regionFor} from "./timeatlas.js?v=0d92a01adbce";
+import {mapFrame,regionFor} from "./timeatlas.js?v=53076f649369";
 import {motionSection} from "./motions.js?v=0f286b1edc09";
 import {highlights} from "./changes.js?v=2185cd89e987";
 import {logSection,confirmed} from "./newslog.js?v=327cd7ee25b5";
@@ -136,7 +136,7 @@ export function newsroom({edition,rows,sources,changes},nightBook=""){
  ${frontStrip(rows)}
  ${nightBook}
  <div class="report-extras js"><a class="js" id="show-sheet" aria-controls="sheet" aria-expanded="false" href="#sheet">${icon("page",19)}<b>전국 총회 기록표</b><span>41건을 한 장에 · PNG / A4</span>${icon("next",16)}</a>
- ${traceLaunch(rows)}</div>
+ ${traceLaunch(rows)}<a class="pano-link" id="open-panorama" href="#panorama" aria-haspopup="dialog">${icon("map",18)}<b>두 시각 지도</b><span>41건 비교</span>${icon("next",16)}</a></div>
  ${motionSection({edition,rows,sources})}
  ${logSection(edition,changes,rows)}
  <div class="reel js" id="reel" hidden>

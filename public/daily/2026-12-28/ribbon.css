@@ -240,7 +240,7 @@
  #ledger .log-meta{gap:9px}
  #ledger .log-meta button{display:inline-flex;align-items:center;gap:5px;min-height:40px}
  .filters,.log-filters{scroll-margin-top:12px}
- #board :is(.record,summary,.toolrow,article[data-history],.map-head,.place,.readout),#ledger .log-item{scroll-margin-top:64px}
+ #board :is(#records,.record,summary,.toolrow,article[data-history],.map-head,.place,.readout),#ledger .log-item{scroll-margin-top:64px}
  #board .cartography{top:63px}
  #ledger .log-meta{background:var(--white)}
  #board .results button{min-height:41px}

@@ -69,7 +69,7 @@ export function regionalPlot(filtered,selected,{divide=slices,focus,clock=false}
 }
 export function mapFigure(filtered,selected){
  const {drawing,buttons}=regionalPlot(filtered,selected);
- return `<div class="map-head"><b>${selected?regionName(clusters.find(x=>x.id===selected),filtered)+" 선택":"지역별 기록"}</b>${selected?`<button data-group="">전국 보기 ${icon("close",14)}</button>`:"<span>지역을 눌러 좁혀 보세요</span>"}</div>
+ return `<div class="map-head"><b>${selected?regionName(clusters.find(x=>x.id===selected),filtered)+" 선택":"지역별 기록"}</b>${selected?`<button data-group="">전국 보기 ${icon("close",14)}</button>`:`<a class="pano-link" href="#panorama" aria-haspopup="dialog">캠퍼스별 시간 비교 ${icon("out",15)}</a>`}</div>
  <div class="paper"><img alt="대한민국 캠퍼스 분포" width="535" height="570" src="./art/korea.svg"><svg viewBox="0 0 535 570" aria-hidden="true">${drawing}</svg>${buttons}</div>
  <div class="slice-key">${slices(filtered).map(p=>`<span><i class="pie-${p.id}"></i>${p.label} <b>${p.n}</b></span>`).join("")}</div>
  <p class="fine">원은 인접한 캠퍼스를 묶었습니다. 숫자는 필터에 맞는 기록 수입니다.${filtered.some(v=>v.day===27)?" 전날 소집한 의왕 1건을 포함합니다.":""}</p>

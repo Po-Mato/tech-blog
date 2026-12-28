@@ -1,3 +1,4 @@
+import {wirePanorama} from "./panorama.js?v=66097496af47";
 import {wireNight} from "./night.js?v=86d7196b3d1f";
 import {wireFinder} from "./finder.js?v=939bc6fe208f";
 import {wireTrace} from "./samples.js?v=b5ca9a833aae";
@@ -10,13 +11,13 @@ import {wireColleges} from "./college.js?v=9d72d6be39d9";
 import {wireMotions} from "./motions.js?v=0f286b1edc09";
 import {wireLog} from "./newslog.js?v=327cd7ee25b5";
 import {eventStamp} from "./history.js?v=3051820001a2";
-import {model} from "./data.js?v=253a647dccf7";
+import {model} from "./data.js?v=e2f2a22b277f";
 import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches,csvSource} from "./logic.js?v=e10cedc3fe53";
 import {icon,esc,tag,detail,artwork} from "./design.js?v=ea6f9e87fbbc";
 import {channels,broadcastList,channelCsv} from "./broadcast.js?v=68ac76f50aa3";
-import {clusters,mapFigure,regionName} from "./atlas.js?v=f9528536309b";
+import {clusters,mapFigure,regionName} from "./atlas.js?v=47a9e8cc718f";
 import {startGame} from "./game.js?v=f6d7150d6e72";
-import {wireTape,wireHeadlines} from "./ribbon.js?v=75be71e990bd";
+import {wireTape,wireHeadlines} from "./ribbon.js?v=a894406aec89";
 import {startFolio} from "./folio.js?v=23c4a26cd96a";
 import {startCompare} from "./compare.js?v=06a9a15616d1";
 
@@ -54,6 +55,7 @@ const trace=wireTrace(model,{jump,copy,writeCsv,interrupt:()=>{stop();night.hide
 const night=wireNight(edition,{copy,interrupt(){
  stop();trace.hide();sheet.hide();tape.hide();ledger.hide();motions.hide();
 }});
+const panorama=wirePanorama(model,{show,copy,writeCsv,interrupt(){stop();tape.stop();},fallback(){changeView("map",true);}});
 const exchange=wireSwitch(model,{storage,jump,copy,notify:message=>notify(message),interrupt(){stop();tape.stop();}});
 function toast(message){
  clearTimeout(notice);
@@ -265,7 +267,7 @@ dialog.addEventListener("cancel",e=>{e.preventDefault();closeDetail();});
 dialog.addEventListener("click",e=>{if(e.target===dialog)closeDetail();});
 const notify=(message)=>{
  const toastEl=$("#toast");
- const destination=dialog.open?dialog:document.body;
+ const destination=dialog.open?dialog:$("#pano-detail[open]")||$("#panorama[open]")||document.body;
  if(toastEl.parentElement!==destination)destination.append(toastEl);
  toast(message);
 };
@@ -274,7 +276,7 @@ async function copy(text){
  catch{window.prompt("링크를 선택해 복사하세요.",text);}
 }
 $("#permalink").onclick=()=>copy(filteredUrl());
-wireEdition(edition,()=>night.location()||trace.location()||proxy.location()||sheet.location()||ledger.location()||tape.location()||motions.location()||
+wireEdition(edition,()=>panorama.location()||night.location()||trace.location()||proxy.location()||sheet.location()||ledger.location()||tape.location()||motions.location()||
   (mode==="broadcast"||location.hash.startsWith("#map")||location.hash.startsWith("#board")?
    new URL(filteredUrl()).hash:"#report"));
 document.addEventListener("click",e=>{
@@ -390,11 +392,12 @@ function goBasis(id){
 function syncLocation(initial=false){
  if($("#calendar-file").open)$("#calendar-file").close();
  const [hash,query=""]=location.hash.slice(1).split("?",2);
+ if(hash!=="panorama")panorama.hide();
  if(hash.startsWith("school/")&&byId(hash.slice(7))){show(hash.slice(7),false);return;}
  if(dialog.open)dismiss();
  const restore=!initial&&panelParent===location.hash;
  panelParent=null;
- if(restore||night.visit(hash,new URLSearchParams(query))||trace.visit(hash,new URLSearchParams(query))||sheet.visit(hash,new URLSearchParams(query))||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash,new URLSearchParams(query))||ledger.visit(hash,new URLSearchParams(query))||motions.visit(hash,new URLSearchParams(query)))return;
+ if(panorama.visit(hash,new URLSearchParams(query))||restore||night.visit(hash,new URLSearchParams(query))||trace.visit(hash,new URLSearchParams(query))||sheet.visit(hash,new URLSearchParams(query))||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash,new URLSearchParams(query))||ledger.visit(hash,new URLSearchParams(query))||motions.visit(hash,new URLSearchParams(query)))return;
  if(hash==="basis"||hash.startsWith("basis/")){goBasis(hash.slice(6));return;}
  if(hash==="proxy"){stop();tape.stop();proxy.open(new URLSearchParams(query).get("forms"));return;}
  if(hash==="colleges"){openColleges();return;}
