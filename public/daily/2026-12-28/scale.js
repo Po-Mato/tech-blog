@@ -1,6 +1,6 @@
-import {decision,displayName,voteParts,voteShare,nm,stamp,stages,csvSource,eventSource} from "./logic.js?v=95768e3d3efb";
-import {eventStamp} from "./history.js?v=055bc6d29820";
-import {esc,icon,sourceList,narrative} from "./design.js?v=dadbb86dd923";
+import {decision,displayName,voteParts,voteShare,nm,stamp,stages,csvSource,eventSource} from "./logic.js?v=47810760375a";
+import {eventStamp} from "./history.js?v=9b6d66588014";
+import {esc,icon,sourceList,narrative} from "./design.js?v=dc746c51ce91";
 
 // Match the agenda order, including meetings whose principal motion was
 // not item one. Only confirmed ballots with a sourced reference can be shown.

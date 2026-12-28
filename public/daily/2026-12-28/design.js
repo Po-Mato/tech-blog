@@ -1,5 +1,5 @@
-import {eventStamp} from "./history.js?v=055bc6d29820";
-import {agendaItems,secondaryStatus,mainEvent,stageTitle,stages,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=95768e3d3efb";
+import {eventStamp} from "./history.js?v=9b6d66588014";
+import {agendaItems,secondaryStatus,mainEvent,stageTitle,stages,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=47810760375a";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 // Korean line breaking can wrap just after the thousands separator on iOS.
@@ -90,10 +90,10 @@ export function timeline(v,sources){
 function agendaRows(v){
  const items=agendaItems(v);
  if(!items.some(item=>item.e))return items.map(item=>`<li>${esc(item.title)}</li>`).join("");
- return items.map(({title,e,outcome,step,index})=>{
-   const result=outcome?stages[outcome]:e?.stage==="opinion"?"의견 수렴 · 공식 의결 제외":step?step+" · 결과 미확인":v.consult?"의견 집계 미확인":"결과 미확인";
+ return items.map(({title,e,outcome,step,index,poll})=>{
+   const result=poll?`${poll.result} 발표 · 재석 ${nm(poll.total)}명 중 찬성 ${nm(poll.yes)}표`:outcome?stages[outcome]:e?.stage==="opinion"?"의견 수렴 · 공식 의결 제외":step?step+" · 결과 미확인":v.consult?"의견 집계 미확인":"결과 미확인";
    const evidence=e?`<button type="button" class="js" data-action="agenda" data-index="${index}"><time>${eventStamp(e)}</time> 근거 ${icon("down",14)}</button>`:"";
-   return `<li>${esc(title)}<span class="item-step"><b class="${outcome?"voted":"unchecked"}">${esc(result)}</b>${evidence}</span></li>`;
+   return `<li>${esc(title)}<span class="item-step"><b class="${outcome||poll?"voted":"unchecked"}">${esc(result)}</b>${evidence}</span></li>`;
  }).join("");
 }
 function agendaNote(v,sources){

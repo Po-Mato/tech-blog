@@ -1,6 +1,6 @@
-import {printTarget,displayName,mainEvent,stamp,sig,project,stageTitle} from "./logic.js?v=95768e3d3efb";
-import {classify,eventStamp,snapshot} from "./history.js?v=055bc6d29820";
-import {icon,esc,narrative,sourceList} from "./design.js?v=dadbb86dd923";
+import {printTarget,displayName,mainEvent,stamp,sig,project,stageTitle} from "./logic.js?v=47810760375a";
+import {classify,eventStamp,snapshot} from "./history.js?v=9b6d66588014";
+import {icon,esc,narrative,sourceList} from "./design.js?v=dc746c51ce91";
 
 // Rails are ordered north to south. Each line ends at the campus's own
 // projected point. No city-centre substitute and no random pin displacement.
@@ -273,7 +273,7 @@ export function wirePanorama(model,{interrupt,copy,show,writeCsv,fallback}){
    status.textContent="두 시각의 기록을 한 장에 담고 있습니다.";
    poster.showModal();poster.scrollTop=0;
    try{
-     const [{drawPoster}]=await Promise.all([import("./panorama-print.js?v=36d19a2bbcd5"),art.decode(),
+     const [{drawPoster}]=await Promise.all([import("./panorama-print.js?v=d4a80a56ea4d"),art.decode(),
        document.fonts?.load("800 48px Story","두 시각 지도"),document.fonts?.load("650 28px Type","학생총회"),document.fonts?.load("500 28px Mono","12.28")]);
      if(active!==view||!poster.open)return;
      canvas.width=1800;canvas.height=2546;

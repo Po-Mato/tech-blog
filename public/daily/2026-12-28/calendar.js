@@ -1,4 +1,4 @@
-import {displayName,stamp} from "./logic.js?v=95768e3d3efb";
+import {displayName,stamp} from "./logic.js?v=47810760375a";
 
 // RFC 5545 3.1 / 3.3.11. Fold by UTF-8 octets, including the continuation
 // space. Escape text before folding, never in the middle of a code point.

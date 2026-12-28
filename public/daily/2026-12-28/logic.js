@@ -25,6 +25,12 @@ export function agendaItems(v){
  for(const [index,e] of (v.events||[]).entries()){
    const outcome=decision(e);
    if(!outcome){
+     // An advisory result is attached to its question for readers, without
+     // entering either the formal result count or the turnout comparison.
+     if(v.consult&&e.stage==="opinion")for(const poll of e.advisory||[]){
+       const line=list[poll.item-1];
+       if(line&&!line.outcome)Object.assign(line,{e,index,poll,step:null});
+     }
      const step=a.step;
      if(step&&step.date===e.date&&e.refs?.includes(step.ref)){
        const line=list[step.no-1];

@@ -1,5 +1,5 @@
-import {icon} from "./design.js?v=dadbb86dd923";
-import {groupFor,groupLabels,project} from "./logic.js?v=95768e3d3efb";
+import {icon} from "./design.js?v=dc746c51ce91";
+import {groupFor,groupLabels,project} from "./logic.js?v=47810760375a";
 
 // Label anchors sit outside the densest area of the map. Each marker still
 // uses a campus coordinate. No nearest-neighbour guessing or remote tiles.

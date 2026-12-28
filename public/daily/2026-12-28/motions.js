@@ -1,9 +1,9 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
-import {decision,secondaryStatus,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,voteBases,nm} from "./logic.js?v=95768e3d3efb";
-import {scaleNo,scalePrompt,scaleLead} from "./scale.js?v=0155e8c20795";
-import {eventStamp} from "./history.js?v=055bc6d29820";
-import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=dadbb86dd923";
+import {decision,secondaryStatus,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,voteBases,nm} from "./logic.js?v=47810760375a";
+import {scaleNo,scalePrompt,scaleLead} from "./scale.js?v=9fd25c4fc536";
+import {eventStamp} from "./history.js?v=9b6d66588014";
+import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=dc746c51ce91";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.procedural?"절차 안건":e.stage==="follow"?"후속·별도 안건":"주요 안건";
@@ -143,7 +143,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!panel.open||printer||loading)return;
    loading=true;
    try{
-     const mod=await import("./motion-print.js?v=1add311ecfa8");
+     const mod=await import("./motion-print.js?v=7e7aeeb8dafe");
      printer=mod.printMotions;
    }catch{
      // Keep CSV, links and the interactive list working offline.
