@@ -1,6 +1,6 @@
-import {displayName,search,mainEvent,decision,stamp} from "./logic.js?v=6dd08bc76478";
-import {esc,icon,tag,locationOf} from "./design.js?v=588b8aa9ad3e";
-import {eventStamp} from "./history.js?v=bfa900c8b778";
+import {displayName,search,mainEvent,decision,stamp} from "./logic.js?v=abe882f18d83";
+import {esc,icon,tag,locationOf} from "./design.js?v=4786b5641399";
+import {eventStamp} from "./history.js?v=f22bdb0b30ab";
 
 // The quick list and the board must return the same campuses. Keep explicit
 // names above incidental mentions in a venue. Never collapse two campuses.

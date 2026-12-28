@@ -1,9 +1,9 @@
 // Printable text and source links for a frozen selection. No query or school
 // is sent to a QR service. Long search strings fall back to the full table.
 import {QrCode} from "./qr.js?v=0e04326549d0";
-import {decision,displayName,eventSource,nm,stages,stamp,voteParts} from "./logic.js?v=6dd08bc76478";
-import {eventStamp} from "./history.js?v=bfa900c8b778";
-import {esc,privateSource} from "./design.js?v=588b8aa9ad3e";
+import {decision,displayName,eventSource,nm,stages,stamp,voteParts,voteShare} from "./logic.js?v=abe882f18d83";
+import {eventStamp} from "./history.js?v=f22bdb0b30ab";
+import {esc,privateSource} from "./design.js?v=4786b5641399";
 
 export function groupPages(groups,limit=7){
  if(!Number.isSafeInteger(limit)||limit<1)throw RangeError("invalid page limit");
@@ -38,13 +38,13 @@ function qr(url){
  return `<svg aria-hidden="true" viewBox="0 0 ${side} ${side}" shape-rendering="crispEdges"><path d="${path}" fill="#12253b"/></svg>`;
 }
 
-function tally(e){
+function tally(e,rates){
  if(!e.vote)return e.review?"세부 표수 대조 중":"표수 미확인";
- const parts=voteParts(e.vote).map(p=>`<span>${esc(p.name)} <b>${nm(p.count)}</b></span>`);
+ const parts=voteParts(e.vote).map(p=>`<span>${esc(p.name)} <b>${nm(p.count)}</b>${rates?" ("+voteShare(p.count,e.vote.total)+")":""}</span>`);
  return `<span class="sum">합계 <b>${nm(e.vote.total)}표</b></span>${parts.join("")}`;
 }
 
-function motionLine({row,e},sources){
+function motionLine({row,e},sources,rates){
  const isFollow=e.stage==="follow";
  const refs=e.refs.map(key=>{
    const s=eventSource(sources,key,e);
@@ -56,7 +56,7 @@ function motionLine({row,e},sources){
  <p>12.${row.day} ${row.time} ${esc(row.label||"소집")}</p>
  <p>${isFollow?"후속·별도":"주요 안건"} <strong>${stages[decision(e)]}</strong></p></div>
  <div><h4>${esc(e.agenda)}</h4>
- <div class="ballot-tally">${tally(e)}</div>
+ <div class="ballot-tally">${tally(e,rates)}</div>
  <div class="ballot-proof"><time>${eventStamp(e)}</time> · ${refs.join(" / ")}</div></div></article>`;
 }
 
@@ -68,7 +68,8 @@ export function printTarget(url,current){
 
 export function printMarkup(groups,{edition,sources},route,current=""){
  if(!groups.some(group=>group.items.length))return "";
- const pages=groupPages(groups),total=pages.reduce((sum,p)=>sum+p.length,0);
+ const rates=new URLSearchParams(route.split("?")[1]||"").get("view")==="rates";
+ const pages=groupPages(groups,rates?6:7),total=pages.reduce((sum,p)=>sum+p.length,0);
  const specific=route.length<=130&&/^#results\?[a-zA-Z0-9%_.~*+&=\-]+$/.test(route);
  const base=printTarget(edition.url,current);
  const url=base+(specific?route:"#results");
@@ -77,13 +78,13 @@ export function printMarkup(groups,{edition,sources},route,current=""){
  return pages.map((items,i)=>`<section class="ballot-page">
   <div class="ballot-title"><div>
    <p>총회 시계　/　2026. 12. 28　·　대법원장 탄핵소추 관련 대학 학생총회</p>
-   <h2>안건별 의결표</h2>
+   <h2>안건별 의결표${rates?" · 표수와 비율":""}</h2>
    <p>${stamp(edition.asOf)} KST 확인　·　총회 ${groups.length}건　·　의결 ${total}건</p>
   </div><a href="${esc(url)}">${mark}${specific?"선택 조건으로 열기":"전체 의결표 열기"}</a></div>
   <div class="ballot-caption"><b>28일 소집분 ${counts[0]}건　 /　27일 소집분 ${counts[1]}건</b><span>${i+1} / ${pages.length}</span></div>
-  ${items.map(item=>motionLine(item,sources)).join("")}
+  ${items.map(item=>motionLine(item,sources,rates)).join("")}
   <div class="ballot-notes">
-   <p>안건별로 투표 인원이 다를 수 있습니다. 0은 해당 표가 없음이 확인된 경우입니다. 기권·무효를 합쳐 발표한 경우 두 항목을 나누지 않았습니다.</p>
+   <p>${rates?"비율은 각 안건의 총투표수를 기준으로 소수 첫째 자리까지 반올림했습니다.":"안건별로 투표 인원이 다를 수 있습니다."} 0은 해당 표가 없음이 확인된 경우입니다. 기권·무효를 합쳐 발표한 경우 두 항목을 나누지 않았습니다.</p>
    <p>화면 확인과 보도·게시 시각은 의결 시각과 다를 수 있습니다. 출처명을 누르면 해당 근거로 이동합니다. QR 코드는 최신 공개판을 엽니다.</p>
    <a href="${esc(base)}#results">${esc(edition.url.slice(8))}#results</a>
   </div>

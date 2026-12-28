@@ -169,3 +169,16 @@ export function eventSource(sources,id,event){
  const clock=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,"0")).join(":");
  return {...s,clock,url:s.url+"&t="+t+"s",by:s.by+" · "+clock,title:s.title+" · "+clock+"부터 보기"};
 }
+
+// Express the share of a single motion's reported total. Round half up
+// using integer arithmetic, preserving the difference between zero and a
+// positive minority that would otherwise round to zero.
+export function voteShare(n,total){
+ if(!Number.isSafeInteger(total)||total<=0||!Number.isSafeInteger(n)||n<0||n>total)return "";
+ if(n===0)return "0%";
+ if(n===total)return "100%";
+ const tenths=Math.floor((2000*n+total)/(2*total));
+ if(tenths===0)return "0.1% 미만";
+ if(tenths===1000)return "99.9% 초과";
+ return (tenths/10).toFixed(1)+"%";
+}

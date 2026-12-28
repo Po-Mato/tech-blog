@@ -1,8 +1,8 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
-import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource} from "./logic.js?v=6dd08bc76478";
-import {eventStamp} from "./history.js?v=bfa900c8b778";
-import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=588b8aa9ad3e";
+import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,nm} from "./logic.js?v=abe882f18d83";
+import {eventStamp} from "./history.js?v=f22bdb0b30ab";
+import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=4786b5641399";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.stage==="follow"?"후속·별도 안건":"주요 안건";
@@ -17,22 +17,52 @@ export function selectMotions(all,{kind="all",query="",day=""}={}){
    row,items:items.filter(e=>kind==="counts"?!!e.vote:kind==="extra"?e.stage==="follow":kind==="main"?e.stage!=="follow":true)
  })).filter(v=>v.items.length);
 }
-export function motionCsv(groups,model){
+export function motionCsv(groups,model,rates=false){
  const cols=["학교","캠퍼스","소집일","공고 시각","유형","의결 안건","결과","기록 시점과 구분","투표","찬성","반대","기권","무효","그 외","세부 미확인","근거 설명","해당 안건 원문","확인 기준 KST","기권·무효 합계"];
+ const keys=rates?Object.keys(voteLabel):[];
+ cols.push(...keys.map(k=>voteLabel[k]+" 비율(%)"));
  return [cols,...groups.flatMap(({row:v,items})=>items.map(e=>{
    const tally=e.vote;
-   const rest=tally?voteParts(tally).find(p=>p.key==="unknown")?.count:undefined;
+   const parts=tally?voteParts(tally):[];
+   const rest=parts.find(p=>p.key==="unknown")?.count;
+   const ratios=keys.map(k=>{
+     const n=parts.find(p=>p.key===k)?.count;
+     return n==null?undefined:Number((n*100/tally.total).toFixed(4));
+   });
    return [v.name,v.campus,"2026-12-"+v.day,v.time,category(e),e.agenda,stages[decision(e)],eventStamp(e),
      tally?.total,tally?.yes,tally?.no,tally?.abstain,tally?.invalid,tally?.other,rest,e.body,
-     e.refs.map(k=>csvSource(eventSource(model.sources,k,e))).join(" "),model.edition.asOf,tally?.abstainInvalid];
+     e.refs.map(k=>csvSource(eventSource(model.sources,k,e))).join(" "),model.edition.asOf,tally?.abstainInvalid,...ratios];
  }))];
 }
-function card(v,e,sources){
- const references=e.refs.map(k=>{
+function motionReferences(e,sources){
+ return e.refs.map(k=>{
    const s=eventSource(sources,k,e);
    if(s.privateAt)return privateSource(s);
    return `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(s.by)} ${icon("out",12)}<span class="sr">${esc(s.title)} 새 창</span></a>`;
  }).join("");
+}
+
+export function shareList(groups,sources){
+ return groups.flatMap(({row:v,items})=>items.map(e=>{
+   const parts=e.vote?voteParts(e.vote):[];
+   const name=esc(displayName(v));
+   const title=e.stage==="follow"?"후속·별도":"주요";
+   const text=parts.length?`<span class="rate-strip" aria-hidden="true">${parts.map(p=>`<i class="v-${p.key}" style="width:${p.count/e.vote.total*100}%"></i>`).join("")}</span>
+     <span class="rate-values">${parts.map(p=>`<span><span class="rate-label"><i aria-hidden="true" class="v-${p.key}"></i>${esc(p.name)}</span><b>${nm(p.count)}표</b><span>${voteShare(p.count,e.vote.total)}</span></span>`).join("")}</span>`
+     :`<span class="rate-unknown">${e.review?"표수 대조 중":"표수 미확인"}</span>`;
+   return `<details class="motion-rate" data-rate-school="${v.id}">
+   <summary><span class="rate-title"><strong>${name}</strong> <span>${title} · ${esc(stages[decision(e)])}</span>
+   <b>${e.vote?"총 "+nm(e.vote.total)+"표":""}</b>${icon("down",15)}</span>
+   <span class="rate-agenda">${esc(e.agenda)}</span>
+   <span class="rate-marks">${text}</span></summary>
+   <div class="rate-proof"><div><a data-action="open" data-id="${v.id}" href="#row-${v.id}">${name} 기록 ${icon("arrow",14)}</a>
+    <span>12.${v.day} ${v.time} ${esc(v.label||"소집")}</span></div>
+    <p><time>${eventStamp(e)}</time>　${narrative(e.body)}</p><div class="motion-sources">${motionReferences(e,sources)}</div></div>
+   </details>`;
+ })).join("");
+}
+function card(v,e,sources){
+ const references=motionReferences(e,sources);
  const title=e.explain||(e.vote?"집계 근거":"의결 근거");
  const proof=e.review?"":`<details class="motion-proof"><summary><span class="sr">${esc(displayName(v))} ${category(e)} </span>${esc(title)} ${icon("down",14)}</summary>
  <p>${narrative(e.body)}</p></details>`;
@@ -54,15 +84,21 @@ export function motionSection({rows,sources,edition}){
  <summary><h3>${icon("check",18)}<b>안건별 의결표</b><span>28일 소집분 ${count(today)}건 · 전날 소집분 ${count(groups)-count(today)}건</span>${icon("down",16)}</h3></summary>
  <div class="motion-desk">
  <p>${stamp(edition.asOf)} KST까지 가결·부결이 확인된 안건만 실었습니다. 같은 총회라도 안건마다 투표 인원이 다를 수 있습니다. 학교가 기권과 무효를 합산한 경우 합계만 표시하고 두 칸은 비워 둡니다.</p>
+ <div class="rate-switch js" role="group" aria-label="의결표 보기 방식">
+  <button id="motion-full" aria-pressed="true" aria-controls="motion-list">안건 상세</button>
+  <button id="motion-rates" aria-pressed="false" aria-controls="motion-comparison">표수·비율 비교</button>
+ </div>
  <div class="motion-fields js"><div class="searchbox"><label for="motion-q" class="sr">의결표에서 학교·캠퍼스·지역 찾기</label>${icon("search",17)}<input id="motion-q" type="search" placeholder="학교·캠퍼스·지역" maxlength="72" autocomplete="off"></div>
  <select id="motion-day" aria-label="의결표의 소집일"><option value="">모든 소집일</option><option value="28">28일 소집</option><option value="27">27일 소집</option></select>
  <select id="motion-kind" aria-label="의결표의 안건 구분">${Object.entries(modes).map(([k,label])=>`<option value="${k}">${label}</option>`).join("")}</select></div>
  <div class="motion-tools js"><span id="motion-n" role="status"></span>
  <button id="motion-link">${icon("link",15)}의결표 링크</button><button id="motion-file" aria-label="선택한 의결표 CSV 받기">${icon("download",15)}CSV</button>
  <button id="motion-print" aria-label="선택한 의결표 A4 인쇄" disabled>${icon("print",15)}A4 인쇄</button></div>
+ <div id="motion-scale" hidden>안건별 총투표수로 나눈 비율입니다. 소수 첫째 자리까지 반올림해 합계가 100%와 조금 다를 수 있습니다. 행을 열어 출처를 확인하세요.</div>
+ <div id="motion-comparison" hidden></div>
  <div id="motion-list">${groups.map(g=>report(g,sources)).join("")}</div>
  <div id="motion-none" hidden><p>조건에 맞는 의결 기록이 없습니다.</p><button id="motion-reset" class="outline">전체 안건 보기</button></div>
- <p class="motion-end">27일 소집 후 자정을 넘긴 의왕의 의결은 28일 소집 건수에서 뺐습니다. 표수 미확인은 결과만 확인된 경우입니다. 자료가 다를 때는 채택한 수치의 근거를 안건 아래에 적었습니다. 내역을 가리기 어려운 경우에는 표수 계산을 보류합니다. CSV의 빈칸은 미확인, 0은 해당 표가 없다고 확인된 경우입니다.</p>
+ <p class="motion-end">27일 소집 후 자정을 넘긴 의왕의 의결은 28일 소집 건수에서 뺐습니다. 표수 미확인은 결과만 확인된 경우입니다. 자료가 다를 때는 채택한 수치의 근거를 안건 아래에 적었습니다. 내역을 가리기 어려운 경우에는 표수 계산을 보류합니다. CSV의 빈칸은 미확인, 0은 해당 표가 없다고 확인된 경우입니다. 비교 보기의 CSV에는 비율을 소수 넷째 자리까지 담습니다.</p>
  <div class="reel-lower js"><button id="motion-hide">의결표 접기 ${icon("top",15)}</button></div></div>
  </details>`;
 }
@@ -76,7 +112,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!panel.open||printer||loading)return;
    loading=true;
    try{
-     const mod=await import("./motion-print.js?v=07e633d33ed3");
+     const mod=await import("./motion-print.js?v=4f2c2b4c0bad");
      printer=mod.printMotions;
    }catch{
      // Keep CSV, links and the interactive list working offline.
@@ -92,13 +128,15 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!hits.length||!panel.open)return;
    try{printer(hits,model,route());}catch{toast("인쇄 창을 열지 못했습니다. CSV로도 저장할 수 있습니다.");}
  };
- let hits=all;
+ let hits=all,rates=false;
+ const full=$("#motion-full"),compact=$("#motion-rates"),comparison=$("#motion-comparison");
  const cards=[...panel.querySelectorAll("article")];
  function route(){
   const params=new URLSearchParams();
   if(q.value.trim())params.set("q",q.value.trim());
   if(day.value)params.set("day",day.value);
   if(kind.value!=="all")params.set("kind",kind.value);
+  if(rates)params.set("view","rates");
   return "#results"+(params.size?"?"+params:"");
  }
  function render(){
@@ -108,12 +146,20 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
     cards[i].hidden=!show;
     if(show)cards[i].querySelectorAll(".motion-line").forEach((el,j)=>{el.hidden=!show.items.includes(items[j]);});
   }
+  full.setAttribute("aria-pressed",String(!rates));
+  compact.setAttribute("aria-pressed",String(rates));
+  comparison.hidden=!rates;
+  $("#motion-scale").hidden=!rates||!hits.length;
+  $("#motion-list").hidden=rates;
+  if(rates)comparison.innerHTML=shareList(hits,model.sources);
+  else comparison.replaceChildren();
   $("#motion-n").textContent="총회 "+hits.length+"건 · 의결 "+count(hits)+"건";
   $("#motion-none").hidden=!!hits.length;
   $("#motion-file").disabled=!hits.length;
   print.disabled=!hits.length||loading;
  }
  function select(params){
+  rates=params.get("view")==="rates";
   const date=params.get("day"),view=params.get("kind");
   day.value=["28","27"].includes(date)?date:"";
   kind.value=Object.hasOwn(modes,view)?view:"all";
@@ -128,10 +174,16 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
  panel.querySelector("summary").onclick=()=>{
    if(panel.open)clearLink();else interrupt();
  };
- q.oninput=kind.onchange=day.onchange=render;
+ function onChange(){
+   render();
+   if(rates||location.hash.startsWith("#results?"))history.replaceState(history.state,"",route());
+ }
+ full.onclick=()=>{if(rates){rates=false;onChange();}};
+ compact.onclick=()=>{if(!rates){rates=true;onChange();}};
+ q.oninput=kind.onchange=day.onchange=onChange;
  $("#motion-link").onclick=()=>copy(model.edition.url+route());
- $("#motion-file").onclick=()=>writeCsv(motionCsv(hits,model),"campus-motions-20261228");
- $("#motion-reset").onclick=()=>{select(new URLSearchParams());jump("results");q.focus({preventScroll:true});};
+ $("#motion-file").onclick=()=>writeCsv(motionCsv(hits,model,rates),rates?"campus-motions-rates-20261228":"campus-motions-20261228");
+ $("#motion-reset").onclick=()=>{q.value="";day.value="";kind.value="all";onChange();jump("results");q.focus({preventScroll:true});};
  $("#motion-hide").onclick=()=>{clearLink();panel.open=false;jump("results");panel.querySelector("summary").focus({preventScroll:true});};
  render();void prepare();
  return {

@@ -1,5 +1,5 @@
-import {eventStamp} from "./history.js?v=bfa900c8b778";
-import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=6dd08bc76478";
+import {eventStamp} from "./history.js?v=f22bdb0b30ab";
+import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=abe882f18d83";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 // Korean line breaking can wrap just after the thousands separator on iOS.
