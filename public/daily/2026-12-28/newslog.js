@@ -1,9 +1,9 @@
 // The event log is a projection of confirmed day-28 records only. The
 // midnight ballot and the earlier call that prompted it remain linked apart.
-import {mainEvent as primary,currentStage,stageTitle,displayName,quorum,people,countLabel,terminal,voteParts,nm,stamp,moment,search,eventSource,csvSource} from "./logic.js?v=7f0154c84a4b";
-import {cutoff,keyFor,changedItems,editionFilter,revisionView} from "./changes.js?v=810e25655634";
-import {eventStamp} from "./history.js?v=1f40d448bc13";
-import {icon,esc,tag,locationOf,narrative,privateSource} from "./design.js?v=e315a58ba0ec";
+import {mainEvent as primary,currentStage,stageTitle,displayName,quorum,people,countLabel,terminal,voteParts,nm,stamp,moment,search,eventSource,csvSource} from "./logic.js?v=d0492f8527b4";
+import {cutoff,keyFor,changedItems,editionFilter,revisionView} from "./changes.js?v=b46c0c07fabe";
+import {eventStamp} from "./history.js?v=035807b9cb3c";
+import {icon,esc,tag,locationOf,narrative,privateSource} from "./design.js?v=eb2b9cd50ef0";
 
 const status={all:"전체",decided:"가결·부결",seen:"진행 확인",other:"그 외 결론"};
 function band(v){
@@ -91,7 +91,7 @@ function summary(v,{edition,sources},items){
    return `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(s.by)} ${icon("out",13)}<span class="sr">${esc(s.title)} 새 창</span></a>`;
  }).join("");
  const vote=e.vote;
- const tagText=vote?`<p class="log-figures">${esc(e.agenda)} · 투표 ${people(vote.total)}<br>${voteParts(vote).map(p=>`<span>${p.name} <b>${nm(p.count)}</b></span>`).join("")}</p>`
+ const tagText=vote?`<p class="log-figures">${esc(e.agenda)} · 투표 ${nm(vote.total)}표<br>${voteParts(vote).map(p=>`<span>${p.name} <b>${nm(p.count)}</b></span>`).join("")}</p>`
    :`<p>${narrative(e.body)}</p>`;
  const history=v.events.length>1?"전체 "+v.events.length+"건":"상세";
  return `<article class="log-item">

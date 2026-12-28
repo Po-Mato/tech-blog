@@ -1,8 +1,8 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
-import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,nm} from "./logic.js?v=7f0154c84a4b";
-import {eventStamp} from "./history.js?v=1f40d448bc13";
-import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=e315a58ba0ec";
+import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,voteBases,nm} from "./logic.js?v=d0492f8527b4";
+import {eventStamp} from "./history.js?v=035807b9cb3c";
+import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=eb2b9cd50ef0";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.stage==="follow"?"후속·별도 안건":"주요 안건";
@@ -21,11 +21,11 @@ export function selectMotions(all,{kind="all",query="",day=""}={}){
  })).filter(v=>v.items.length);
 }
 export function motionCsv(groups,model,rates=false){
- const cols=["학교","캠퍼스","소집일","공고 시각","유형","의결 안건","결과","기록 시점과 구분","투표","찬성","반대","기권","무효","그 외","세부 미확인","근거 설명","해당 안건 원문","확인 기준 KST","기권·무효 합계"];
+ const cols=["학교","캠퍼스","소집일","공고 시각","유형","의결 안건","결과","기록 시점과 구분","투표","찬성","반대","기권","무효","그 외","세부 미확인","근거 설명","해당 안건 원문","확인 기준 KST","기권·무효 합계","표결 때 인원 구분","표결 때 인원","인원과 투표수의 차이","해당 인원 대비 찬성(%)"];
  const keys=rates?Object.keys(voteLabel):[];
  cols.push(...keys.map(k=>voteLabel[k]+" 비율(%)"));
  return [cols,...groups.flatMap(({row:v,items})=>items.map(e=>{
-   const tally=e.vote;
+   const tally=e.vote,base=voteBases(e);
    const parts=tally?voteParts(tally):[];
    const rest=parts.find(p=>p.key==="unknown")?.count;
    const ratios=keys.map(k=>{
@@ -34,7 +34,8 @@ export function motionCsv(groups,model,rates=false){
    });
    return [v.name,v.campus,"2026-12-"+v.day,v.time,category(e),e.agenda,stages[decision(e)],eventStamp(e),
      tally?.total,tally?.yes,tally?.no,tally?.abstain,tally?.invalid,tally?.other,rest,e.body,
-     e.refs.map(k=>csvSource(eventSource(model.sources,k,e))).join(" "),model.edition.asOf,tally?.abstainInvalid,...ratios];
+     e.refs.map(k=>csvSource(eventSource(model.sources,k,e))).join(" "),model.edition.asOf,tally?.abstainInvalid,
+     base?.label,base?.n,base?.difference,base?Number((tally.yes*100/base.n).toFixed(4)):undefined,...ratios];
  }))];
 }
 function motionReferences(e,sources){
@@ -46,6 +47,15 @@ function motionReferences(e,sources){
 }
 
 const proxyButton=(v,e)=>v.proxy&&e.stage==="passed"?`<button class="js why-proxy" data-action="proxy">개회 인원과 투표수가 다른 이유 ${icon("down",14)}</button>`:"";
+function compareBases(e){
+ const base=voteBases(e);
+ if(!base)return "";
+ return `<span class="vote-bases">
+ <span class="base-caption">찬성 ${nm(e.vote.yes)}표를 무엇으로 나눴나요?</span>
+ <span class="base-row">투표수 <span>${nm(e.vote.total)}표</span><b>${base.ballots}</b></span>
+ <span class="base-row">${base.label} 인원 <span>${nm(base.n)}명</span><b>${base.present}</b></span>
+ </span>`;
+}
 export function shareList(groups,sources){
  return groups.flatMap(({row:v,items})=>items.map(e=>{
    const parts=e.vote?voteParts(e.vote):[];
@@ -58,7 +68,7 @@ export function shareList(groups,sources){
    <summary><span class="rate-title"><strong>${name}</strong> <span>${title} · ${esc(stages[decision(e)])}</span>
    <b>${e.vote?"총 "+nm(e.vote.total)+"표":""}</b>${icon("down",15)}</span>
    <span class="rate-agenda">${esc(e.agenda)}</span>
-   <span class="rate-marks">${text}</span></summary>
+   <span class="rate-marks">${text}</span>${compareBases(e)}</summary>
    <div class="rate-proof"><div><a data-action="open" data-id="${v.id}" href="#row-${v.id}">${name} 기록 ${icon("arrow",14)}</a>
     <span>12.${v.day} ${v.time} ${esc(v.label||"소집")}</span></div>
     <p><time>${eventStamp(e)}</time>　${narrative(e.body)}</p>${proxyButton(v,e)}<div class="motion-sources">${motionReferences(e,sources)}</div></div>
@@ -73,7 +83,7 @@ function card(v,e,sources){
  return `<div class="motion-line"><div class="motion-name">
  <small>${category(e)}</small><h5>${esc(e.agenda)} <strong>${stages[decision(e)]}</strong></h5>
  <time>${eventStamp(e)}</time><div class="motion-sources">${references}</div>
- </div>${e.vote?ballots(e.vote):e.review?`<div class="motion-review"><b>결과 확인 · 표수 대조 중</b><p>${narrative(e.body)}</p></div>`:'<p class="no-count">표수 미확인</p>'}${proof}</div>`;
+ </div>${e.vote?ballots(e.vote):e.review?`<div class="motion-review"><b>결과 확인 · 표수 대조 중</b><p>${narrative(e.body)}</p></div>`:'<p class="no-count">표수 미확인</p>'}${compareBases(e)}${proof}</div>`;
 }
 function report({row:v,items},sources){
  return `<article data-school="${v.id}"><div><div class="motion-call">12.${v.day} ${v.time} ${v.label||"소집"}</div>
@@ -98,7 +108,7 @@ export function motionSection({rows,sources,edition}){
  <div class="motion-tools js"><span id="motion-n" role="status"></span>
  <button id="motion-link">${icon("link",15)}의결표 링크</button><button id="motion-file" aria-label="선택한 의결표 CSV 받기">${icon("download",15)}CSV</button>
  <button id="motion-print" aria-label="선택한 의결표 A4 인쇄" disabled>${icon("print",15)}A4 인쇄</button></div>
- <div id="motion-scale" hidden>안건별 총투표수로 나눈 비율입니다. 소수 첫째 자리까지 반올림해 합계가 100%와 조금 다를 수 있습니다. 행을 열어 출처를 확인하세요.</div>
+ <div id="motion-scale" hidden>색 막대는 안건별 총투표수로 나눈 비율입니다. 같은 표결에서 재석·현장 인원이 투표수와 다르게 확인된 경우 두 기준의 찬성률을 함께 실었습니다. 소수 첫째 자리까지 반올림해 합계가 100%와 조금 다를 수 있습니다. 행을 열어 출처를 확인하세요.</div>
  <div id="motion-comparison" hidden></div>
  <div id="motion-list">${groups.map(g=>report(g,sources)).join("")}</div>
  <div id="motion-none" hidden><p>조건에 맞는 의결 기록이 없습니다.</p><button id="motion-reset" class="outline">전체 안건 보기</button></div>
@@ -116,7 +126,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!panel.open||printer||loading)return;
    loading=true;
    try{
-     const mod=await import("./motion-print.js?v=86b3486f877c");
+     const mod=await import("./motion-print.js?v=a29b5d04e698");
      printer=mod.printMotions;
    }catch{
      // Keep CSV, links and the interactive list working offline.

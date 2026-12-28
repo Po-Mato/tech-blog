@@ -170,6 +170,16 @@ export function eventSource(sources,id,event){
  return {...s,clock,url:s.url+"&t="+t+"s",by:s.by+" · "+clock,title:s.title+" · "+clock+"부터 보기"};
 }
 
+// The applicable headcount is evidence tied to this exact motion. Never
+// borrow a quorum, opening count or a count from a different ballot.
+export function voteBases(e){
+ const {vote:v,presentAtVote:n,presentLabel:label}=e;
+ if(!decision(e)||!v||!["재석","현장"].includes(label)||!Number.isSafeInteger(n)||n<=v.total)return null;
+ const ballots=voteShare(v.yes,v.total),present=voteShare(v.yes,n);
+ if(!ballots||!present)return null;
+ return {n,label,ballots,present,difference:n-v.total};
+}
+
 // Express the share of a single motion's reported total. Round half up
 // using integer arithmetic, preserving the difference between zero and a
 // positive minority that would otherwise round to zero.

@@ -1,8 +1,8 @@
 // Keep references to school broadcasters and on-site press separate from
 // verified meeting events. No embedding, client clock or playback detection.
-import {esc,icon,tag,locationOf} from "./design.js?v=e315a58ba0ec";
-import {displayName,phase,sig,mainEvent,countLabel,eventSource,stageTitle} from "./logic.js?v=7f0154c84a4b";
-import {eventStamp} from "./history.js?v=1f40d448bc13";
+import {esc,icon,tag,locationOf} from "./design.js?v=eb2b9cd50ef0";
+import {displayName,phase,sig,mainEvent,countLabel,eventSource,stageTitle} from "./logic.js?v=d0492f8527b4";
+import {eventStamp} from "./history.js?v=035807b9cb3c";
 
 export function feeds(row,sources){
  const from=[...row.refs,...row.events.flatMap(e=>e.refs)];
@@ -36,7 +36,7 @@ function item(v,links,edition){
  <small>${state(s)} · ${sig(s.date)} 확인</small></span>${icon("out",16)}
  <span class="sr">${name} · ${esc(s.title)} 유튜브 새 창</span></a>${s.cues?`<div class="channel-scenes">${s.cues.map(cue).join("")}</div>`:""}`;
  const e=mainEvent(v);
- const brief=e?`<p><time>${eventStamp(e)}</time>${e.vote?" · 투표 "+e.vote.total.toLocaleString("ko-KR")+"명":e.attendance!=null?" · "+esc(countLabel(e)):""}</p>`:"<p>공고만 확인</p>";
+ const brief=e?`<p><time>${eventStamp(e)}</time>${e.vote?" · 투표 "+e.vote.total.toLocaleString("ko-KR")+"표":e.attendance!=null?" · "+esc(countLabel(e)):""}</p>`:"<p>공고만 확인</p>";
  return `<article class="channel" data-channel="${v.id}">
  <div class="station"><span>${esc(locationOf(v))} · ${v.time} ${v.label||"소집"}</span>
  <h3><button data-action="open" data-id="${v.id}">${name} ${icon("arrow",15)}</button></h3></div>

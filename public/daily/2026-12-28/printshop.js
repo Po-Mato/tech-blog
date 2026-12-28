@@ -1,6 +1,6 @@
 // Loaded only near the reader's desk. All type is laid over a local painted
 // scene. The same canvas is the preview, the downloadable PNG and print page.
-import {clockPose,nm,voteParts} from "./logic.js?v=7f0154c84a4b";
+import {clockPose,nm,voteParts} from "./logic.js?v=d0492f8527b4";
 import {QrCode} from "./qr.js?v=0e04326549d0";
 
 const paper="#fffaf0",ink="#14273c",muted="#475365",red="#98371f",rule="#a69b89";
@@ -108,7 +108,7 @@ function secondary(pen,card,i,summary){
  line(card.name,x,1065,36,w,{font:serif,weight:800});
  line(card.note,x,1103,22,w,{color:muted});
  inkLine(x,1120,end);
- const sub=card.vote?"투표 "+nm(card.vote.total)+"명"+(card.vote.yes!=null?"  ·  찬성 "+nm(card.vote.yes)+"표":""):
+ const sub=card.vote?"투표 "+nm(card.vote.total)+"표"+(card.vote.yes!=null?"  ·  찬성 "+nm(card.vote.yes)+"표":""):
     card.headcount||(card.stage==="call"?card.threshold:card.caption||card.threshold);
  line(sub,x,1155,26,w,{weight:700});
  line("대표 출처   "+card.by,x,1190,21,w,{color:muted});

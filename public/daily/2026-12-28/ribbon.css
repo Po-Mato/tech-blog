@@ -313,6 +313,13 @@
 .motion-name small,.motion-name time{display:block;font-size:13px}
 .motion-sources{flex-wrap:wrap;font-weight:650;gap:0 15px;line-height:1.4;color:var(--teal)}
 .motion-sources a{min-height:34px;gap:4px}
+.vote-bases{grid-column:1/-1;display:grid;max-width:37rem;background:var(--soft);padding:10px 14px;border-inline-start:3px solid var(--teal);font-size:14px;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums}
+.motion-rate .vote-bases{margin:8px 0 2px}
+.base-caption{font-weight:700;padding-bottom:5px}
+.base-row{display:grid;grid-template-columns:minmax(5em,1fr) auto minmax(5.3em,auto);align-items:baseline;padding-top:4px}
+.base-row+.base-row{margin-top:3px;border-top:1px solid var(--rule)}
+.base-row b{text-align:right;color:var(--teal);font-size:16px}
+@media(max-width:370px){.vote-bases{padding-inline:8px}.base-row{grid-template-columns:1fr auto 4.7em}}
 .motion-proof{grid-column:1/-1;font-size:14px;line-height:1.7}
 .motion-proof summary{display:flex;align-items:center;gap:7px;min-height:40px;width:fit-content;max-width:100%;font-weight:650;color:var(--teal)}
 .motion-proof[open] summary svg{transform:rotate(180deg)}

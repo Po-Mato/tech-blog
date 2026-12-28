@@ -1,5 +1,5 @@
-import {nm,people,voteShare} from "./logic.js?v=7f0154c84a4b";
-import {esc,icon} from "./design.js?v=e315a58ba0ec";
+import {nm,people,voteShare} from "./logic.js?v=d0492f8527b4";
+import {esc,icon} from "./design.js?v=eb2b9cd50ef0";
 
 // Only the opening headcount changes. The recorded vote always has its own denominator.
 export function attendanceCase(row,forms){
@@ -26,7 +26,7 @@ export function proxyPanel({rows,sources}){
  const minimum=row.q-direct;
  const labels=[[0,"위임장 없이"],[minimum-1,"1명 부족"],[minimum,"기준 충족"],[forms,"개회 당시"]];
  return `<details id="proxy">
-  <summary><span>광주교대 <b>개회 ${people(opening)}과 투표 ${people(vote.total)}</b></span>${icon("down",18)}</summary>
+  <summary><span>광주교대 <b>개회 ${people(opening)}과 투표 ${nm(vote.total)}표</b></span>${icon("down",18)}</summary>
   <div class="proxy-grid">
   <div class="proxy-facts">
    <h3>개회와 표결은 따로 셉니다</h3>

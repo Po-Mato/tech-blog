@@ -1,11 +1,11 @@
-import {traceLaunch} from "./samples.js?v=2499b764b738";
-import {mapFrame,regionFor} from "./timeatlas.js?v=39f535a9c73d";
-import {motionSection} from "./motions.js?v=1f10d43d2e3d";
-import {highlights} from "./changes.js?v=810e25655634";
-import {logSection,confirmed} from "./newslog.js?v=66cb0d0e74a5";
-import {decision,mainEvent,groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=7f0154c84a4b";
-import {icon,esc,sourceList,evidence,narrative} from "./design.js?v=e315a58ba0ec";
-import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=1f40d448bc13";
+import {traceLaunch} from "./samples.js?v=bdd984f2b7c5";
+import {mapFrame,regionFor} from "./timeatlas.js?v=58ca817d9bbd";
+import {motionSection} from "./motions.js?v=cd45436944c2";
+import {highlights} from "./changes.js?v=b46c0c07fabe";
+import {logSection,confirmed} from "./newslog.js?v=1def397b1949";
+import {decision,mainEvent,groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=d0492f8527b4";
+import {icon,esc,sourceList,evidence,narrative} from "./design.js?v=eb2b9cd50ef0";
+import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=035807b9cb3c";
 
 export function stageLinks(counts){
  const tally={...counts,call:counts.pending+counts.later};
@@ -44,7 +44,7 @@ function articles(list,offset){
  return list.slice(offset,offset+size).map(({row:v,e})=>{
    const time=e?eventStamp(e):"12."+v.day+" "+v.time+" · "+(v.label||"소집");
    const title=e?stageTitle(e):"공고만 확인";
-   const number=e?.vote?" · 투표 "+nm(e.vote.total)+"명":e?.attendance!=null?" · "+countLabel(e):"";
+   const number=e?.vote?" · 투표 "+nm(e.vote.total)+"표":e?.attendance!=null?" · "+countLabel(e):"";
    return `<a href="#row-${v.id}" data-action="open" data-id="${v.id}">
     <span class="press-stamp">${esc(time)}</span>
     <strong>${esc(displayName(v))} ${icon("arrow",14)}</strong>

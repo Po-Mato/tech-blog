@@ -1,6 +1,6 @@
-import {mainEvent,displayName,phase,currentStage,quorum,mark,stamp,nm,people,totals,voteParts,countLabel,scheduleFor} from "./logic.js?v=7f0154c84a4b";
-import {eventStamp} from "./history.js?v=1f40d448bc13";
-import {locationOf,icon,esc,privateSource} from "./design.js?v=e315a58ba0ec";
+import {mainEvent,displayName,phase,currentStage,quorum,mark,stamp,nm,totals,voteParts,countLabel,scheduleFor} from "./logic.js?v=d0492f8527b4";
+import {eventStamp} from "./history.js?v=035807b9cb3c";
+import {locationOf,icon,esc,privateSource} from "./design.js?v=eb2b9cd50ef0";
 
 // Selections contain record identifiers, not prose. Even a hand-edited URL
 // can only rearrange the evidence in this edition. Do not serialize search,
@@ -22,7 +22,7 @@ export function panelText(v,{edition,sources}){
  const ref=e?.refs?.[0]||v.refs[0];
  const result=phase(v,edition.asOf);
  const vote=e?.vote;
- const detail=e?(vote?["투표 "+people(vote.total),...voteParts(vote).map(p=>p.name+" "+nm(p.count))].join("   "):
+ const detail=e?(vote?["투표 "+nm(vote.total)+"표",...voteParts(vote).map(p=>p.name+" "+nm(p.count))].join("   "):
     e.review?"결과 확인 · 표수 대조 중":e.attendance!=null?countLabel(e):e.agenda||""):v.agenda?.items[0]||v.place;
  const note=e?eventStamp(e):"12."+v.day+" "+v.time+" "+(v.label||"소집 공고");
  const agenda=v.agenda;
@@ -116,7 +116,7 @@ export function startFolio(model,{jump,show,copy,getSaved,getVisible}){
    markBusy(true);
    try{
      const [{typeset},image]=await Promise.all([
-       import("./printshop.js?v=d656b6a5d60b"),scene(next.cards[0].period),
+       import("./printshop.js?v=42266b67b19b"),scene(next.cards[0].period),
        document.fonts?.load("800 36px Story","총회 시계"),
        document.fonts?.load("500 22px Type","출석 확인"),
        document.fonts?.load("500 24px Mono","00:45")

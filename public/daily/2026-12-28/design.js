@@ -1,5 +1,5 @@
-import {eventStamp} from "./history.js?v=1f40d448bc13";
-import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=7f0154c84a4b";
+import {eventStamp} from "./history.js?v=035807b9cb3c";
+import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=d0492f8527b4";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 // Korean line breaking can wrap just after the thousands separator on iOS.
@@ -60,7 +60,7 @@ export function sourceList(ids,sources,e){
 }
 export function ballots(vote){
  const parts=voteParts(vote);
- return `<div class="ballots"><b>투표 ${nm(vote.total)}명</b><div class="strips" aria-hidden="true">${parts.map(p=>`<i class="v-${p.key}" style="width:${p.count/vote.total*100}%"></i>`).join("")}</div>
+ return `<div class="ballots"><b>투표 ${nm(vote.total)}표</b><div class="strips" aria-hidden="true">${parts.map(p=>`<i class="v-${p.key}" style="width:${p.count/vote.total*100}%"></i>`).join("")}</div>
  <div class="breakdown">${parts.map(p=>`<span><i class="v-${p.key}"></i>${p.name} <b>${nm(p.count)}</b></span>`).join("")}</div></div>`;
 }
 export function evidence(v,e){
@@ -159,7 +159,7 @@ export function readout(v,sources){
  if(e.vote){
    const parts=voteParts(e.vote).map(p=>`<span>${esc(p.name)} <b>${nm(p.count)}</b></span>`);
    headline=`<strong>${esc(e.agenda)} · ${stageTitle(e)}</strong>
-    <div class="read-vote"><b>투표 ${people(e.vote.total)}</b>${parts.join("")}</div>`;
+    <div class="read-vote"><b>투표 ${nm(e.vote.total)}표</b>${parts.join("")}</div>`;
  }else if(count){
    const context=v.q!=null&&!v.disputed&&!e.noScale?"개회 기준 "+quorum(v):"";
    const brief=e.noScale||(e.stage!=="waiting"&&e.stage!=="scene")?`<p>${narrative(e.body)}</p>`:"";

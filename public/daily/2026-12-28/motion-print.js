@@ -1,9 +1,9 @@
 // Printable text and source links for a frozen selection. No query or school
 // is sent to a QR service. Long search strings fall back to the full table.
 import {QrCode} from "./qr.js?v=0e04326549d0";
-import {decision,displayName,eventSource,nm,stages,stamp,voteParts,voteShare} from "./logic.js?v=7f0154c84a4b";
-import {eventStamp} from "./history.js?v=1f40d448bc13";
-import {esc,privateSource} from "./design.js?v=e315a58ba0ec";
+import {decision,displayName,eventSource,nm,stages,stamp,voteParts,voteShare,voteBases} from "./logic.js?v=d0492f8527b4";
+import {eventStamp} from "./history.js?v=035807b9cb3c";
+import {esc,privateSource} from "./design.js?v=eb2b9cd50ef0";
 
 export function groupPages(groups,limit=7){
  if(!Number.isSafeInteger(limit)||limit<1)throw RangeError("invalid page limit");
@@ -41,7 +41,9 @@ function qr(url){
 function tally(e,rates){
  if(!e.vote)return e.review?"세부 표수 대조 중":"표수 미확인";
  const parts=voteParts(e.vote).map(p=>`<span>${esc(p.name)} <b>${nm(p.count)}</b>${rates?" ("+voteShare(p.count,e.vote.total)+")":""}</span>`);
- return `<span class="sum">합계 <b>${nm(e.vote.total)}표</b></span>${parts.join("")}`;
+ const base=voteBases(e);
+ const pair=base?`<span>찬성률 · 투표수 기준 ${base.ballots} / ${base.label} ${nm(base.n)}명 기준 ${base.present}</span>`:"";
+ return `<span class="sum">합계 <b>${nm(e.vote.total)}표</b></span>${parts.join("")}${pair}`;
 }
 
 function motionLine({row,e},sources,rates){
@@ -84,7 +86,7 @@ export function printMarkup(groups,{edition,sources},route,current=""){
   <div class="ballot-caption"><b>28일 소집분 ${counts[0]}건　 /　27일 소집분 ${counts[1]}건</b><span>${i+1} / ${pages.length}</span></div>
   ${items.map(item=>motionLine(item,sources,rates)).join("")}
   <div class="ballot-notes">
-   <p>${rates?"비율은 각 안건의 총투표수를 기준으로 소수 첫째 자리까지 반올림했습니다.":"안건별로 투표 인원이 다를 수 있습니다."} 0은 해당 표가 없음이 확인된 경우입니다. 기권·무효를 합쳐 발표한 경우 두 항목을 나누지 않았습니다.</p>
+   <p>${rates?"괄호 안 비율은 안건별 총투표수 기준입니다. 소수 첫째 자리까지 반올림했습니다.":"안건별로 투표 인원이 다를 수 있습니다."} 0은 해당 표가 없음이 확인된 경우입니다. 기권·무효를 합쳐 발표한 경우 두 항목을 나누지 않았습니다.</p>
    <p>화면 확인과 보도·게시 시각은 의결 시각과 다를 수 있습니다. 출처명을 누르면 해당 근거로 이동합니다. QR 코드는 최신 공개판을 엽니다.</p>
    <a href="${esc(base)}#results">${esc(edition.url.slice(8))}#results</a>
   </div>
