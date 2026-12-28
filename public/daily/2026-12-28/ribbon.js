@@ -107,7 +107,7 @@ export function wireHeadlines(rows,saved){
 }
 
 // This summary is served in the first HTML. It is usable without JS.
-export function newsroom({edition,rows,sources,changes}){
+export function newsroom({edition,rows,sources,changes},nightBook=""){
  const frames=compileTape(rows,edition.asOf);
  const {day,counts}=snapshot(rows,frames.at(-1));
  const done=counts.decided+counts.other;
@@ -125,6 +125,7 @@ export function newsroom({edition,rows,sources,changes}){
  </div>
  ${stageLinks(counts)}
  ${frontStrip(rows)}
+ ${nightBook}
  <div class="report-extras js"><a class="js" id="show-sheet" aria-controls="sheet" aria-expanded="false" href="#sheet">${icon("page",19)}<b>전국 총회 기록표</b><span>41건을 한 장에 · PNG / A4</span>${icon("next",16)}</a>
  ${traceLaunch(rows)}</div>
  ${motionSection({edition,rows,sources})}
