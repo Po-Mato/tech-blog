@@ -1,5 +1,5 @@
-import {displayName,people,calc,quorum,ruleText,nm} from "./logic.js?v=e87a209bb2e7";
-import {esc,icon} from "./design.js?v=8de986e3e9e6";
+import {displayName,people,calc,quorum,ruleText,nm} from "./logic.js?v=80efdff49124";
+import {esc,icon} from "./design.js?v=70f4f67bb93b";
 
 export function startCompare(list,jump){
  const $=sel=>document.querySelector(sel);
@@ -102,12 +102,13 @@ export const variants={
    [430,"외대교육방송","14시 5분에 확인한 자유발언 자막","fbs28"],
    [431,"외대교육방송","18시 31분에 확인한 정회 이후 자막","fbs28"]
  ]],
- mju:["총학생회 안내와 앞선 자막",[
+ mju:["총학생회 안내와 시각별 자막",[
    [1045,"총학생회 안내","18시 30분 성립 정족수","igmju1830"],
    [1042,"명지대 방송","14시 기준 정족수","mbs28"],
    [1034,"명지대 방송","14시 30분 기준 정족수","mbs28"],
    [1044,"명지대 방송","16시 기준 정족수","mbs28"],
-   [1044,"뉴스1","17시 기준 정족수","gyn1"]
+   [1044,"뉴스1","17시 기준 정족수","gyn1"],
+   [1046,"명지대 방송","19시 30분 기준 정족수","mbs28"]
  ]],
  chosun:["공고와 현장 보도",[
    [1687,"총학생회 안내","개회 정족수","o-chosun1"],

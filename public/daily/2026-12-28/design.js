@@ -1,7 +1,10 @@
-import {eventStamp} from "./history.js?v=4a911a0e5882";
-import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=e87a209bb2e7";
+import {eventStamp} from "./history.js?v=e2f4cddc1988";
+import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=80efdff49124";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+// Korean line breaking can wrap just after the thousands separator on iOS.
+// Keep the visible count and its unit intact without changing copy or exports.
+export const narrative=value=>esc(value).replace(/\d{1,3}(?:,\d{3})+(?:명|표|곳|건|개(?:교)?)?/g,'<span class="whole-count">$&</span>');
 const paths={
   radio:"M9.8 9a3 3 0 1 1 4.4 0 3 3 0 0 1-4.4 0ZM7 3Q3 7 7 12M17 3q4 4 0 9M12 10 7 22m5-12 5 12M9 18h6",
   calendar:"M4 5h16v16H4ZM8 3v5m8-5v5M4 11h16m-11 5h6m-3-3v6",
@@ -68,7 +71,7 @@ export function timeline(v,sources){
  if(!v.events?.length)return "";
  return `<div class="chronicle"><h3>확인된 기록</h3>${v.events.map((e,i)=>`<article tabindex="-1" data-history="${i}">
  <header><b>${stageTitle(e)}</b><span>${eventStamp(e)}</span></header>
- <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources,e)}</article>`).join("")}</div>`;
+ <p>${narrative(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources,e)}</article>`).join("")}</div>`;
 }
 function agendaNote(v,sources){
  const a=v.agenda;if(!a)return "";
@@ -155,11 +158,11 @@ export function readout(v,sources){
     <div class="read-vote"><b>투표 ${people(e.vote.total)}</b>${parts.join("")}</div>`;
  }else if(count){
    const context=v.q!=null&&!v.disputed&&!e.noScale?"개회 기준 "+quorum(v):"";
-   const brief=e.noScale||(e.stage!=="waiting"&&e.stage!=="scene")?`<p>${esc(e.body)}</p>`:"";
+   const brief=e.noScale||(e.stage!=="waiting"&&e.stage!=="scene")?`<p>${narrative(e.body)}</p>`:"";
    headline=`<div class="tally-line"><strong>${esc(countLabel(e))}</strong>
     ${context?`<span>${context}</span>`:""}</div>${samples(v)}${brief}`;
  }else{
-   headline=`<p>${esc(e.body)}</p>`;
+   headline=`<p>${narrative(e.body)}</p>`;
  }
  return `<section class="readout" aria-label="주요 기록">
  <div class="readout-head"><b>${stageTitle(e)}</b><time>${eventStamp(e)}</time></div>

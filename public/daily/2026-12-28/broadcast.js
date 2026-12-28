@@ -1,13 +1,26 @@
 // Keep references to school broadcasters and on-site press separate from
 // verified meeting events. No embedding, client clock or playback detection.
-import {esc,icon,tag,locationOf} from "./design.js?v=8de986e3e9e6";
-import {displayName,phase,sig,mainEvent,countLabel} from "./logic.js?v=e87a209bb2e7";
-import {eventStamp} from "./history.js?v=4a911a0e5882";
+import {esc,icon,tag,locationOf} from "./design.js?v=70f4f67bb93b";
+import {displayName,phase,sig,mainEvent,countLabel,eventSource,stageTitle} from "./logic.js?v=80efdff49124";
+import {eventStamp} from "./history.js?v=e2f4cddc1988";
 
 export function feeds(row,sources){
  const from=[...row.refs,...row.events.flatMap(e=>e.refs)];
- return [...new Set(from)].map(id=>sources[id]).filter(x=>x.kind==="stream")
-  .sort((a,b)=>b.date.localeCompare(a.date));
+ const cues=new Map();
+ for(const e of row.events){
+   if(!e.cue)continue;
+   const {source:id,seconds,label}=e.cue;
+   if(!e.refs.includes(id))continue;
+   const link=eventSource(sources,id,e);
+   if(link===sources[id])continue;
+   if(!cues.has(id))cues.set(id,new Map());
+   // The same screen may be cited both by an observation and by a later result.
+   cues.get(id).set(seconds,{seconds,label:label||stageTitle(e),url:link.url,clock:link.clock});
+ }
+ return [...new Set(from)].filter(id=>sources[id].kind==="stream").map(id=>{
+   const rowCues=cues.get(id);
+   return rowCues?{...sources[id],cues:[...rowCues.values()].sort((a,b)=>a.seconds-b.seconds)}:sources[id];
+ }).sort((a,b)=>b.date.localeCompare(a.date)||Number(!!a.archive)-Number(!!b.archive));
 }
 export function channels(rows,sources){
  return new Map(rows.map(v=>[v.id,feeds(v,sources)]).filter(([,a])=>a.length));
@@ -15,11 +28,13 @@ export function channels(rows,sources){
 const state=s=>s.archive?"다시보기":"방송 원문";
 function item(v,links,edition){
  const name=esc(displayName(v));
+ const cue=c=>`<a class="channel-cue" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">
+ <span class="sr">${name} </span><b>${esc(c.clock)}</b> ${esc(c.label)} ${icon("out",12)}<span class="sr">부터 보기 · 유튜브 새 창</span></a>`;
  const link=s=>`<a class="channel-source" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">
  <span class="air-icon">${icon("play",14)}</span>
  <span><strong>${esc(s.by)}</strong>
  <small>${state(s)} · ${sig(s.date)} 확인</small></span>${icon("out",16)}
- <span class="sr">${name} · ${esc(s.title)} 유튜브 새 창</span></a>`;
+ <span class="sr">${name} · ${esc(s.title)} 유튜브 새 창</span></a>${s.cues?`<div class="channel-scenes">${s.cues.map(cue).join("")}</div>`:""}`;
  const e=mainEvent(v);
  const brief=e?`<p><time>${eventStamp(e)}</time>${e.vote?" · 투표 "+e.vote.total.toLocaleString("ko-KR")+"명":e.attendance!=null?" · "+esc(countLabel(e)):""}</p>`:"<p>공고만 확인</p>";
  return `<article class="channel" data-channel="${v.id}">
@@ -34,12 +49,13 @@ export function broadcastList(rows,index,edition){
  const size=rows.reduce((n,v)=>n+index.get(v.id).length,0);
  return `<div class="channel-note">
  <b>${icon("radio",20)} ${rows.length}곳 · 영상 ${size}개</b>
- <p>시각은 화면을 마지막으로 확인한 때입니다. YouTube에서 열리며 방송 종료 후 비공개로 바뀔 수 있습니다.</p></div>
+ <p>확인 시각과 영상 재생 시간을 구분했습니다. 재생 시각을 누르면 해당 장면에서 시작합니다. 방송 종료 뒤 비공개로 바뀔 수 있습니다.</p></div>
  <div class="channel-grid">${rows.map(v=>item(v,index.get(v.id),edition)).join("")}</div>`;
 }
 export function channelCsv(rows,index,edition){
- const head=["학교","캠퍼스","소집일","공고 시각","시간 구분","총회 단계","방송 주체","제목","화면 확인 KST","원문","자료 기준 KST"];
+ const head=["학교","캠퍼스","소집일","공고 시각","시간 구분","총회 단계","방송 주체","제목","화면 확인 KST","원문","자료 기준 KST","영상 재생 시간과 장면","장면별 원문"];
  return [head,...rows.flatMap(v=>index.get(v.id).map(s=>[
-  v.name,v.campus,"2026-12-"+v.day,v.time,v.label||"소집",phase(v,edition.asOf),s.by,s.title,"2026-12-"+s.date,s.url,edition.asOf
+  v.name,v.campus,"2026-12-"+v.day,v.time,v.label||"소집",phase(v,edition.asOf),s.by,s.title,"2026-12-"+s.date,s.url,edition.asOf,
+  s.cues?.map(c=>c.clock+" "+c.label).join(" / "),s.cues?.map(c=>c.url).join(" ")
  ]))];
 }

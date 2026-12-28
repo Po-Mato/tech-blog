@@ -1,10 +1,10 @@
-import {mapFrame,regionFor} from "./timeatlas.js?v=98ef72af96ac";
-import {motionSection} from "./motions.js?v=c27668079cb7";
-import {highlights} from "./changes.js?v=1c4dae3569fe";
-import {logSection} from "./newslog.js?v=a76215ae5a77";
-import {groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=e87a209bb2e7";
-import {icon,esc,sourceList,evidence} from "./design.js?v=8de986e3e9e6";
-import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=4a911a0e5882";
+import {mapFrame,regionFor} from "./timeatlas.js?v=552b0205c5de";
+import {motionSection} from "./motions.js?v=38a000c088e5";
+import {highlights} from "./changes.js?v=2573b9b9f9c8";
+import {logSection} from "./newslog.js?v=85f22553f724";
+import {groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=80efdff49124";
+import {icon,esc,sourceList,evidence,narrative} from "./design.js?v=70f4f67bb93b";
+import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=e2f4cddc1988";
 
 export function stageLinks(counts){
  const tally={...counts,call:counts.pending+counts.later};
@@ -93,7 +93,7 @@ function nameLink(v){
 function itemStory(v,e,sources){
  return `<div class="what"><div>${nameLink(v)}<span>${stageTitle(e)}</span></div>
  <p class="item-date">${eventStamp(e)}${e.agenda?" · "+esc(e.agenda):""}</p>
- <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources,e)}</div>`;
+ <p>${narrative(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources,e)}</div>`;
 }
 function focusStories(frame,model,state){
  const {sources,rows}=model;

@@ -1,8 +1,8 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
-import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource} from "./logic.js?v=e87a209bb2e7";
-import {eventStamp} from "./history.js?v=4a911a0e5882";
-import {ballots,esc,icon} from "./design.js?v=8de986e3e9e6";
+import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource} from "./logic.js?v=80efdff49124";
+import {eventStamp} from "./history.js?v=e2f4cddc1988";
+import {ballots,esc,icon,narrative} from "./design.js?v=70f4f67bb93b";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.stage==="follow"?"후속·별도 안건":"주요 안건";
@@ -32,10 +32,13 @@ function card(v,e,sources){
    const s=eventSource(sources,k,e);
    return `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(s.by)} ${icon("out",12)}<span class="sr">${esc(s.title)} 새 창</span></a>`;
  }).join("");
+ const title=e.explain||(e.vote?"집계 근거":"의결 근거");
+ const proof=e.review?"":`<details class="motion-proof"><summary><span class="sr">${esc(displayName(v))} ${category(e)} </span>${esc(title)} ${icon("down",14)}</summary>
+ <p>${narrative(e.body)}</p></details>`;
  return `<div class="motion-line"><div class="motion-name">
  <small>${category(e)}</small><h5>${esc(e.agenda)} <strong>${stages[decision(e)]}</strong></h5>
  <time>${eventStamp(e)}</time><div class="motion-sources">${references}</div>
- </div>${e.vote?ballots(e.vote):e.review?`<div class="motion-review"><b>결과 확인 · 표수 대조 중</b><p>${esc(e.body)}</p></div>`:'<p class="no-count">표수 미확인</p>'}</div>`;
+ </div>${e.vote?ballots(e.vote):e.review?`<div class="motion-review"><b>결과 확인 · 표수 대조 중</b><p>${narrative(e.body)}</p></div>`:'<p class="no-count">표수 미확인</p>'}${proof}</div>`;
 }
 function report({row:v,items},sources){
  return `<article data-school="${v.id}"><div><div class="motion-call">12.${v.day} ${v.time} ${v.label||"소집"}</div>
@@ -57,7 +60,7 @@ export function motionSection({rows,sources,edition}){
  <button id="motion-link">${icon("link",15)}의결표 링크</button><button id="motion-file" aria-label="선택한 의결표 CSV 받기">${icon("download",15)}CSV</button></div>
  <div id="motion-list">${groups.map(g=>report(g,sources)).join("")}</div>
  <div id="motion-none" hidden><p>조건에 맞는 의결 기록이 없습니다.</p><button id="motion-reset" class="outline">전체 안건 보기</button></div>
- <p class="motion-end">27일 소집 후 자정을 넘긴 의왕의 의결은 28일 소집 건수에서 뺐습니다. 표수 미확인은 결과만 확인된 경우입니다. 자료의 수치가 다른 경우에는 설명을 남기고 표수 계산을 보류합니다. CSV의 빈칸은 미확인, 0은 해당 표가 없다고 확인된 경우입니다.</p>
+ <p class="motion-end">27일 소집 후 자정을 넘긴 의왕의 의결은 28일 소집 건수에서 뺐습니다. 표수 미확인은 결과만 확인된 경우입니다. 자료가 다를 때는 채택한 수치의 근거를 안건 아래에 적었습니다. 내역을 가리기 어려운 경우에는 표수 계산을 보류합니다. CSV의 빈칸은 미확인, 0은 해당 표가 없다고 확인된 경우입니다.</p>
  <div class="reel-lower js"><button id="motion-hide">의결표 접기 ${icon("top",15)}</button></div></div>
  </details>`;
 }

@@ -148,5 +148,5 @@ export function eventSource(sources,id,event){
     !/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(s.url))return s;
  const t=cue.seconds;
  const clock=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,"0")).join(":");
- return {...s,url:s.url+"&t="+t+"s",by:s.by+" · "+clock,title:s.title+" · "+clock+"부터 보기"};
+ return {...s,clock,url:s.url+"&t="+t+"s",by:s.by+" · "+clock,title:s.title+" · "+clock+"부터 보기"};
 }
