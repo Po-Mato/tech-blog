@@ -1,10 +1,10 @@
 // This view always slices the 41 Dec 28 calls. The national clock advances
 // even when replay is following one school. No percentage of attendance is
 // encoded by the size or fill of a marker.
-import {clusters,regionalPlot} from "./atlas.js?v=6a07f6c4d42a";
-import {bands,bandNames,eventStamp} from "./history.js?v=a6da3cfdc861";
-import {displayName,sig,mainEvent,countLabel} from "./logic.js?v=a4f192a8cdbd";
-import {esc,icon} from "./design.js?v=6e41d9147e81";
+import {clusters,regionalPlot,regionName} from "./atlas.js?v=114e3523bb5f";
+import {bands,bandNames,eventStamp} from "./history.js?v=1ee94eb96807";
+import {displayName,sig,mainEvent,countLabel} from "./logic.js?v=ceab06f14ba5";
+import {esc,icon} from "./design.js?v=755730e2cea5";
 
 export function timeSlices(list){
  return bands.map(id=>({id,label:bandNames[id],n:list.filter(v=>v.band===id).length})).filter(part=>part.n);
@@ -15,7 +15,7 @@ export function regionFor(value){
 export function timePlot(state,selection){
  const group=clusters.find(g=>g.id===selection);
  const members=group?state.day.filter(v=>group.ids.includes(v.id)):[];
- const region=group?.id==="knut"?"시흥":group?.name;
+ const region=group?regionName(group,state.day):undefined;
  const plot=regionalPlot(state.day,group?.id,{clock:true,focus:state.focus,divide:timeSlices});
  return {...plot,region,members};
 }

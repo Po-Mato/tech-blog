@@ -1,10 +1,24 @@
-import {mapFrame,regionFor} from "./timeatlas.js?v=70d8e9a3e680";
-import {motionSection} from "./motions.js?v=fd1d3b11bd22";
-import {highlights} from "./changes.js?v=e54a6c40c139";
-import {logSection} from "./newslog.js?v=6060d72e5760";
-import {displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=a4f192a8cdbd";
-import {icon,esc,sourceList,evidence} from "./design.js?v=6e41d9147e81";
-import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=a6da3cfdc861";
+import {mapFrame,regionFor} from "./timeatlas.js?v=66fb19d72053";
+import {motionSection} from "./motions.js?v=e5314fc8f1f9";
+import {highlights} from "./changes.js?v=37777d7003ad";
+import {logSection} from "./newslog.js?v=f26a282554de";
+import {groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=ceab06f14ba5";
+import {icon,esc,sourceList,evidence} from "./design.js?v=755730e2cea5";
+import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=1ee94eb96807";
+
+export function stageLinks(counts){
+ const tally={...counts,call:counts.pending+counts.later};
+ const keys=["decided","opened","seen","call","other"];
+ const dots=keys.map(k=>`<i class="pie-${k}"></i>`.repeat(tally[k])).join("");
+ const links=keys.map(k=>{
+  const label=groupLabels[k];
+  const inner=`<b class="pie-${k}">${tally[k]}</b><span>${label}</span>`;
+  return tally[k]?`<a data-href="#map?type=stage-${k}">${inner}<span class="sr js"> · 28일 소집 ${tally[k]}건 지도에서 보기</span></a>`:`<span class="zero">${inner}</span>`;
+ }).join("");
+ return `<div class="stage-strip" role="group" aria-label="28일 소집 단계별 지도">
+ <div class="stage-marks" aria-hidden="true">${dots}</div>
+ <div class="stage-groups">${links}</div></div>`;
+}
 
 // This summary is served in the first HTML. It is usable without JS.
 export function newsroom({edition,rows,sources,changes}){
@@ -14,7 +28,7 @@ export function newsroom({edition,rows,sources,changes}){
  const latest=lines.filter(({e})=>e.date.length>2&&!["note","follow"].includes(e.stage))
    .filter(({row},i,all)=>all.findIndex(t=>t.row.id===row.id)===i).slice(0,4);
  const done=counts.decided+counts.other;
- const digest=`28일 공고 ${day.length}건 중 경과 확인 ${done+counts.seen}건 · 가결·부결 ${counts.decided}건`;
+ const digest=`28일 공고 ${day.length}건 중 경과 확인 ${done+counts.seen+counts.opened}건`;
  return `<section class="newsroom" id="report" aria-labelledby="reportTitle">
  <div class="lead-rule"><div><span class="ink-label">12월 28일</span><h2 id="reportTitle">대법원장 탄핵소추와 대학가</h2></div>
  <span class="edition-box"><time datetime="${edition.asOf}">${stamp(edition.asOf)} KST<span class="sr"> 확인 기준</span></time>
@@ -25,6 +39,7 @@ export function newsroom({edition,rows,sources,changes}){
  <div class="log-switch js"><button id="show-log" aria-controls="ledger" aria-expanded="false">${icon("list",17)}<span>경과·결과 보기</span>${icon("down",15)}</button>
  <button id="show-tape" aria-controls="reel" aria-expanded="false">${icon("repeat",17)}<span>시간순 다시 보기</span>${icon("down",15)}</button></div>
  </div>
+ ${stageLinks(counts)}
  <div class="latest" aria-label="최근 확인 기록" role="group">
  ${latest.map(({row:v,e})=>`<a href="#row-${v.id}" data-action="open" data-id="${v.id}">
  <span class="press-stamp">${eventStamp(e)}</span>
@@ -64,7 +79,7 @@ export function newsroom({edition,rows,sources,changes}){
  <div id="time-map" hidden><div class="map-frame"></div><p class="tile-caption">숫자는 지역별 소집 건수입니다. 지역을 누르면 선택한 시각까지의 기록을 볼 수 있습니다.</p></div>
  </section></div>
  <details class="read-key"><summary>시간과 분류를 읽는 법 ${icon("down",15)}</summary>
- <p>공고 시각은 소집 또는 입장 안내입니다. 진행 확인은 출석 확인·성원·개회·정회 등 마지막으로 확인된 단계이고, 회의가 지금도 계속된다는 뜻은 아닙니다.</p>
+ <p>공고 시각은 소집 또는 입장 안내입니다. 현장 확인은 입장·자유발언·성원 점검 등을, 개회·심의는 개회·안건 논의·투표·정회를 뜻합니다. 마지막 확인 단계이며 현재도 회의가 계속된다는 뜻은 아닙니다.</p>
  <p>가결·부결은 학교별 해당 안건의 의결입니다. 그 외 결론에는 미개회, 연기, 취소, 의견 수렴과 의결 없이 종료한 경우를 포함합니다. 결론이 확인되지 않으면 무산으로 세지 않습니다.</p>
  <p>시각을 알 수 없는 기록은 마지막 확인 판에만 넣습니다. ‘께’는 전후 수 분 차이가 날 수 있습니다. 해설의 학교 이름을 누르면 선택 시각 이후의 기록도 볼 수 있습니다.</p></details>
  <div class="reel-lower"><button id="shut-tape">기록 접기 ${icon("top",15)}</button></div>
@@ -106,6 +121,7 @@ function focusStories(frame,model,state){
 }
 function frameKey(frame){return frame.final&&!frame.scope?"latest":frame.date.replace(" ","-");}
 export function wireTape(model,{jump,copy,interrupt}){
+ for(const a of document.querySelectorAll(".stage-groups a[data-href]"))a.href=a.dataset.href;
  const $=q=>document.querySelector(q);
  const toggle=$("#show-tape"),reel=$("#reel"),play=$("#run-tape"),slider=$("#shuttle");
  const all=compileTape(model.rows,model.edition.asOf),scope=$("#reel-scope");

@@ -115,6 +115,7 @@ body.locked{overflow:hidden}
 /* One sector per kind of evidence at the same place. */
 .pie-call{--arc:#9b6b49}
 .pie-decided{--arc:#176257}
+.pie-opened{--arc:#27619a}
 .pie-seen{--arc:#d28a17}
 .pie-other{--arc:#71568f}
 .line circle[class^="pie-"]{stroke:var(--arc)}

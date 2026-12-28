@@ -1,5 +1,5 @@
-import {icon} from "./design.js?v=6e41d9147e81";
-import {currentStage,terminal,project} from "./logic.js?v=a4f192a8cdbd";
+import {icon} from "./design.js?v=755730e2cea5";
+import {groupFor,groupLabels,project} from "./logic.js?v=ceab06f14ba5";
 
 // Label anchors sit outside the densest area of the map. Each marker still
 // uses a campus coordinate. No nearest-neighbour guessing or remote tiles.
@@ -28,14 +28,15 @@ export const clusters=[left,right].flatMap((side,i)=>side.map(([name,ids],j)=>({
 })));
 // The clustered map includes the one cross-midnight call. The linked atlas
 // is a different, strictly Dec 28 cut with individual campus points.
-const keys={decided:"가결·부결",other:"그 외 결론",seen:"진행 확인",call:"공고만"};
 export function slices(list){
- const counts={decided:0,other:0,seen:0,call:0};
- for(const v of list){
-  const s=currentStage(v);
-  counts[s==="passed"||s==="rejected"?"decided":terminal.includes(s)?"other":s==="call"?"call":"seen"]++;
- }
- return Object.keys(keys).map(id=>({id,label:keys[id],n:counts[id]})).filter(x=>x.n);
+ const keys=Object.keys(groupLabels);
+ const counts=Object.fromEntries(keys.map(k=>[k,0]));
+ for(const v of list)counts[groupFor(v)]++;
+ return keys.map(id=>({id,label:groupLabels[id],n:counts[id]})).filter(x=>x.n);
+}
+export function regionName(g,list){
+ if(g.id!=="knut")return g.name;
+ return !list.some(v=>v.id==="knut")?"시흥":!list.some(v=>v.id==="tuk")?"의왕":g.name;
 }
 export function regionalPlot(filtered,selected,{divide=slices,focus,clock=false}={}){
  const image=[],controls=[];
@@ -43,7 +44,7 @@ export function regionalPlot(filtered,selected,{divide=slices,focus,clock=false}
    const list=filtered.filter(v=>g.ids.includes(v.id));
    if(!list.length)continue;
    const active=g.id===selected;
-   const name=g.id==="knut"&&!list.some(v=>v.id==="knut")?"시흥":g.id==="knut"&&list.length===1?"의왕":g.name;
+   const name=regionName(g,list);
    const current=list.some(v=>focus?.has(v.id));
    const points=list.map(project);
    const axis=key=>points.reduce((s,p)=>s+p[key],0)/points.length;
@@ -68,7 +69,7 @@ export function regionalPlot(filtered,selected,{divide=slices,focus,clock=false}
 }
 export function mapFigure(filtered,selected){
  const {drawing,buttons}=regionalPlot(filtered,selected);
- return `<div class="map-head"><b>${selected?clusters.find(x=>x.id===selected).name+" 선택":"지역별 기록"}</b>${selected?`<button data-group="">전국 보기 ${icon("close",14)}</button>`:"<span>지역을 눌러 좁혀 보세요</span>"}</div>
+ return `<div class="map-head"><b>${selected?regionName(clusters.find(x=>x.id===selected),filtered)+" 선택":"지역별 기록"}</b>${selected?`<button data-group="">전국 보기 ${icon("close",14)}</button>`:"<span>지역을 눌러 좁혀 보세요</span>"}</div>
  <div class="paper"><img alt="대한민국 캠퍼스 분포" width="535" height="570" src="./art/korea.svg"><svg viewBox="0 0 535 570" aria-hidden="true">${drawing}</svg>${buttons}</div>
  <div class="slice-key">${slices(filtered).map(p=>`<span><i class="pie-${p.id}"></i>${p.label} <b>${p.n}</b></span>`).join("")}</div>
  <p class="fine">원은 인접한 캠퍼스를 묶었습니다. 숫자는 필터에 맞는 기록 수입니다.${filtered.some(v=>v.day===27)?" 전날 소집한 의왕 1건을 포함합니다.":""}</p>

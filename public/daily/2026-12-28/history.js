@@ -1,16 +1,14 @@
 // Reconstruct the December 28 record, including the Uiwang lead-in.
 // No client clock, extrapolation, or conversion of declarations into votes.
-import {moment,sig,stamp,currentStage,phase,displayName,terminal} from "./logic.js?v=a4f192a8cdbd";
+import {moment,sig,stamp,groupFor,phase,displayName,terminal} from "./logic.js?v=ceab06f14ba5";
 
 export const bandNames={
- decided:"가결·부결", other:"그 외 결론", seen:"진행 확인", pending:"결과 미확인", later:"예정"
+ decided:"가결·부결", other:"그 외 결론", opened:"개회·심의", seen:"현장 확인", pending:"결과 미확인", later:"예정"
 };
 export const bands=Object.keys(bandNames);
 export function classify(row,cut){
- const stage=currentStage(row);
- if(stage==="passed"||stage==="rejected")return "decided";
- if(terminal.includes(stage))return "other";
- if(stage!=="call")return "seen";
+ const status=groupFor(row);
+ if(status!=="call")return status;
  return moment(row.day+" "+row.time)>moment(cut)?"later":"pending";
 }
 export function eventStamp(e){

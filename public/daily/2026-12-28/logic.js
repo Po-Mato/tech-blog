@@ -11,6 +11,16 @@ export const decision=e=>["passed","rejected"].includes(e?.stage)?e.stage:
   e?.stage==="follow"&&["passed","rejected"].includes(e.outcome)?e.outcome:null;
 export const stageTitle=e=>e.stage==="follow"&&decision(e)?stages[e.stage]+" · "+stages[decision(e)]:stages[e.stage];
 export const currentStage=v=>mainEvent(v)?.stage||"call";
+// One current stage per call. A follow-up motion and a speaker at an
+// open microphone cannot turn a call into two meetings or an opened session.
+export const groupLabels={decided:"가결·부결",other:"그 외 결론",opened:"개회·심의",seen:"현장 확인",call:"공고만"};
+export function groupFor(row){
+ const s=currentStage(row);
+ if(["passed","rejected"].includes(s))return "decided";
+ if(terminal.includes(s))return "other";
+ if(["opened","debate","ballot","recess"].includes(s))return "opened";
+ return s==="call"?"call":"seen";
+}
 export const displayName=v=>v.name+(v.campus?" "+v.campus:"");
 export const nm=n=>n==null?"미확인":n.toLocaleString("ko-KR");
 export const people=n=>n==null?"미확인":nm(n)+"명";
@@ -67,6 +77,7 @@ export function search(row,q){
 export function matches(v,{q="",slot="",area="",type=""}={}){
  if(slot&&slot!==mark(v)||area&&area!==v.area)return false;
  if(type==="day"&&v.day!==28)return false;
+ if(type.startsWith("stage-")&&(v.day!==28||groupFor(v)!==type.slice(6)))return false;
  if(type==="known"&&v.q==null)return false;
  if(type==="joint"&&!v.hybrid)return false;
  if(type==="agendas"&&!v.agenda)return false;

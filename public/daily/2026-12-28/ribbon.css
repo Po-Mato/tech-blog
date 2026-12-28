@@ -63,6 +63,7 @@
 .stamps small{font-weight:500;font-size:11px}
 .ink-decided{background:#135448;color:white}
 .ink-other{background:#5b466b;color:white}
+.ink-opened{background:#27619a;color:#fff}
 .ink-seen{background:#f0c375;color:#48300c}
 .ink-pending{background:#ccddd9;color:#183c40}
 .ink-later{background:#eeeae1;color:#404755}
@@ -466,4 +467,28 @@
  .log-filters .searchbox input::placeholder{font-size:14px}
  #log-order{font-size:14px;padding-left:9px}
  #log-tabs{grid-column:1/-1}
+}
+
+/* One printed tick per call. The row below is the text equivalent. */
+.stage-strip{margin:0 0 9px}
+.stage-marks{display:flex;gap:3px;height:8px}
+.stage-marks i{flex:1;border-radius:1px;background:var(--arc)}
+.stage-groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 0}
+.stage-groups>a,.stage-groups>.zero{min-height:44px;display:flex;align-items:center;justify-content:center;gap:11px;border-right:1px solid var(--rule);font-size:14px}
+.stage-groups>:last-child{border:0}
+.stage-groups b{font:500 22px/1.25 var(--mono);letter-spacing:-.05em;display:inline-flex;align-items:center;gap:8px}
+.stage-groups b::before{content:"";display:inline-block;width:8px;height:8px;background:var(--arc);border-radius:50%}
+.stage-groups a{font-weight:740}
+.stage-groups a[href] span{text-decoration:underline;text-decoration-color:#908874;text-underline-offset:4px}
+.stage-groups a:is(:hover,:focus-visible){background:var(--soft);color:var(--accent)}
+.stage-groups>.zero{color:var(--muted)}
+.stage-groups>.zero b::before{background:transparent;border:1px solid var(--arc)}
+@media(max-width:720px){
+ .stage-marks{gap:2px;height:6px}
+ .stage-groups>a,.stage-groups>.zero{flex-direction:column;gap:3px;font-size:13px;padding:4px 0;letter-spacing:-.05em}
+ .stage-groups b{font-size:19px;gap:5px}
+}
+@media(max-width:375px){
+ .stage-groups>a,.stage-groups>.zero{font-size:12px;letter-spacing:-.07em}
+ .stage-marks{gap:1px}
 }
