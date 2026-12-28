@@ -11,7 +11,7 @@ const schools = [...document.querySelectorAll(".school")].map(el => {
     .map(({dataset:d})=>({area:d.site,terms:d.terms.split(" ").map(normalize).filter(Boolean)}));
   return {el, lines, sites, records:lines.map(x=>x.dataset), entries:[...el.querySelectorAll(".entry")]};
 });
-const shared = new Map([["#meetings","day"],["#declaration","joint"],["#rally","rally"]]);
+const shared = new Map([["#meetings","day"],["#declaration","joint"],["#rally","rally"],["#education","education"]]);
 for (const btn of document.querySelectorAll("#schedule [data-filter]")) {
   shared.set("#meetings-"+btn.dataset.filter.slice(3),btn.dataset.filter);
 }
@@ -69,6 +69,7 @@ function refresh() {
     for(const item of day.children)item.querySelector("b").textContent=progress[item.dataset.view]+"건";
   }
   $("#joint-note").hidden=!(selected==="joint" || selected==="rally") || !visible;
+  $("#education-note").hidden=selected!=="education" || !visible;
   synchronize(selected,region.value,visible);
   $("#count").textContent=visible+"곳";
   $(".empty").hidden=visible!==0;
@@ -112,7 +113,7 @@ function openFromHash() {
     refresh();
     $("#mode-map").click();
     $("[data-map=korea]").click();
-    $(selected==="joint" || selected==="rally" ? ".joint-bar" : selected.startsWith("on-") ? "#finder" : location.hash).scrollIntoView({block:"start"});
+    $(selected==="joint" || selected==="rally" || selected==="education" ? ".joint-bar" : selected.startsWith("on-") ? "#finder" : location.hash).scrollIntoView({block:"start"});
     return;
   }
   const row=schools.find(({el})=>"#"+el.id===location.hash);

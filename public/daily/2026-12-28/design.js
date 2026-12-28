@@ -1,5 +1,5 @@
-import {eventStamp} from "./history.js?v=1a9c896f0c92";
-import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel} from "./logic.js?v=cb9b93dbff6c";
+import {eventStamp} from "./history.js?v=2aebfda57197";
+import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel} from "./logic.js?v=7ea96b4b0dfe";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const paths={

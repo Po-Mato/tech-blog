@@ -1,6 +1,6 @@
 // Browser and build share the same definitions and arithmetic.
 export const stages={
-  call:"소집 공고",entry:"입장 확인",floor:"자유발언",scene:"현장 확인",waiting:"출석 확인",opened:"개회 확인",recess:"정회",
+  call:"소집 공고",entry:"입장 확인",floor:"자유발언",scene:"현장 확인",waiting:"출석 확인",opened:"개회 확인",debate:"안건 심의",ballot:"표결 진행",recess:"정회",
   passed:"가결",rejected:"부결",opinion:"의견 수렴",adjourned:"미개회",deferred:"연기",
   cancelled:"취소",closed:"종료",follow:"후속 안건",note:"추가 확인",quorum:"정족수 충족"
 };
@@ -21,7 +21,7 @@ export const moment=s=>Number(s.slice(0,2))*1440+(s.length>2?minutes(s.slice(-5)
 export const sig=s=>s.split(" ").map((q,i)=>i?q:"12."+q).join(" ");
 export const phase=(v,asOf)=>currentStage(v)!=="call"?stages[currentStage(v)]:
   moment(v.day+" "+v.time)<=moment(stamp(asOf).slice(3))?"결과 미확인":v.label?"입장 예정":"소집 예정";
-export const quorum=v=>v.q!=null?people(v.q)+(v.colleges?" + 단과대":v.disputed?" (공고)":""):v.choice|| (v.ratio?"정회원 "+v.ratio+"분의 1":"인원 미확인");
+export const quorum=v=>v.q!=null?people(v.q)+(v.colleges?" + 단과대":v.disputed?" ("+(v.qSource||"공고")+")":""):v.choice|| (v.ratio?"정회원 "+v.ratio+"분의 1":"인원 미확인");
 export const ruleText=v=>v.colleges?"출석 과반수 (의장 안내 확인)":v.rule==="major"?"출석 과반수":v.rule==="two"?"출석 3분의 2 이상":"원문 확인";
 export function calc(v,n){
   if(!Number.isSafeInteger(n)||n<0||n>99999)return null;
@@ -74,7 +74,7 @@ export function matches(v,{q="",slot="",area="",type=""}={}){
  if(type==="extras"&&!v.agenda?.other)return false;
  if(type==="end"&&!terminal.includes(currentStage(v)))return false;
  if(type==="votes"&&!v.events?.some(e=>e.vote))return false;
- if(type==="open"&&!["entry","floor","waiting","scene","opened","recess","quorum"].includes(currentStage(v)))return false;
+ if(type==="open"&&!["entry","floor","waiting","scene","opened","debate","ballot","recess","quorum"].includes(currentStage(v)))return false;
  if(type==="check"&&currentStage(v)!=="call")return false;
  return search(v,q);
 }

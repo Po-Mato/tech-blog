@@ -1,6 +1,6 @@
-import {mainEvent,displayName,phase,currentStage,quorum,mark,stamp,nm,people,totals,voteParts,countLabel,scheduleFor} from "./logic.js?v=cb9b93dbff6c";
-import {eventStamp} from "./history.js?v=1a9c896f0c92";
-import {locationOf,icon,esc} from "./design.js?v=97d7960f30b2";
+import {mainEvent,displayName,phase,currentStage,quorum,mark,stamp,nm,people,totals,voteParts,countLabel,scheduleFor} from "./logic.js?v=7ea96b4b0dfe";
+import {eventStamp} from "./history.js?v=2aebfda57197";
+import {locationOf,icon,esc} from "./design.js?v=7c6678facaac";
 
 // Selections contain record identifiers, not prose. Even a hand-edited URL
 // can only rearrange the evidence in this edition. Do not serialize search,
@@ -115,7 +115,7 @@ export function startFolio(model,{jump,show,copy,getSaved,getVisible}){
    markBusy(true);
    try{
      const [{typeset},image]=await Promise.all([
-       import("./printshop.js?v=fa6fb81d944e"),scene(next.cards[0].period),
+       import("./printshop.js?v=975afbc2e295"),scene(next.cards[0].period),
        document.fonts?.load("800 36px Story","총회 시계"),
        document.fonts?.load("500 22px Type","출석 확인"),
        document.fonts?.load("500 24px Mono","00:45")

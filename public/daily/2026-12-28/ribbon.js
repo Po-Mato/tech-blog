@@ -1,8 +1,8 @@
-import {motionSection} from "./motions.js?v=3f3a9104aa5e";
-import {logSection} from "./newslog.js?v=704ee5058861";
-import {displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=cb9b93dbff6c";
-import {icon,esc,sourceList,evidence} from "./design.js?v=97d7960f30b2";
-import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=1a9c896f0c92";
+import {motionSection} from "./motions.js?v=c258a3100558";
+import {logSection} from "./newslog.js?v=891dc50d013a";
+import {displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=7ea96b4b0dfe";
+import {icon,esc,sourceList,evidence} from "./design.js?v=7c6678facaac";
+import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=2aebfda57197";
 
 // This summary is served in the first HTML. It is usable without JS.
 export function newsroom({edition,rows,sources}){
