@@ -1,9 +1,9 @@
 // Printable text and source links for a frozen selection. No query or school
 // is sent to a QR service. Long search strings fall back to the full table.
 import {QrCode} from "./qr.js?v=0e04326549d0";
-import {decision,displayName,eventSource,nm,stages,stamp,voteParts,voteShare} from "./logic.js?v=abe882f18d83";
-import {eventStamp} from "./history.js?v=f22bdb0b30ab";
-import {esc,privateSource} from "./design.js?v=4786b5641399";
+import {decision,displayName,eventSource,nm,stages,stamp,voteParts,voteShare} from "./logic.js?v=7f0154c84a4b";
+import {eventStamp} from "./history.js?v=1f40d448bc13";
+import {esc,privateSource} from "./design.js?v=dd82f3ddb8ab";
 
 export function groupPages(groups,limit=7){
  if(!Number.isSafeInteger(limit)||limit<1)throw RangeError("invalid page limit");

@@ -1,5 +1,5 @@
-import {eventStamp} from "./history.js?v=f22bdb0b30ab";
-import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=abe882f18d83";
+import {eventStamp} from "./history.js?v=1f40d448bc13";
+import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=7f0154c84a4b";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 // Korean line breaking can wrap just after the thousands separator on iOS.
@@ -91,9 +91,10 @@ export function detail(v,sources){
  <dl><div><dt>${v.label||"소집 시간"}</dt><dd>12.${v.day} ${v.time}</dd></div>
  <div><dt>캠퍼스 · 장소</dt><dd>${locationOf(v)} · ${esc(v.place)}${v.hybrid?" + 온라인":""}</dd></div>
  <div><dt>개회 기준</dt><dd>${quorum(v)}${v.base?` <small>(${people(v.base)} 중 ${v.ratio}분의 1)</small>`:""}</dd></div>
- ${v.rule?`<div><dt>의결 기준</dt><dd>${v.voteFloor?people(v.voteFloor)+" 이상 출석 · ":""}${ruleText(v)} 찬성</dd></div>`:""}
+ ${v.rule||v.proxy?`<div><dt>의결 기준</dt><dd>${v.voteFloor?people(v.voteFloor)+" 이상 출석 · ":""}${ruleText(v)} 찬성</dd></div>`:""}
  </dl>
  ${v.disputed?`<button class="js basis-jump" data-action="basis" data-id="${v.id}">${icon("compare",16)}개회 기준 출처별로 대조하기</button>`:""}
+ ${v.proxy?`<button class="js basis-jump" data-action="proxy">${icon("compare",16)}개회 인원과 투표수가 다른 이유</button>`:""}
  ${v.consult?'<p class="consult">학생 의견을 수렴하는 절차입니다. 의결 건수에서 제외합니다.</p>':""}
  <p>${esc(v.description)}</p>
  ${v.colleges?`<details class="college-list"><summary>단과대별 최소 인원 ${icon("down",14)}</summary>

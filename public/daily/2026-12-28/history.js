@@ -1,6 +1,6 @@
 // Reconstruct the December 28 record, including the Uiwang lead-in.
 // No client clock, extrapolation, or conversion of declarations into votes.
-import {moment,sig,stamp,groupFor,phase,displayName,terminal} from "./logic.js?v=abe882f18d83";
+import {moment,sig,stamp,groupFor,phase,displayName,terminal} from "./logic.js?v=7f0154c84a4b";
 
 export const bandNames={
  decided:"가결·부결", other:"그 외 결론", opened:"개회·심의", seen:"현장 확인", pending:"결과 미확인", later:"예정"

@@ -1,5 +1,5 @@
-import {displayName,people,calc,quorum,ruleText,nm} from "./logic.js?v=abe882f18d83";
-import {esc,icon,privateSource} from "./design.js?v=4786b5641399";
+import {displayName,people,calc,quorum,ruleText,nm} from "./logic.js?v=7f0154c84a4b";
+import {esc,icon,privateSource} from "./design.js?v=dd82f3ddb8ab";
 
 export function startCompare(list,jump){
  const $=sel=>document.querySelector(sel);
@@ -27,6 +27,7 @@ export function startCompare(list,jump){
    const thresholds=v.disputed?[]:[v.q,v.voteFloor].filter(a=>a!=null);
    const title=need==null?"판정 보류":need?people(need)+" 부족":v.colleges?"전체 인원 기준 충족":"개회 인원 충족";
    const text=outside?"공고상 전체 인원 "+people(v.base)+"보다 큽니다.":typeof v.disputed==="string"?v.disputed:v.disputed?"공고에 적힌 인원과 비율 계산이 한 명 달라 판정을 보류합니다.":need==null?v.choice?"회칙 적용 조건을 확인해야 합니다.":"고정 인원을 확인할 수 없습니다.":
+     v.proxy?"위임장은 개회 인원에만 더합니다. 위임장 수를 알아야 직접 참석 인원을 구분할 수 있습니다.":
      v.colleges?"전체 "+people(v.q)+"와 별개로 9개 단과대 중 5곳이 기준을 충족해야 합니다. 준회원은 의결권이 없습니다.":
      need?"개회하려면 "+people(v.q)+" 이상 필요합니다.":
      gap?"의결 기준까지 출석 "+people(gap)+"이 더 필요합니다.":
@@ -40,6 +41,7 @@ export function startCompare(list,jump){
    <div><dt>찬성 요건</dt><dd>${v.consult?"의견 수렴":ruleText(v)}</dd></div></dl>
    <div class="toolrow">${thresholds.map(t=>`<button data-n="${t}">${people(t)} 대입</button>`).join("")}
    ${v.disputed?`<button data-action="basis" data-id="${v.id}">출처별 숫자 ${icon("down",14)}</button>`:""}
+   ${v.proxy?`<button data-action="proxy">위임장 수 바꾸기 ${icon("down",13)}</button>`:""}
    ${v.colleges?`<button data-colleges>단과대별 실험 ${icon("down",13)}</button>`:""}<button data-action="open" data-id="${v.id}">공고 ${icon("out",13)}</button></div>`};
  }
  function update(){
@@ -109,7 +111,8 @@ export const variants={
    [1044,"명지대 방송","16시 기준 정족수","mbs28"],
    [1044,"뉴스1","17시 기준 정족수","gyn1"],
    [1046,"명지대 방송","19시 30분부터 21시 사이 정족수","mbs28"],
-   [1047,"명지대 방송","21시 30분 기준 정족수","mbs28"]
+   [1047,"명지대 방송","21시 30분 기준 정족수","mbs28"],
+   [1048,"명지대 방송","22시 30분 기준 정족수","mbs28"]
  ]],
  chosun:["공고와 현장 보도",[
    [1687,"총학생회 안내","개회 정족수","o-chosun1"],

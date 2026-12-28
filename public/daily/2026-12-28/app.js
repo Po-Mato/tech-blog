@@ -1,21 +1,22 @@
-import {wireFinder} from "./finder.js?v=4cfee40de9df";
-import {wireSheet} from "./sheet.js?v=f62f059c74db";
-import {wireSwitch} from "./exchange.js?v=fcd89e1c4c8f";
-import {wireEdition} from "./edition.js?v=e06552c27a2e";
-import {wireCalendar} from "./calendar.js?v=149c27a3ca93";
-import {wireColleges} from "./college.js?v=98270d76d945";
-import {wireMotions} from "./motions.js?v=dbe8b4cf65db";
-import {wireLog} from "./newslog.js?v=7809a6215a4f";
-import {eventStamp} from "./history.js?v=f22bdb0b30ab";
-import {model} from "./data.js?v=3a1ae4c47f4b";
-import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches,csvSource} from "./logic.js?v=abe882f18d83";
-import {icon,esc,tag,detail,artwork} from "./design.js?v=4786b5641399";
-import {channels,broadcastList,channelCsv} from "./broadcast.js?v=73610de6a4f3";
-import {clusters,mapFigure,regionName} from "./atlas.js?v=593549432173";
-import {startGame} from "./game.js?v=1315cce24117";
-import {wireTape,wireHeadlines} from "./ribbon.js?v=fc398edcd5fa";
-import {startFolio} from "./folio.js?v=b380aa6332a8";
-import {startCompare} from "./compare.js?v=2c8ca9e8164e";
+import {wireFinder} from "./finder.js?v=267ebb7381cc";
+import {wireSheet} from "./sheet.js?v=0a6ff5a0e710";
+import {wireSwitch} from "./exchange.js?v=4eb8ebee4d56";
+import {wireEdition} from "./edition.js?v=46a05c34ef3c";
+import {wireCalendar} from "./calendar.js?v=2bf1d259611c";
+import {wireProxy} from "./proxy.js?v=f58e6413a59d";
+import {wireColleges} from "./college.js?v=dc0b4c764967";
+import {wireMotions} from "./motions.js?v=ca5f36ba1cdb";
+import {wireLog} from "./newslog.js?v=2ba2672e6a7d";
+import {eventStamp} from "./history.js?v=1f40d448bc13";
+import {model} from "./data.js?v=db9aff8452e7";
+import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches,csvSource} from "./logic.js?v=7f0154c84a4b";
+import {icon,esc,tag,detail,artwork} from "./design.js?v=dd82f3ddb8ab";
+import {channels,broadcastList,channelCsv} from "./broadcast.js?v=427bfc3b79c2";
+import {clusters,mapFigure,regionName} from "./atlas.js?v=e6c00612a9ff";
+import {startGame} from "./game.js?v=f9069c0676a7";
+import {wireTape,wireHeadlines} from "./ribbon.js?v=1874e68174ef";
+import {startFolio} from "./folio.js?v=8a30c228f42f";
+import {startCompare} from "./compare.js?v=f7a92b641fb4";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
@@ -40,6 +41,7 @@ const refreshHeadlines=wireHeadlines(rows,saved);
 let saveOnly=false,mode="time",group="",shown=rows,scene=0,auto=0,notice=0;
 const compare=startCompare(rows,jump);
 const openColleges=wireColleges(model,jump);
+const proxy=wireProxy(model,{jump,copy});
 const restart=startGame($("#game"),model,storage);
 const folio=startFolio(model,{jump,show,copy,getSaved:()=>[...saved],getVisible:()=>shown.map(v=>v.id)});
 const sheet=wireSheet(model,{jump,copy,interrupt:()=>{stop();tape.hide();ledger.hide();motions.hide();}});
@@ -258,7 +260,7 @@ async function copy(text){
  catch{window.prompt("링크를 선택해 복사하세요.",text);}
 }
 $("#permalink").onclick=()=>copy(filteredUrl());
-wireEdition(edition,()=>sheet.location()||ledger.location()||tape.location()||motions.location()||
+wireEdition(edition,()=>proxy.location()||sheet.location()||ledger.location()||tape.location()||motions.location()||
   (mode==="broadcast"||location.hash.startsWith("#map")||location.hash.startsWith("#board")?
    new URL(filteredUrl()).hash:"#report"));
 document.addEventListener("click",e=>{
@@ -307,6 +309,11 @@ document.addEventListener("click",e=>{
  if(action==="collapse-basis"){
   $("#basis").open=false;
   $("#basis summary").focus({preventScroll:true});jump("basis");
+ }
+ if(action==="proxy"){
+  if(dialog.open){panelParent=null;dismiss();history.replaceState(null,"","#proxy");}
+  else if(location.hash!=="#proxy")history.pushState(null,"","#proxy");
+  stop();tape.stop();proxy.open();
  }
  if(action==="colleges"){
    if(dialog.open){panelParent=null;dismiss();history.replaceState(null,"","#colleges");}
@@ -369,6 +376,7 @@ function syncLocation(initial=false){
  panelParent=null;
  if(restore||sheet.visit(hash,new URLSearchParams(query))||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash,new URLSearchParams(query))||ledger.visit(hash,new URLSearchParams(query))||motions.visit(hash,new URLSearchParams(query)))return;
  if(hash==="basis"||hash.startsWith("basis/")){goBasis(hash.slice(6));return;}
+ if(hash==="proxy"){stop();tape.stop();proxy.open(new URLSearchParams(query).get("forms"));return;}
  if(hash==="colleges"){openColleges();return;}
  if(hash==="board"||hash==="map"||hash==="broadcast"){
   const params=new URLSearchParams(query);

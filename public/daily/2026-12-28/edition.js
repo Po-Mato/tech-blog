@@ -1,4 +1,4 @@
-import {stamp} from "./logic.js?v=abe882f18d83";
+import {stamp} from "./logic.js?v=7f0154c84a4b";
 
 // Compare publication times. The wall clock never decides an outcome.
 export function editionState(value,asOf) {

@@ -1,8 +1,8 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
-import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,nm} from "./logic.js?v=abe882f18d83";
-import {eventStamp} from "./history.js?v=f22bdb0b30ab";
-import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=4786b5641399";
+import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,nm} from "./logic.js?v=7f0154c84a4b";
+import {eventStamp} from "./history.js?v=1f40d448bc13";
+import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=dd82f3ddb8ab";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.stage==="follow"?"후속·별도 안건":"주요 안건";
@@ -42,6 +42,7 @@ function motionReferences(e,sources){
  }).join("");
 }
 
+const proxyButton=(v,e)=>v.proxy&&e.stage==="passed"?`<button class="js why-proxy" data-action="proxy">개회 인원과 투표수가 다른 이유 ${icon("down",14)}</button>`:"";
 export function shareList(groups,sources){
  return groups.flatMap(({row:v,items})=>items.map(e=>{
    const parts=e.vote?voteParts(e.vote):[];
@@ -57,7 +58,7 @@ export function shareList(groups,sources){
    <span class="rate-marks">${text}</span></summary>
    <div class="rate-proof"><div><a data-action="open" data-id="${v.id}" href="#row-${v.id}">${name} 기록 ${icon("arrow",14)}</a>
     <span>12.${v.day} ${v.time} ${esc(v.label||"소집")}</span></div>
-    <p><time>${eventStamp(e)}</time>　${narrative(e.body)}</p><div class="motion-sources">${motionReferences(e,sources)}</div></div>
+    <p><time>${eventStamp(e)}</time>　${narrative(e.body)}</p>${proxyButton(v,e)}<div class="motion-sources">${motionReferences(e,sources)}</div></div>
    </details>`;
  })).join("");
 }
@@ -65,7 +66,7 @@ function card(v,e,sources){
  const references=motionReferences(e,sources);
  const title=e.explain||(e.vote?"집계 근거":"의결 근거");
  const proof=e.review?"":`<details class="motion-proof"><summary><span class="sr">${esc(displayName(v))} ${category(e)} </span>${esc(title)} ${icon("down",14)}</summary>
- <p>${narrative(e.body)}</p></details>`;
+ <p>${narrative(e.body)}</p>${proxyButton(v,e)}</details>`;
  return `<div class="motion-line"><div class="motion-name">
  <small>${category(e)}</small><h5>${esc(e.agenda)} <strong>${stages[decision(e)]}</strong></h5>
  <time>${eventStamp(e)}</time><div class="motion-sources">${references}</div>
@@ -112,7 +113,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!panel.open||printer||loading)return;
    loading=true;
    try{
-     const mod=await import("./motion-print.js?v=4f2c2b4c0bad");
+     const mod=await import("./motion-print.js?v=213f4611eb58");
      printer=mod.printMotions;
    }catch{
      // Keep CSV, links and the interactive list working offline.

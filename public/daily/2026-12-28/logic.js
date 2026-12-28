@@ -33,7 +33,7 @@ export const sig=s=>s.split(" ").map((q,i)=>i?q:"12."+q).join(" ");
 export const phase=(v,asOf)=>currentStage(v)!=="call"?stages[currentStage(v)]:
   moment(v.day+" "+v.time)<=moment(stamp(asOf).slice(3))?"결과 미확인":v.label?"입장 예정":"소집 예정";
 export const quorum=v=>v.q!=null?people(v.q)+(v.colleges?" + 단과대":v.disputed?" ("+(v.qSource||"공고")+")":""):v.choice|| (v.ratio?"정회원 "+v.ratio+"분의 1":"인원 미확인");
-export const ruleText=v=>v.colleges?"출석 과반수 (의장 안내 확인)":v.rule==="major"?"출석 과반수":v.rule==="two"?"출석 3분의 2 이상":"원문 확인";
+export const ruleText=v=>v.proxy?"위임장 제외 · 참석자 과반수":v.colleges?"출석 과반수 (의장 안내 확인)":v.rule==="major"?"출석 과반수":v.rule==="two"?"출석 3분의 2 이상":"원문 확인";
 export function calc(v,n){
   if(!Number.isSafeInteger(n)||n<0||n>99999)return null;
   const outside=v.base!=null&&n>v.base;
@@ -41,7 +41,7 @@ export function calc(v,n){
   const need=v.q==null||hold?null:Math.max(0,v.q-n);
   const floor=v.voteFloor??v.q;
   const gap=floor==null||hold?null:Math.max(0,floor-n);
-  const minYes=gap!==0||v.colleges?null:v.rule==="major"?Math.floor(n/2)+1:v.rule==="two"?Math.ceil(n*2/3):null;
+  const minYes=gap!==0||v.colleges||v.proxy?null:v.rule==="major"?Math.floor(n/2)+1:v.rule==="two"?Math.ceil(n*2/3):null;
   return {need,gap,minYes,outside};
 }
 const consonants="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
