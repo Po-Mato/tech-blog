@@ -2,7 +2,7 @@
 export const stages={
   call:"소집 공고",entry:"입장 확인",floor:"자유발언",scene:"현장 확인",waiting:"출석 확인",opened:"개회 확인",debate:"안건 심의",ballot:"표결 진행",recess:"정회",
   passed:"가결",rejected:"부결",opinion:"의견 수렴",adjourned:"미개회",deferred:"연기",
-  cancelled:"취소",closed:"종료",follow:"후속 안건",note:"추가 확인",quorum:"정족수 충족"
+  cancelled:"취소",closed:"종료",follow:"후속 안건",note:"추가 확인",quorum:"정족수 충족",possible:"개회 가능 자막",rollcall:"개회 절차"
 };
 export const terminal=["passed","rejected","opinion","adjourned","deferred","cancelled","closed"];
 // A follow-up delegation or a correction is not a result on the main motion.
@@ -74,7 +74,7 @@ export function matches(v,{q="",slot="",area="",type=""}={}){
  if(type==="extras"&&!v.agenda?.other)return false;
  if(type==="end"&&!terminal.includes(currentStage(v)))return false;
  if(type==="votes"&&!v.events?.some(e=>e.vote))return false;
- if(type==="open"&&!["entry","floor","waiting","scene","opened","debate","ballot","recess","quorum"].includes(currentStage(v)))return false;
+ if(type==="open"&&!["entry","floor","waiting","scene","opened","debate","ballot","recess","quorum","possible","rollcall"].includes(currentStage(v)))return false;
  if(type==="check"&&currentStage(v)!=="call")return false;
  return search(v,q);
 }

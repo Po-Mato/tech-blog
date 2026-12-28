@@ -1,8 +1,9 @@
-import {motionSection} from "./motions.js?v=c258a3100558";
-import {logSection} from "./newslog.js?v=891dc50d013a";
-import {displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=7ea96b4b0dfe";
-import {icon,esc,sourceList,evidence} from "./design.js?v=7c6678facaac";
-import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=2aebfda57197";
+import {mapFrame,regionFor} from "./timeatlas.js?v=1bb8723c5192";
+import {motionSection} from "./motions.js?v=607bbcd273f6";
+import {logSection} from "./newslog.js?v=b81fcfc474f7";
+import {displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=a4f192a8cdbd";
+import {icon,esc,sourceList,evidence} from "./design.js?v=0242dd75d3e4";
+import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=a6da3cfdc861";
 
 // This summary is served in the first HTML. It is usable without JS.
 export function newsroom({edition,rows,sources}){
@@ -34,12 +35,14 @@ export function newsroom({edition,rows,sources}){
  <div class="reel js" id="reel" hidden>
  <div class="deck-head"><h3>그날의 기록</h3><button id="reel-link">${icon("link",16)}장면 링크</button></div>
  <p class="reel-note">기준 시각이 없는 자료에는 보도·게시 또는 화면을 확인한 시각을 적었습니다. 나중에 확인한 기록이 앞에 올 수 있습니다.</p>
- <div class="jump-line reel-filter"><label for="reel-scope">재생 범위</label>
+ <div class="frame-settings"><div class="jump-line reel-filter"><label for="reel-scope">재생 범위</label>
  <select id="reel-scope"><option value="">전국 · 모든 기록</option>
  <option value="milestones">정족수 충족·개회·정회·결과</option>
  <option value="calls">소집·입장 시각만</option>
  <optgroup label="학교별로 보기">${replayChoices(frames,rows).map(v=>`<option value="${v.id}">${esc(v.label)}만 보기</option>`).join("")}</optgroup></select></div>
+ <div class="frame-formats" role="group" aria-label="재생 화면"><button id="frame-grid" aria-pressed="true" aria-controls="school-stamps">${icon("list",15)}학교별</button><button id="frame-map" aria-pressed="false" aria-controls="time-map">${icon("map",15)}시각별 지도</button></div></div>
  <div class="tape-controls">
+ <span id="pinned-at" class="mono"></span>
  <button id="run-tape" aria-pressed="false">${icon("play",16)}재생</button>
  <button id="step-back" aria-label="이전 기록">${icon("prev",20)}</button>
  <div class="track"><input id="shuttle" type="range" min="0" max="${frames.length-1}" step="1" value="${frames.length-1}" aria-label="시간순 기록 위치"></div>
@@ -49,13 +52,15 @@ export function newsroom({edition,rows,sources}){
  <div class="jump-line"><label for="choose-frame">기록 선택</label>
  <select id="choose-frame">${frames.map((f,n)=>`<option value="${n}">${sig(f.date)} · ${esc(tapeTitle(f,rows))}</option>`).join("")}</select></div>
  <div class="film"><div class="feature-story">
- <div id="reel-now" role="status" aria-atomic="true"></div><div id="scene-cards"></div></div>
+ <div id="reel-now" role="status" aria-atomic="true"></div>
+ <section id="district" tabindex="-1" aria-label="이 시각까지의 선택 지역 기록" hidden></section><div id="scene-cards"></div></div>
  <section class="proof-sheet" aria-label="선택 시각까지의 학교별 확인 단계">
  <div class="plate-head"><b>28일 공고 ${day.length}건</b><span>전국 기준 · 전날 소집한 의왕 제외</span></div>
  <div class="ink-bands" aria-hidden="true"></div>
  <div class="tape-count"></div>
- <p class="tile-caption">칸을 누르면 해당 학교의 모든 기록이 열립니다.</p>
- <div class="stamps"></div>
+ <div id="school-stamps"><p class="tile-caption">칸을 누르면 해당 학교의 모든 기록이 열립니다.</p>
+ <div class="stamps"></div></div>
+ <div id="time-map" hidden><div class="map-frame"></div><p class="tile-caption">숫자는 지역별 소집 건수입니다. 지역을 누르면 선택한 시각까지의 기록을 볼 수 있습니다.</p></div>
  </section></div>
  <details class="read-key"><summary>시간과 분류를 읽는 법 ${icon("down",15)}</summary>
  <p>공고 시각은 소집 또는 입장 안내입니다. 진행 확인은 출석 확인·성원·개회·정회 등 마지막으로 확인된 단계이고, 회의가 지금도 계속된다는 뜻은 아닙니다.</p>
@@ -104,7 +109,17 @@ export function wireTape(model,{jump,copy,interrupt}){
  const toggle=$("#show-tape"),reel=$("#reel"),play=$("#run-tape"),slider=$("#shuttle");
  const all=compileTape(model.rows,model.edition.asOf),scope=$("#reel-scope");
  let frames=all,end=frames.length-1,pos=end,interval=0;
- function route(){return "#replay/"+frameKey(frames[pos])+(scope.value?"?scope="+scope.value:"");}
+ let mapped=false,region="";
+ const grid=$("#school-stamps"),map=$("#time-map"),report=$("#district");
+ function route(){
+   const params=new URLSearchParams();
+   if(scope.value)params.set("scope",scope.value);
+   if(mapped){
+     params.set("view","map");
+     if(region)params.set("place",region);
+   }
+   return "#replay/"+frameKey(frames[pos])+(params.size?"?"+params:"");
+ }
  function choose(value){
   scope.value=value||"";
   frames=focusTape(all,model.rows,scope.value);
@@ -134,9 +149,42 @@ export function wireTape(model,{jump,copy,interrupt}){
    $(".tape-count").innerHTML=bands.map(b=>`<span><i class="ink-${b}"></i>${bandNames[b]} <b>${totals[b]}</b></span>`).join("");
    $(".stamps").innerHTML=state.day.map(v=>`<button class="ink-${v.band}${state.focus.has(v.id)?" here":""}" data-id="${v.id}" data-action="open">
      <span>${esc(displayName(v))}</span><small>${v.state}</small><span class="sr"> · ${v.time} · 전체 기록</span></button>`).join("");
+   grid.hidden=mapped;map.hidden=!mapped;
+   $("#pinned-at").textContent=sig(f.date);
+   reel.classList.toggle("time-view",mapped);
+   $("#frame-map").setAttribute("aria-pressed",String(mapped));
+   $("#frame-grid").setAttribute("aria-pressed",String(!mapped));
+   const view=mapped?mapFrame(f,state,region):null;
+   $(".map-frame").innerHTML=view?.figure||"";
+   report.hidden=!view?.report;
+   report.innerHTML=view?.report||"";
    if(location.hash.startsWith("#replay/"))history.replaceState(history.state,"",route());
  }
  function move(index){prevent();render(Number(index));}
+ function format(isMap,selection=""){
+   mapped=isMap;region=regionFor(selection);
+   move(pos);
+ }
+ $("#frame-map").onclick=()=>{if(!mapped)format(true);};
+ $("#frame-grid").onclick=()=>{if(mapped)format(false);};
+ function unpin(){
+   const old=region;
+   format(true);
+   const button=[...map.querySelectorAll("[data-where]")].find(b=>b.dataset.where===old);
+   button?.focus({preventScroll:true});
+   if(button&&matchMedia("(max-width:780px)").matches)button.scrollIntoView({block:"center"});
+ }
+ map.onclick=e=>{
+   const button=e.target.closest("[data-where]");
+   if(!button)return;
+   if(button.dataset.where===region)return unpin();
+   format(true,button.dataset.where);
+   report.focus({preventScroll:true});
+   const box=report.getBoundingClientRect();
+   if(box.top<0||box.bottom>innerHeight)report.scrollIntoView({block:"start"});
+ };
+ report.onclick=e=>{if(e.target.closest("[data-unpin]"))unpin();};
+ report.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();unpin();}};
  function open(vis,index=pos,scroll=true){
    if(vis)interrupt();
    reel.hidden=!vis;
@@ -174,6 +222,8 @@ export function wireTape(model,{jump,copy,interrupt}){
    hide(){if(!reel.hidden)open(false,pos,false);},
    visit(hash,params){
     if(!hash.startsWith("replay/"))return false;
+    mapped=params?.get("view")==="map";
+    region=mapped?regionFor(params.get("place")):"";
     choose(params?.get("scope"));
     const key=hash.slice(7);
     const at=frames.findIndex(f=>frameKey(f)===key);

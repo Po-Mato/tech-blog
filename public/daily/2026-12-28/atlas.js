@@ -1,5 +1,5 @@
-import {icon} from "./design.js?v=7c6678facaac";
-import {currentStage,terminal,project} from "./logic.js?v=7ea96b4b0dfe";
+import {icon} from "./design.js?v=0242dd75d3e4";
+import {currentStage,terminal,project} from "./logic.js?v=a4f192a8cdbd";
 
 // Label anchors sit outside the densest area of the map. Each marker still
 // uses a campus coordinate. No nearest-neighbour guessing or remote tiles.
@@ -37,16 +37,18 @@ export function slices(list){
  }
  return Object.keys(keys).map(id=>({id,label:keys[id],n:counts[id]})).filter(x=>x.n);
 }
-export function mapFigure(filtered,selected){
+export function regionalPlot(filtered,selected,{divide=slices,focus,clock=false}={}){
  const image=[],controls=[];
  for(const g of clusters){
    const list=filtered.filter(v=>g.ids.includes(v.id));
    if(!list.length)continue;
    const active=g.id===selected;
+   const name=g.id==="knut"&&!list.some(v=>v.id==="knut")?"시흥":g.id==="knut"&&list.length===1?"의왕":g.name;
+   const current=list.some(v=>focus?.has(v.id));
    const points=list.map(project);
    const axis=key=>points.reduce((s,p)=>s+p[key],0)/points.length;
    const x=axis("x"),y=axis("y");
-   const r=Math.min(12,6+points.length),parts=slices(list);
+   const r=Math.min(12,6+points.length),parts=divide(list);
    let cursor=0;
    const pie=parts.map(({id,n})=>{
      const dash=100*n/list.length;
@@ -57,14 +59,19 @@ export function mapFigure(filtered,selected){
    // On small screens the label tracks are taller than the map. With the
    // original SVG scale preserved, extend the leaders into both margins.
    const phoneY=(g.y-285)*824/570+285;
-   image.push(`<g class="line${active?" active":""}"><path class="desktop-tie" d="M${g.x} ${g.y}L${x} ${y}"/><path class="phone-tie" d="M${g.x} ${phoneY}L${x} ${y}"/>
+   image.push(`<g class="line${active?" active":""}${current?" current":""}"><path class="desktop-tie" d="M${g.x} ${g.y}L${x} ${y}"/><path class="phone-tie" d="M${g.x} ${phoneY}L${x} ${y}"/>
    ${points.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.8"/>`).join("")}
    <circle class="ring" cx="${x}" cy="${y}" r="${r+.5}"/>${pie}<circle class="core" cx="${x}" cy="${y}" r="2.3"/></g>`);
-   controls.push(`<button data-group="${g.id}" aria-pressed="${active}" class="place ${g.side}" style="top:${100*g.y/570}%" title="${g.name} · ${desc}">${g.name} <b>${list.length}<span class="sr">건</span></b><span class="sr"> · ${desc}</span></button>`);
+   controls.push(`<button ${clock?'data-where':'data-group'}="${g.id}" aria-pressed="${active}" class="place ${g.side}${current?" current":""}" style="top:${100*g.y/570}%" title="${name} · ${desc}">${name} <b>${list.length}<span class="sr">건</span></b><span class="sr"> · ${current?"이 시각 기록 포함 · ":""}${desc}</span></button>`);
  }
+ return {drawing:image.join(""),buttons:controls.join("")};
+}
+export function mapFigure(filtered,selected){
+ const {drawing,buttons}=regionalPlot(filtered,selected);
  return `<div class="map-head"><b>${selected?clusters.find(x=>x.id===selected).name+" 선택":"지역별 기록"}</b>${selected?`<button data-group="">전국 보기 ${icon("close",14)}</button>`:"<span>지역을 눌러 좁혀 보세요</span>"}</div>
- <div class="paper"><img alt="대한민국 캠퍼스 분포" width="535" height="570" src="./art/korea.svg"><svg viewBox="0 0 535 570" aria-hidden="true">${image.join("")}</svg>${controls.join("")}</div>
+ <div class="paper"><img alt="대한민국 캠퍼스 분포" width="535" height="570" src="./art/korea.svg"><svg viewBox="0 0 535 570" aria-hidden="true">${drawing}</svg>${buttons}</div>
  <div class="slice-key">${slices(filtered).map(p=>`<span><i class="pie-${p.id}"></i>${p.label} <b>${p.n}</b></span>`).join("")}</div>
  <p class="fine">원은 인접한 캠퍼스를 묶었습니다. 숫자는 필터에 맞는 기록 수입니다.${filtered.some(v=>v.day===27)?" 전날 소집한 의왕 1건을 포함합니다.":""}</p>
+ <a class="to-clock-map" href="#replay/latest?view=map">28일 시각별 지도 재생 ${icon("clock",15)}</a>
  <a class="to-atlas" href="../2026-12-23/#meetings-28">28일 공고 41건을 캠퍼스별 지도로 보기 ${icon("out",15)}</a>`;
 }
