@@ -59,11 +59,18 @@ function motionLine({row,e},sources){
  <div class="ballot-proof"><time>${eventStamp(e)}</time> · ${refs.join(" / ")}</div></div></article>`;
 }
 
-export function printMarkup(groups,{edition,sources},route){
+// Chromium can replace same-page hash links with a PDF-only destination.
+// Use the other verified Pages path so the PDF always returns to the website.
+export function printTarget(url,current){
+ return String(current||"").split("#")[0].split("?")[0]===url?url+"index.html":url;
+}
+
+export function printMarkup(groups,{edition,sources},route,current=""){
  if(!groups.some(group=>group.items.length))return "";
  const pages=groupPages(groups),total=pages.reduce((sum,p)=>sum+p.length,0);
  const specific=route.length<=130&&/^#results\?[a-zA-Z0-9%_.~*+&=\-]+$/.test(route);
- const url=edition.url+(specific?route:"#results");
+ const base=printTarget(edition.url,current);
+ const url=base+(specific?route:"#results");
  const mark=qr(url);
  const counts=[28,27].map(day=>groups.reduce((n,g)=>n+(g.row.day===day?g.items.length:0),0));
  return pages.map((items,i)=>`<section class="ballot-page">
@@ -77,13 +84,13 @@ export function printMarkup(groups,{edition,sources},route){
   <div class="ballot-notes">
    <p>안건별로 투표 인원이 다를 수 있습니다. 0은 해당 표가 없음이 확인된 경우입니다. 기권·무효를 합쳐 발표한 경우 두 항목을 나누지 않았습니다.</p>
    <p>화면 확인과 보도·게시 시각은 의결 시각과 다를 수 있습니다. 출처명을 누르면 해당 근거로 이동합니다. QR 코드는 최신 공개판을 엽니다.</p>
-   <a href="${esc(edition.url)}#results">${esc(edition.url.slice(8))}#results</a>
+   <a href="${esc(base)}#results">${esc(edition.url.slice(8))}#results</a>
   </div>
  </section>`).join("");
 }
 
 export function printMotions(groups,model,route){
- const html=printMarkup(groups,model,route);
+ const html=printMarkup(groups,model,route,location.href);
  if(!html)return;
  const root=document.documentElement;
  const node=document.createElement("div");

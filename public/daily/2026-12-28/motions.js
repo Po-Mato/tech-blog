@@ -75,7 +75,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!panel.open||printer||loading)return;
    loading=true;
    try{
-     const mod=await import("./motion-print.js?v=69f1bdc68bf2");
+     const mod=await import("./motion-print.js?v=61abdb50df97");
      printer=mod.printMotions;
    }catch{
      // Keep CSV, links and the interactive list working offline.
