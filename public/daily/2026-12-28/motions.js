@@ -1,8 +1,8 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
-import {decision,displayName,stages,moment,search,stamp,voteParts} from "./logic.js?v=ceab06f14ba5";
-import {eventStamp} from "./history.js?v=1ee94eb96807";
-import {ballots,esc,icon} from "./design.js?v=a357ef339b67";
+import {decision,displayName,stages,moment,search,stamp,voteParts} from "./logic.js?v=1bd9e6796c7c";
+import {eventStamp} from "./history.js?v=c4b4d327b49d";
+import {ballots,esc,icon} from "./design.js?v=2478994a0b89";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.stage==="follow"?"후속·별도 안건":"주요 안건";

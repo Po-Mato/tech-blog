@@ -7,9 +7,10 @@ export const stages={
 export const terminal=["passed","rejected","opinion","adjourned","deferred","cancelled","closed"];
 // A follow-up delegation or a correction is not a result on the main motion.
 export const mainEvent=v=>(v.events||[]).findLast(e=>e.stage!=="note"&&e.stage!=="follow");
-export const decision=e=>["passed","rejected"].includes(e?.stage)?e.stage:
+// Keep the initial caption on the time axis. Only the revised return goes into result totals.
+export const decision=e=>e?.superseded?null:["passed","rejected"].includes(e?.stage)?e.stage:
   e?.stage==="follow"&&["passed","rejected"].includes(e.outcome)?e.outcome:null;
-export const stageTitle=e=>e.stage==="follow"&&decision(e)?stages[e.stage]+" · "+stages[decision(e)]:stages[e.stage];
+export const stageTitle=e=>e.superseded?stages[e.stage]+" · 첫 집계":e.stage==="follow"&&decision(e)?stages[e.stage]+" · "+stages[decision(e)]:stages[e.stage];
 export const currentStage=v=>mainEvent(v)?.stage||"call";
 // One current stage per call. A follow-up motion and a speaker at an
 // open microphone cannot turn a call into two meetings or an opened session.

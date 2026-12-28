@@ -1,8 +1,8 @@
 // Keep references to school broadcasters and on-site press separate from
 // verified meeting events. No embedding, client clock or playback detection.
-import {esc,icon,tag,locationOf} from "./design.js?v=a357ef339b67";
-import {displayName,phase,sig,mainEvent,countLabel} from "./logic.js?v=ceab06f14ba5";
-import {eventStamp} from "./history.js?v=1ee94eb96807";
+import {esc,icon,tag,locationOf} from "./design.js?v=2478994a0b89";
+import {displayName,phase,sig,mainEvent,countLabel} from "./logic.js?v=1bd9e6796c7c";
+import {eventStamp} from "./history.js?v=c4b4d327b49d";
 
 export function feeds(row,sources){
  const from=[...row.refs,...row.events.flatMap(e=>e.refs)];
