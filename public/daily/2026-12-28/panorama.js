@@ -1,6 +1,6 @@
-import {displayName,mainEvent,stamp,sig,project,stageTitle} from "./logic.js?v=e10cedc3fe53";
-import {classify,eventStamp,snapshot} from "./history.js?v=3051820001a2";
-import {icon,esc,narrative,sourceList} from "./design.js?v=ea6f9e87fbbc";
+import {printTarget,displayName,mainEvent,stamp,sig,project,stageTitle} from "./logic.js?v=95768e3d3efb";
+import {classify,eventStamp,snapshot} from "./history.js?v=055bc6d29820";
+import {icon,esc,narrative,sourceList} from "./design.js?v=e67d708053a9";
 
 // Rails are ordered north to south. Each line ends at the campus's own
 // projected point. No city-centre substitute and no random pin displacement.
@@ -157,7 +157,8 @@ function paint(data,state,moments,end,steps){
  const totals=data.totals.map(t=>`<li>${sym(t.key)}<span>${t.name}</span><b>${t.before}${icon("arrow",12)}${t.after}</b></li>`).join("");
  return `<header class="pano-head">
    <h2 id="pano-title">두 시각 지도</h2><span>12.28 소집 41건</span>
-   <div><button data-pano="csv" aria-label="41건 비교 CSV 받기">${icon("download",16)}<span>CSV</span></button>
+   <div><button data-pano="poster" aria-label="저장·인쇄 · 두 시각 지도 PNG와 A4 PDF" aria-haspopup="dialog">${icon("print",17)}<span>저장·인쇄</span></button>
+   <button data-pano="csv" aria-label="41건 비교 CSV 받기">${icon("download",16)}<span>CSV</span></button>
    <button data-pano="copy" aria-label="두 시각 지도 링크 복사">${icon("link",17)}<span>링크</span></button>
    <button data-pano="close" aria-label="두 시각 지도 닫기" autofocus>${icon("close",21)}</button></div>
  </header>
@@ -215,6 +216,22 @@ function draw(el,data){
 }
 
 
+export function posterData(data,edition,current=""){
+ const {from,to,changed,totals,pairs}=data;
+ const base=printTarget(edition.url,current);
+ const link=school=>panoramaHash({from,to,school});
+ const byId=new Map(pairs.map(p=>[p.id,p]));
+ let index=0;
+ const groups=rails.map(ids=>ids.map(id=>{
+   const p=byId.get(id);
+   const point=placePoint(p.b,682,727);
+   return {no:String(++index).padStart(2,"0"),name:displayName(p.b),before:p.before,after:p.after,changed:p.changed,
+     x:+point.x.toFixed(2),y:+point.y.toFixed(2),url:base+link(id)};
+ }));
+ return {groups,totals,changed,labels:keyNames,from:sig(from),to:sig(to),at:stamp(edition.asOf),
+  url:edition.url+link(),printUrl:base+link(),file:"20261228-두시각지도-"+[from,to].map(t=>t.replace(/\D/g,"")).join("-")+".png"};
+}
+
 export function wirePanorama(model,{interrupt,copy,show,writeCsv,fallback}){
  const {edition,rows,sources}=model;
  const dialog=document.querySelector("#panorama"),inside=dialog.querySelector(".pano-inner");
@@ -223,6 +240,77 @@ export function wirePanorama(model,{interrupt,copy,show,writeCsv,fallback}){
  const note=document.createElement("p");
  note.className="sr";note.setAttribute("role","status");dialog.append(note);
  let state,data,times,steps;
+ const poster=document.createElement("dialog");
+ poster.id="pano-poster";poster.setAttribute("aria-labelledby","poster-title");
+ poster.innerHTML=`<div class="poster-inner">
+  <div class="poster-title"><h3 id="poster-title">두 시각 지도 저장</h3>
+   <button data-poster="close" aria-label="저장 창 닫기" autofocus>${icon("close",21)}</button></div>
+  <p id="poster-info" role="status"></p>
+  <div class="poster-tools">
+   <button data-poster="png" disabled>${icon("download",17)}PNG 저장</button>
+   <button data-poster="print" disabled>${icon("print",17)}A4 인쇄·PDF</button>
+  </div>
+  <canvas width="1" height="1" aria-label="41건 두 시각 지도 인쇄 미리보기"></canvas>
+ </div>`;
+ dialog.after(poster);
+ const canvas=poster.querySelector("canvas"),status=poster.querySelector("#poster-info");
+ const print=poster.querySelector('[data-poster="print"]'),save=poster.querySelector('[data-poster="png"]');
+ const sheet=document.createElement("div");sheet.id="panorama-print";
+ let active,output;
+ function clearPoster(){
+   active=output=null;sheet.remove();sheet.replaceChildren();
+   canvas.width=canvas.height=1;canvas.hidden=true;save.disabled=print.disabled=true;
+   document.documentElement.classList.remove("printing-panorama");
+ }
+ function closePoster(){
+   if(poster.open)poster.close();
+   clearPoster();
+ }
+ async function openPoster(){
+   clearPoster();
+   const view=active=posterData(data,edition,location.href);
+   const art=inside.querySelector(".pano-land img");
+   status.textContent="두 시각의 기록을 한 장에 담고 있습니다.";
+   poster.showModal();poster.scrollTop=0;
+   try{
+     const [{drawPoster}]=await Promise.all([import("./panorama-print.js?v=8431278de773"),art.decode(),
+       document.fonts?.load("800 48px Story","두 시각 지도"),document.fonts?.load("650 28px Type","학생총회"),document.fonts?.load("500 28px Mono","12.28")]);
+     if(active!==view||!poster.open)return;
+     canvas.width=1800;canvas.height=2546;
+     const ctx=canvas.getContext("2d",{alpha:false});
+     const markup=drawPoster(ctx,art,view);
+     sheet.innerHTML=markup;document.body.append(sheet);
+     canvas.hidden=false;output=view;
+     print.disabled=save.disabled=false;
+     status.textContent=view.from+" → "+view.to+" · 41건 전체와 QR 코드를 담았습니다. PDF에서 학교 이름을 누르면 두 시각의 근거가 열립니다.";
+   }catch{
+     if(active===view)status.textContent="미리보기를 만들 수 없습니다. 지도로 돌아가 CSV를 받거나 링크를 복사해 주세요.";
+   }
+ }
+ poster.addEventListener("cancel",e=>{e.preventDefault();closePoster();});
+ poster.addEventListener("click",e=>{if(e.target===poster||e.target.closest('[data-poster="close"]'))closePoster();});
+ save.onclick=()=>{
+   if(!output)return;
+   const link=document.createElement("a");
+   try{
+     link.href=canvas.toDataURL("image/png");
+     if(!link.href.startsWith("data:image/png;"))throw Error("png");
+     link.download=output.file;
+     poster.append(link);link.click();
+   }catch{status.textContent="PNG를 저장할 수 없습니다. 인쇄 창에서 PDF로 저장할 수 있습니다.";}
+   finally{link.remove();}
+ };
+ function preparePrint(){
+   if(output&&poster.open)document.documentElement.classList.add("printing-panorama");
+ }
+ function endPrint(){document.documentElement.classList.remove("printing-panorama");}
+ window.addEventListener("beforeprint",preparePrint);
+ window.addEventListener("afterprint",endPrint);
+ print.onclick=()=>{
+   if(!output)return;
+   preparePrint();
+   try{window.print();}catch{endPrint();status.textContent="인쇄 창을 열 수 없습니다. PNG로 저장해 주세요.";}
+ };
  const resize=new ResizeObserver(()=>{if(dialog.open)draw(inside,data);});
  const url=()=>panoramaHash(state);
  const persist=()=>history.replaceState(history.state,"",url());
@@ -233,7 +321,7 @@ export function wirePanorama(model,{interrupt,copy,show,writeCsv,fallback}){
  }
  function hide(){
    if(!dialog.open)return;
-   back(false);resize.disconnect();dialog.close();
+   closePoster();back(false);resize.disconnect();dialog.close();
  }
  function close(){
    hide();
@@ -273,7 +361,7 @@ export function wirePanorama(model,{interrupt,copy,show,writeCsv,fallback}){
     steps=changeCuts(rows).filter(t=>t<=end);
     times=rangeOptions(model).filter(t=>steps.includes(t)||t.endsWith(":00")||t===end);
    }
-   back(false);state=fromSearch(params,edition);refresh("",false);
+   closePoster();back(false);state=fromSearch(params,edition);refresh("",false);
    return true;
  }
  function glow(id){
@@ -309,6 +397,7 @@ export function wirePanorama(model,{interrupt,copy,show,writeCsv,fallback}){
    if(act==="close"){close();return;}
    if(act==="full"){persist();hide();show(btn.dataset.id);return;}
    if(act==="copy"){copy(edition.url+url());return;}
+   if(act==="poster"){openPoster();return;}
    if(act==="csv"){writeCsv(comparisonRows(data,model),"campus-map-"+[state.from,state.to].map(t=>t.replace(/[ :]/g,"")).join("-"));return;}
    if(act==="shift")state.changed=!state.changed;
    else if(act==="end")state.to=end;

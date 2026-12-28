@@ -1,11 +1,11 @@
-import {traceLaunch} from "./samples.js?v=b5ca9a833aae";
-import {mapFrame,regionFor} from "./timeatlas.js?v=53076f649369";
-import {motionSection} from "./motions.js?v=0f286b1edc09";
-import {highlights} from "./changes.js?v=2185cd89e987";
-import {logSection,confirmed} from "./newslog.js?v=327cd7ee25b5";
-import {decision,mainEvent,groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=e10cedc3fe53";
-import {icon,esc,sourceList,evidence,narrative} from "./design.js?v=ea6f9e87fbbc";
-import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=3051820001a2";
+import {traceLaunch} from "./samples.js?v=0a6f8d84422f";
+import {mapFrame,regionFor} from "./timeatlas.js?v=64ceb490a0d8";
+import {motionSection} from "./motions.js?v=a2149358759d";
+import {highlights} from "./changes.js?v=e756efce4ee9";
+import {logSection,confirmed} from "./newslog.js?v=8462c9fb64fa";
+import {decision,mainEvent,groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=95768e3d3efb";
+import {icon,esc,sourceList,evidence,narrative} from "./design.js?v=e67d708053a9";
+import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=055bc6d29820";
 
 export function stageLinks(counts){
  const tally={...counts,call:counts.pending+counts.later};

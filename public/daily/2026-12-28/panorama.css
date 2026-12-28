@@ -174,3 +174,37 @@ body:has(#panorama[open]){overflow:hidden}
  .report-extras #show-sheet,.report-extras #show-attendance,#open-panorama{font-size:12px;padding-inline:3px;word-break:normal}
 }
 @media print{#panorama,#pano-detail,.pano-link{display:none!important}}
+
+#pano-poster{width:min(675px,100% - 18px);max-height:calc(100dvh - 18px);color:var(--ink);text-align:left;overscroll-behavior:contain}
+#pano-poster::backdrop{background:rgba(7,24,44,.76)}
+#pano-poster .poster-inner{padding:12px 18px 20px}
+.poster-title,.poster-tools{display:flex;align-items:center;gap:8px}
+.poster-title{justify-content:space-between}
+.poster-title h3{font-size:22px;font-family:var(--serif);letter-spacing:-.05em}
+.poster-title button{width:44px;height:44px}
+#poster-info{font-size:15px;line-height:1.62;margin:4px 0 13px}
+#pano-poster canvas{width:100%;height:auto;vertical-align:top;box-shadow:0 3px 10px rgba(19,41,65,.14);border:1px solid var(--rule)}
+.poster-tools{margin-bottom:15px}
+.poster-tools button{gap:6px;font-size:15px;border:1px solid var(--ink);border-radius:5px;flex:1;min-height:44px;font-weight:700}
+.poster-tools [data-poster=png]{color:var(--white);background:var(--ink)}
+.poster-tools button:hover{outline:2px solid var(--teal);outline-offset:1px}
+#panorama-print{display:none}
+@media(max-width:455px){
+ .pano-head>span{display:none}
+ .pano-head>div{gap:4px}
+ .pano-head button{min-width:39px;min-height:41px}
+ .pano-head [data-pano=poster] span{display:block;font-size:13px}
+}
+@media(max-width:385px){
+ .pano-head [data-pano=poster] span{display:none}
+ #pano-poster .poster-inner{padding:7px 10px 14px}
+ .poster-tools button{font-size:14px}
+}
+@media print{
+ @page panorama{size:A4 portrait;margin:8mm}
+ html.printing-panorama,html.printing-panorama body{margin:0!important;padding:0!important;max-width:none;width:auto;display:block;overflow:visible!important}
+ html.printing-panorama body>:not(#panorama-print){display:none!important}
+ html.printing-panorama #panorama-print{display:block;page:panorama;position:relative;max-width:193mm;margin:0 auto;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #panorama-print svg{width:100%;height:auto;display:block}
+ #panorama-print a{display:block;position:absolute;text-decoration:none;z-index:2}
+}

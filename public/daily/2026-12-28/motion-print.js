@@ -1,9 +1,9 @@
 // Printable text and source links for a frozen selection. No query or school
 // is sent to a QR service. Long search strings fall back to the full table.
 import {QrCode} from "./qr.js?v=0e04326549d0";
-import {decision,displayName,eventSource,nm,stages,stamp,voteParts,voteShare,voteBases} from "./logic.js?v=e10cedc3fe53";
-import {eventStamp} from "./history.js?v=3051820001a2";
-import {esc,privateSource} from "./design.js?v=ea6f9e87fbbc";
+import {printTarget,decision,displayName,eventSource,nm,stages,stamp,voteParts,voteShare,voteBases} from "./logic.js?v=95768e3d3efb";
+import {eventStamp} from "./history.js?v=055bc6d29820";
+import {esc,privateSource} from "./design.js?v=e67d708053a9";
 
 export function groupPages(groups,limit=7){
  if(!Number.isSafeInteger(limit)||limit<1)throw RangeError("invalid page limit");
@@ -64,9 +64,7 @@ function motionLine({row,e},sources,rates){
 
 // Chromium can replace same-page hash links with a PDF-only destination.
 // Use the other verified Pages path so the PDF always returns to the website.
-export function printTarget(url,current){
- return String(current||"").split("#")[0].split("?")[0]===url?url+"index.html":url;
-}
+export {printTarget} from "./logic.js?v=95768e3d3efb";
 
 export function printMarkup(groups,{edition,sources},route,current=""){
  if(!groups.some(group=>group.items.length))return "";

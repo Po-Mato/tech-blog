@@ -227,3 +227,9 @@ export function voteShare(n,total){
  if(tenths===1000)return "99.9% 초과";
  return (tenths/10).toFixed(1)+"%";
 }
+
+/* PDF viewers treat fragment links to the printed document as internal
+   destinations. Link to its equivalent Pages URL to keep them clickable. */
+export function printTarget(url,current){
+ return String(current||"").split("#")[0].split("?")[0]===url?url+"index.html":url;
+}

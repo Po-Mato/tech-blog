@@ -1,8 +1,8 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
-import {decision,secondaryStatus,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,voteBases,nm} from "./logic.js?v=e10cedc3fe53";
-import {eventStamp} from "./history.js?v=3051820001a2";
-import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=ea6f9e87fbbc";
+import {decision,secondaryStatus,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,voteBases,nm} from "./logic.js?v=95768e3d3efb";
+import {eventStamp} from "./history.js?v=055bc6d29820";
+import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=e67d708053a9";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.procedural?"절차 안건":e.stage==="follow"?"후속·별도 안건":"주요 안건";
@@ -124,7 +124,7 @@ export function motionSection({rows,sources,edition}){
  <div class="motion-tools js"><span id="motion-n" role="status"></span>
  <button id="motion-link">${icon("link",15)}의결표 링크</button><button id="motion-file" aria-label="선택한 의결표 CSV 받기">${icon("download",15)}CSV</button>
  <button id="motion-print" aria-label="선택한 의결표 A4 인쇄" disabled>${icon("print",15)}A4 인쇄</button></div>
- <div id="motion-scale" hidden>색 막대는 안건별 총투표수로 나눈 비율입니다. 같은 표결에서 재석·현장 인원이 투표수와 다르게 확인된 경우 두 기준의 찬성률을 함께 실었습니다. 소수 첫째 자리까지 반올림해 합계가 100%와 조금 다를 수 있습니다. 행을 열어 출처를 확인하세요.</div>
+ <div id="motion-scale" hidden>색 막대는 안건별 총투표수로 나눈 비율입니다. 투표하지 않은 학생의 의견은 알 수 없습니다. 같은 표결에서 재석·현장 인원이 투표수와 다르게 확인된 경우 두 기준의 찬성률을 함께 실었습니다. 소수 첫째 자리까지 반올림해 합계가 100%와 조금 다를 수 있습니다. 행을 열어 출처를 확인하세요.</div>
  <div id="motion-comparison" hidden></div>
  <div id="motion-list">${groups.map(g=>report(g,sources)).join("")}</div>
  <div id="motion-none" hidden><p>조건에 맞는 의결 기록이 없습니다.</p><button id="motion-reset" class="outline">전체 안건 보기</button></div>
@@ -142,7 +142,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!panel.open||printer||loading)return;
    loading=true;
    try{
-     const mod=await import("./motion-print.js?v=0b97de165ba4");
+     const mod=await import("./motion-print.js?v=55cfb6186c76");
      printer=mod.printMotions;
    }catch{
      // Keep CSV, links and the interactive list working offline.
