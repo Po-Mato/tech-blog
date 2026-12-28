@@ -9,7 +9,10 @@ const category=e=>e.stage==="follow"?"후속·별도 안건":"주요 안건";
 export function resolved(rows){
  return rows.filter(row=>row.events.some(decision)).map(row=>{
    const items=row.events.filter(decision);
-   return {row,items,latest:moment(items.at(-1).date)};
+   const latest=moment(items.at(-1).date);
+   // A later correction to the first tally must not put it after a delegation.
+   items.sort((a,b)=>Number(a.stage==="follow")-Number(b.stage==="follow"));
+   return {row,items,latest};
  }).sort((a,b)=>b.row.day-a.row.day||b.latest-a.latest||displayName(a.row).localeCompare(displayName(b.row),"ko"));
 }
 export function selectMotions(all,{kind="all",query="",day=""}={}){

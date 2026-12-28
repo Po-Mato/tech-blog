@@ -1,5 +1,5 @@
 import {mapFrame,regionFor} from "./timeatlas.js?v=ec944928f48b";
-import {motionSection} from "./motions.js?v=ca5f36ba1cdb";
+import {motionSection} from "./motions.js?v=714028b5d1be";
 import {highlights} from "./changes.js?v=8e792a9d5e6b";
 import {logSection,confirmed} from "./newslog.js?v=7539b86d745e";
 import {decision,mainEvent,groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=7f0154c84a4b";

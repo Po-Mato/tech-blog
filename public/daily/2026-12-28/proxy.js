@@ -22,21 +22,25 @@ export function proxyPanel({rows,sources}){
  const {direct,forms,ref}=row.proxy;
  const {vote,refs}=row.events.find(e=>e.stage==="passed"&&e.vote);
  const opening=direct+forms;
+ const subtotal=vote.yes+vote.no+vote.abstain;
  const minimum=row.q-direct;
  const labels=[[0,"위임장 없이"],[minimum-1,"1명 부족"],[minimum,"기준 충족"],[forms,"개회 당시"]];
  return `<details id="proxy">
   <summary><span>광주교대 <b>개회 ${people(opening)}과 투표 ${people(vote.total)}</b></span>${icon("down",18)}</summary>
   <div class="proxy-grid">
   <div class="proxy-facts">
-   <h3>왜 투표수는 더 적을까요?</h3>
-   <p>개회할 때만 위임장을 더했습니다. 위임장을 낸 학생은 표결에 참여하지 않았습니다.</p>
+   <h3>개회와 표결은 따로 셉니다</h3>
+   <p>위임장을 낸 학생은 개회 인원에 포함되며 투표권은 행사할 수 없습니다.</p>
    <dl>
     <div><dt>대면·온라인 참석</dt><dd>${people(direct)}</dd></div>
     <div><dt>위임장</dt><dd>+ ${nm(forms)}건</dd></div>
     <div><dt>개회 인원</dt><dd>${people(opening)}</dd></div>
    </dl>
-   <p>제1호에는 <b>${people(vote.total)}</b>이 투표했습니다. 찬성률 <b>${voteShare(vote.yes,vote.total)}</b>는 찬성 ${nm(vote.yes)}표를 총 ${nm(vote.total)}표로 나눈 값입니다.</p>
-   <div class="proxy-links">${source(sources[ref],"개회 구분")}${source(sources[refs[0]],"제1호 결과")}</div>
+   <h4>제1호 투표수가 바뀐 이유</h4>
+   <p>첫 보도에서 확인한 찬성·반대·기권의 합계는 ${nm(subtotal)}표입니다. 이후 무효 ${nm(vote.invalid)}표까지 확인해 총투표수를 정정했습니다.</p>
+   <div class="proxy-tally"><span>찬성 ${nm(vote.yes)} + 반대 ${nm(vote.no)} + 기권 ${nm(vote.abstain)} + 무효 ${nm(vote.invalid)}</span><b>총 ${nm(vote.total)}표</b></div>
+   <p>찬성률 <b>${voteShare(vote.yes,vote.total)}</b>는 찬성 ${nm(vote.yes)}표를 총 ${nm(vote.total)}표로 나눈 값입니다. 개회 당시 직접 참석 ${people(direct)}과 표결 참여 ${people(vote.total)}은 서로 다른 시점의 기록입니다.</p>
+   <div class="proxy-links">${source(sources[ref],"개회 인원")}${source(sources[refs[1]],"두 안건 가결")}${source(sources[refs[0]],"무효 포함")}</div>
   </div>
   <div class="proxy-lab">
    <h3>위임장이 더 적었다면?</h3>
