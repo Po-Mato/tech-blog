@@ -2,7 +2,7 @@ import {mapFrame,regionFor} from "./timeatlas.js?v=552b0205c5de";
 import {motionSection} from "./motions.js?v=38a000c088e5";
 import {highlights} from "./changes.js?v=2573b9b9f9c8";
 import {logSection} from "./newslog.js?v=85f22553f724";
-import {groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=80efdff49124";
+import {decision,mainEvent,groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=80efdff49124";
 import {icon,esc,sourceList,evidence,narrative} from "./design.js?v=70f4f67bb93b";
 import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=e2f4cddc1988";
 
@@ -20,13 +20,95 @@ export function stageLinks(counts){
  <div class="stage-groups">${links}</div></div>`;
 }
 
+// Each page shows one record per call. A separate mandate never replaces
+// the verdict on the principal question in the front-page results.
+export function headlines(rows,saved=new Set()){
+ const recents=latestNotes(rows).filter(({e})=>!e.superseded);
+ const once=list=>{
+   const seen=new Set();
+   return list.filter(({row})=>{
+     if(seen.has(row.id))return false;
+     seen.add(row.id);return true;
+   });
+ };
+ const recent=once(recents.filter(({row,e})=>row.day===28&&e.stage!=="note"));
+ const decisions=once(recents.filter(({row,e})=>row.day===28&&e.stage!=="follow"&&decision(e)));
+ const mine=once(recents.filter(({row,e})=>saved.has(row.id)&&e.stage!=="note"));
+ for(const row of rows)if(saved.has(row.id)&&!mine.some(v=>v.row.id===row.id))mine.push({row,e:mainEvent(row)});
+ return {decisions,recent,mine};
+}
+const headings={decisions:"주요 표결",recent:"최근 경과",mine:"저장한 곳"};
+const size=4;
+function articles(list,offset){
+ return list.slice(offset,offset+size).map(({row:v,e})=>{
+   const time=e?eventStamp(e):"12."+v.day+" "+v.time+" · "+(v.label||"소집");
+   const title=e?stageTitle(e):"공고만 확인";
+   const number=e?.vote?" · 투표 "+nm(e.vote.total)+"명":e?.attendance!=null?" · "+countLabel(e):"";
+   return `<a href="#row-${v.id}" data-action="open" data-id="${v.id}">
+    <span class="press-stamp">${esc(time)}</span>
+    <strong>${esc(displayName(v))} ${icon("arrow",14)}</strong>
+    <span>${esc(title+number)}</span></a>`;
+ }).join("");
+}
+function frontStrip(rows){
+ const groups=headlines(rows);
+ const initial=groups.decisions.length?"decisions":"recent";
+ if(!groups[initial].length)return "";
+ const choices=Object.entries(headings).map(([k,title])=>`<button data-digest="${k}" aria-pressed="${k===initial}" aria-controls="front-items"${groups[k].length?"":" hidden"}>${title}${k==="mine"?' <b id="front-count">0</b>':""}</button>`).join("");
+ return `<div class="front-strip" data-initial="${initial}">
+ <div class="front-bar">
+ <h3>${headings[initial]}</h3>
+ <div role="group" class="front-options js" aria-label="첫 화면 기록 선택">${choices}</div>
+ <div class="front-pages js" hidden><button id="front-prev" aria-controls="front-items" aria-label="앞쪽 학교 보기">${icon("prev",15)}</button>
+ <span aria-hidden="true"></span><button id="front-next" aria-controls="front-items" aria-label="다음 학교 보기">${icon("next",15)}</button></div>
+ </div>
+ <span class="sr" id="front-status" role="status"></span>
+ <div class="latest" id="front-items" role="group" aria-label="${headings[initial]}">${articles(groups[initial],0)}</div>
+ </div>`;
+}
+export function wireHeadlines(rows,saved){
+ const el=document.querySelector(".front-strip");
+ if(!el)return ()=>{};
+ const controls=[...el.querySelectorAll("[data-digest]")];
+ const list=el.querySelector(".latest"),pages=el.querySelector(".front-pages");
+ let active=el.dataset.initial,page=0,groups,stamp;
+ function show(){
+   const items=groups[active];
+   const n=Math.ceil(items.length/size);
+   page=(page+n)%n;
+   for(const button of controls){
+     button.hidden=!groups[button.dataset.digest].length;
+     button.setAttribute("aria-pressed",button.dataset.digest===active);
+   }
+   el.querySelector("#front-count").textContent=groups.mine.length;
+   pages.hidden=n<2;
+   pages.querySelector("span").textContent=(page+1)+" / "+n;
+   list.setAttribute("aria-label",headings[active]);
+   const start=page*size,end=Math.min(start+size,items.length);
+   list.innerHTML=articles(items,start);
+   el.querySelector("#front-status").textContent=headings[active]+" "+items.length+"곳 중 "+(start+1)+"~"+end+"번째";
+ }
+ for(const button of controls)button.onclick=()=>{active=button.dataset.digest;page=0;show();};
+ el.querySelector("#front-prev").onclick=()=>{page--;show();};
+ el.querySelector("#front-next").onclick=()=>{page++;show();};
+ return ()=>{
+   const key=[...saved].join(",");
+   if(stamp===key)return;
+   const refresh=stamp==null||active==="mine";
+   groups=headlines(rows,saved);stamp=key;
+   if(!groups[active].length){active=el.dataset.initial;page=0;}
+   if(refresh)show();
+   else{
+     el.querySelector('[data-digest="mine"]').hidden=!groups.mine.length;
+     el.querySelector("#front-count").textContent=groups.mine.length;
+   }
+ };
+}
+
 // This summary is served in the first HTML. It is usable without JS.
 export function newsroom({edition,rows,sources,changes}){
  const frames=compileTape(rows,edition.asOf);
  const {day,counts}=snapshot(rows,frames.at(-1));
- const lines=latestNotes(rows);
- const latest=lines.filter(({e})=>e.date.length>2&&!["note","follow"].includes(e.stage))
-   .filter(({row},i,all)=>all.findIndex(t=>t.row.id===row.id)===i).slice(0,4);
  const done=counts.decided+counts.other;
  const digest=`28일 공고 ${day.length}건 중 경과 확인 ${done+counts.seen+counts.opened}건`;
  return `<section class="newsroom" id="report" aria-labelledby="reportTitle">
@@ -40,12 +122,7 @@ export function newsroom({edition,rows,sources,changes}){
  <button id="show-tape" aria-controls="reel" aria-expanded="false">${icon("repeat",17)}<span>시간순 다시 보기</span>${icon("down",15)}</button></div>
  </div>
  ${stageLinks(counts)}
- <div class="latest" aria-label="최근 확인 기록" role="group">
- ${latest.map(({row:v,e})=>`<a href="#row-${v.id}" data-action="open" data-id="${v.id}">
- <span class="press-stamp">${eventStamp(e)}</span>
- <strong>${esc(displayName(v))} ${icon("arrow",14)}</strong>
- <span>${stageTitle(e)}${e.vote?" · 투표 "+nm(e.vote.total)+"명":e.attendance!=null?" · "+esc(countLabel(e)):e.agenda?" · "+esc(e.agenda):""}</span></a>`).join("")}
- </div>
+ ${frontStrip(rows)}
  <a class="js" id="show-sheet" aria-controls="sheet" aria-expanded="false" href="#sheet">${icon("page",19)}<b>전국 총회 기록표</b><span>41건을 한 장에 · PNG / A4</span>${icon("next",16)}</a>
  ${motionSection({edition,rows,sources})}
  ${logSection(edition,changes)}

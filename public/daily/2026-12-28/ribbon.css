@@ -501,3 +501,33 @@
 }
 .motion-review{background:var(--tint);border-left:3px solid var(--brick);padding:13px 16px;font-size:14px}
 .motion-review b{display:block;color:#83331f;font-weight:750;margin-bottom:5px}
+
+/* Choose a desk in place. The no-script heading reserves the same height. */
+.front-bar,.front-options,.front-pages{display:flex;align-items:center}
+.front-bar{justify-content:space-between;border-top:1px solid var(--ink);min-height:45px;gap:6px}
+.front-bar h3{font-size:15px}
+.ready .front-bar h3{display:none}
+.front-options{gap:22px}
+.front-options button{padding:0 1px;min-height:44px;border-bottom:2px solid transparent;font-size:15px;color:var(--muted)}
+.front-options button[aria-pressed=true]{color:var(--ink);border-color:var(--accent);font-weight:760}
+.front-options b{font-variant-numeric:tabular-nums;font-size:13px;margin-left:4px}
+.front-pages{gap:3px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.front-pages button{width:38px;height:40px;color:var(--ink)}
+.front-strip .latest{border-color:var(--rule);padding-top:11px}
+@media(hover:hover){
+ .front-bar button:hover{color:var(--accent)}
+}
+@media(max-width:560px){
+ .front-options{gap:15px}
+ .front-options button{font-size:14px;letter-spacing:-.045em}
+ .front-pages{font-size:12px;gap:0}
+ .front-pages button{width:33px}
+}
+@media(max-width:365px){
+ .front-options{gap:9px}
+ .front-options b{margin-left:2px}
+ .front-options button{font-size:13px}
+ .front-pages button{width:28px}
+ .front-bar{flex-wrap:wrap;gap:0}
+ .front-pages{margin-left:auto}
+}

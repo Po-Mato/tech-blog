@@ -6,13 +6,13 @@ import {wireColleges} from "./college.js?v=f1b6e0b7f4de";
 import {wireMotions} from "./motions.js?v=38a000c088e5";
 import {wireLog} from "./newslog.js?v=85f22553f724";
 import {eventStamp} from "./history.js?v=e2f4cddc1988";
-import {model} from "./data.js?v=f853addb4a93";
+import {model} from "./data.js?v=76add16490e0";
 import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=80efdff49124";
 import {icon,esc,tag,detail,artwork} from "./design.js?v=70f4f67bb93b";
 import {channels,broadcastList,channelCsv} from "./broadcast.js?v=b52b4ed1df2a";
 import {clusters,mapFigure,regionName} from "./atlas.js?v=6803b5de72a8";
 import {startGame} from "./game.js?v=192327f947d4";
-import {wireTape} from "./ribbon.js?v=04fa757a5e00";
+import {wireTape,wireHeadlines} from "./ribbon.js?v=fd20ca4864c4";
 import {startFolio} from "./folio.js?v=25dd5a92d28e";
 import {startCompare} from "./compare.js?v=e31b7ce78d19";
 
@@ -35,6 +35,7 @@ const storage={
 };
 const store=storage.get("saved");
 const saved=new Set(Array.isArray(store)?store.filter(byId):[]);
+const refreshHeadlines=wireHeadlines(rows,saved);
 let saveOnly=false,mode="time",group="",shown=rows,scene=0,auto=0,notice=0;
 const compare=startCompare(rows,jump);
 const openColleges=wireColleges(model,jump);
@@ -134,6 +135,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
 const observer="IntersectionObserver" in window?new IntersectionObserver(([e])=>{if(!e.isIntersecting&&auto)stop();}):null;
 observer?.observe($(".scene"));
 function updateSaved(){
+ refreshHeadlines();
  all('[data-action="save"]').forEach(b=>{
   const on=saved.has(b.dataset.id);
   const label=on?"저장됨":"저장";
@@ -202,7 +204,7 @@ $("#map").onclick=e=>{
 };
 // Returning from a panel should restore the user's actual filter and scroll
 // position, even when the address still contains an older shared selection.
-let panelParent=null;
+let panelParent=null,frontOpener=null;
 function show(id,push=true){
  const v=byId(id);if(!v)return;
  stop();
@@ -231,6 +233,12 @@ function dismiss(){
 }
 function closeDetail(){
  dismiss();
+ // Removing a saved school while reading its panel may replace its link.
+ if(frontOpener&&!frontOpener.isConnected){
+   const replacement=$("#front-items [data-id="+frontOpener.dataset.id+"]")||$('[data-digest][aria-pressed="true"]');
+   replacement?.focus({preventScroll:true});
+ }
+ frontOpener=null;
  if(location.hash.startsWith("#school/")){
    if(history.state?.panel)history.back();
    else history.replaceState(null,"",location.pathname+location.search);
@@ -266,7 +274,11 @@ document.addEventListener("click",e=>{
  }
  if(!action)return;
  if(action==="reset")reset();
- if(action==="open"){e.preventDefault();show(id);}
+ if(action==="open"){
+   e.preventDefault();
+   if(!dialog.open)frontOpener=el.closest("#front-items")?el:null;
+   show(id);
+ }
  if(action==="evidence"){
    const target=el.closest(".brief").querySelector('[data-history="'+el.dataset.index+'"]');
    if(target){
