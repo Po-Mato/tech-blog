@@ -1,6 +1,7 @@
 // The event log is a projection of confirmed day-28 records only. The
 // midnight ballot and the earlier call that prompted it remain linked apart.
 import {mainEvent as primary,currentStage,stageTitle,displayName,quorum,people,countLabel,terminal,voteParts,nm,stamp,moment,search} from "./logic.js?v=a4f192a8cdbd";
+import {cutoff,keyFor,changedItems,editionFilter,revisionView} from "./changes.js?v=a0af8ab04c37";
 import {eventStamp} from "./history.js?v=a6da3cfdc861";
 import {icon,esc,tag,locationOf} from "./design.js?v=0242dd75d3e4";
 
@@ -13,29 +14,37 @@ function band(v){
 export function confirmed(rows){
  return rows.filter(v=>v.day===28&&primary(v));
 }
-export function listing(rows,{q="",view="all",order="recent"}={}){
- const list=confirmed(rows).filter(v=>search(v,q));
+export function listing(rows,{q="",view="all",order="recent",changes=null,cut=-1,edits=false}={}){
+ const bySchool=new Map();
+ const list=confirmed(rows).filter(v=>search(v,q)).filter(v=>{
+   if(!changes||cut<0)return true;
+   const entries=changedItems(v,changes,cut,edits);
+   if(!entries.length)return false;
+   bySchool.set(v.id,entries);return true;
+ });
  const groups=Object.keys(status).map(id=>({
   id,label:status[id],count:id==="all"?list.length:list.filter(v=>band(v)===id).length
  }));
  const visible=list.filter(v=>view==="all"||band(v)===view).sort((a,b)=>{
    const diff=order==="time"?a.time.localeCompare(b.time):order==="school"?0:
-    moment(primary(b).date)-moment(primary(a).date);
+    moment(bySchool.get(b.id)?.[0].at||primary(b).date)-moment(bySchool.get(a.id)?.[0].at||primary(a).date)||moment(primary(b).date)-moment(primary(a).date);
    return diff||displayName(a).localeCompare(displayName(b),"ko");
  });
- return {groups,visible};
+ return {groups,visible,bySchool};
 }
 function eventTime(e){
  return e.observed?"화면 확인":e.report?"보도·게시":e.date.length===2?"시각 미상":e.approx?"근사 시각":"기준 시각";
 }
-export function logCsv(list,{sources,edition}){
+export function logCsv(list,{sources,edition,changes},bySchool=null,cut=-1){
  const head=["학교","캠퍼스","지역","소집일","공고 구분","공고 시각","개회 기준","기록일","기록 시각","시각 유형","확인 내용","인원 구분","인원","추산","안건","투표","찬성","반대","기권","무효","나머지 세부 미확인","설명","기록별 근거","확인 기준 KST"];
- return [head,...list.flatMap(v=>v.events.map(e=>{
+ const changesOnly=bySchool&&cut>=0;
+ if(changesOnly)head.push("비교 기준판 KST","변경","최초 반영판 KST","최종 반영판 KST");
+ return [head,...list.flatMap(v=>(changesOnly?bySchool.get(v.id):v.events.map(e=>({e}))).map(({e,action,at,first})=>{
    const ballot=e.vote;
    const missing=ballot?voteParts(ballot).find(s=>s.key==="unknown")?.count:undefined;
    return [v.name,v.campus,v.area,"2026-12-"+v.day,v.label||"소집",v.time,quorum(v),"2026-12-"+e.date.slice(0,2),e.date.slice(3),eventTime(e),stageTitle(e),
     e.attendance!=null?(e.basis||"출석"):"",e.attendance,e.estimated?"추산":"",e.agenda,ballot?.total,ballot?.yes,ballot?.no,ballot?.abstain,ballot?.invalid,missing,e.body,
-    e.refs.map(k=>sources[k].url).join(" "),edition.asOf];
+    e.refs.map(k=>sources[k].url).join(" "),edition.asOf,...(changesOnly?[changes.times[cut],action,first,at]:[])];
  }))];
 }
 function observations(v){
@@ -51,7 +60,7 @@ function observations(v){
  const label=explicit&&sameLabel?(values[0].basis||"출석")+(only?"":" 추이"):"인원 기록";
  return `<div class="samples"><p>${esc(label)}</p><ol aria-label="${esc(label)}">${ticks}</ol></div>`;
 }
-function summary(v,{edition,sources}){
+function summary(v,{edition,sources},items){
  const e=primary(v);
  const refs=e.refs.map(k=>{
    const s=sources[k];
@@ -65,14 +74,15 @@ function summary(v,{edition,sources}){
  <div><div class="log-place">${esc(locationOf(v))} · ${v.time} ${v.label||"소집 공고"}</div>
  <h4><button class="who" data-id="${v.id}" data-action="open">${esc(displayName(v))} ${icon("arrow",15)}</button></h4>
  <div class="log-need">개회 기준 ${esc(quorum(v))}</div></div>
- <div class="log-news"><div class="log-time">${tag(v,edition.asOf)}<time>${eventStamp(e)}</time></div>
- ${tagText}${observations(v)}
- <div class="log-refs">${refs}<button data-action="open" data-id="${v.id}">${history} 보기 ${icon("next",13)}</button></div></div></article>`;
+ <div class="log-news">${items&&items[0].e===e?"":`<div class="log-time">${items?"최근 ":""}${tag(v,edition.asOf)}<time>${eventStamp(e)}</time></div>`}
+ ${items?revisionView(v,items,sources):tagText+observations(v)}
+ <div class="log-refs">${items?"":refs}<button data-action="open" data-id="${v.id}">${history} 보기 ${icon("next",13)}</button></div></div></article>`;
 }
-export function logSection(edition){
+export function logSection(edition,changes){
  return `<section id="ledger" class="reel js" aria-labelledby="ledger-name" hidden>
   <div class="deck-head"><h3 id="ledger-name">경과와 결과</h3><button id="log-link">${icon("link",16)}목록 링크</button></div>
-  <p class="reel-note">${stamp(edition.asOf)} KST까지 경과가 확인된 28일 소집 건입니다. 같은 학교의 시각별 인원은 더하지 않습니다.</p>
+  <p class="reel-note">28일 소집 건 · ${stamp(edition.asOf)} KST 확인</p>
+  ${editionFilter(changes)}
   <div class="log-filters">
   <div class="searchbox"><label for="log-q" class="sr">경과와 결과에서 학교 검색</label>${icon("search",18)}<input id="log-q" maxlength="72" type="search" autocomplete="off" placeholder="학교·캠퍼스·지역"></div>
   <select id="log-order" aria-label="경과와 결과 정렬"><option value="recent">최근 기록순</option><option value="time">공고 시각순</option><option value="school">학교 이름순</option></select>
@@ -81,7 +91,7 @@ export function logSection(edition){
   <div class="log-meta"><span id="log-n" role="status"></span><button class="return-filter" aria-label="검색 · 경과와 결과 필터로 돌아가기" data-find="log-q">${icon("top",15)}검색</button><button id="log-export" aria-label="기록별 근거 CSV 받기">${icon("download",16)}<span>기록별 근거 </span>CSV</button></div>
   <div id="log-list"></div>
   <div id="log-none" hidden><p>조건에 맞는 기록이 없습니다.</p><button id="log-reset" class="outline">전체 경과 보기</button></div>
-  <div class="log-explain"><p>가결·부결은 해당 안건의 결과입니다. 다른 결론에는 미개회, 취소·연기, 의견 수렴과 의결 없이 종료한 경우가 포함됩니다. 출석만으로 개회를 판단하지 않습니다.</p>
+  <div class="log-explain"><p>같은 학교의 시각별 인원은 더하지 않습니다. 가결·부결은 해당 안건의 결과입니다. 다른 결론에는 미개회, 취소·연기, 의견 수렴과 의결 없이 종료한 경우가 포함됩니다. 출석만으로 개회를 판단하지 않습니다.</p>
   <button data-action="open" data-id="knut">전날 소집된 의왕의 자정 이후 표결 ${icon("arrow",15)}</button></div>
   <div class="reel-lower"><button id="log-hide">경과 접기 ${icon("top",15)}</button></div>
  </section>`;
@@ -91,24 +101,36 @@ export function wireLog(model,{jump,copy,writeCsv,interrupt}){
  const $=s=>document.querySelector(s);
  const ledger=$("#ledger"),button=$("#show-log"),query=$("#log-q"),sort=$("#log-order");
  const tabs=[...ledger.querySelectorAll("[data-log]")];
- let filter="all",hits=[];
+ const since=$("#log-since"),edited=$("#log-edits"),{changes}=model;
+ let filter="all",hits=[],entryMap=null,cut=-1;
  function route(){
    const params=new URLSearchParams();
    if(filter!=="all")params.set("view",filter);
+   if(since.value)params.set("since",since.value);
+   if(since.value&&edited.checked)params.set("edits","1");
    if(sort.value!=="recent")params.set("sort",sort.value);
    if(query.value.trim())params.set("q",query.value.trim());
    return "#ledger"+(params.size?"?"+params:"");
  }
  function render(){
-  const {groups,visible}=listing(model.rows,{q:query.value.trim(),order:sort.value,view:filter});
+  cut=cutoff(changes,since.value);
+  if(cut<0)edited.checked=false;
+  $(".edits-filter").hidden=$(".log-diff-note").hidden=cut<0;
+  const {groups,visible,bySchool}=listing(model.rows,{q:query.value.trim(),order:sort.value,view:filter,changes,cut,edits:edited.checked});
+  entryMap=bySchool;
   hits=visible;
   for(const g of groups){
    const b=tabs.find(el=>el.dataset.log===g.id);
    b.setAttribute("aria-pressed",String(filter===g.id));b.querySelector("b").textContent=g.count;
   }
   const count=hits.reduce((n,v)=>n+v.events.length,0);
-  $("#log-n").textContent="총회 "+hits.length+"건 · 경과 "+count+"건";
-  $("#log-list").innerHTML=hits.map(v=>summary(v,model)).join("");
+  if(cut<0)$("#log-n").textContent="총회 "+hits.length+"건 · 경과 "+count+"건";
+  else{
+   const selected=hits.flatMap(v=>entryMap.get(v.id));
+   const n=selected.filter(t=>t.action==="추가").length;
+   $("#log-n").textContent=hits.length+"곳 · 추가 "+n+"건 · 수정 "+(selected.length-n)+"건";
+  }
+  $("#log-list").innerHTML=hits.map(v=>summary(v,model,entryMap.get(v.id))).join("");
   $("#log-none").hidden=!!hits.length;
   $("#log-export").disabled=!hits.length;
  }
@@ -123,17 +145,25 @@ export function wireLog(model,{jump,copy,writeCsv,interrupt}){
  }
  button.onclick=()=>toggle(ledger.hidden);
  $("#log-hide").onclick=()=>{toggle(false);button.focus({preventScroll:true});};
- $("#log-reset").onclick=()=>{filter="all";query.value="";render();query.focus({preventScroll:true});};
- query.oninput=sort.onchange=render;
+ function reset(){
+  filter="all";query.value="";sort.value="recent";since.value="";edited.checked=false;
+ }
+ $("#changes-shortcut")?.addEventListener("click",()=>{
+   reset();since.value=keyFor(changes.times.at(-2));toggle(true);since.focus({preventScroll:true});
+ });
+ $("#log-reset").onclick=()=>{reset();render();query.focus({preventScroll:true});};
+ query.oninput=sort.onchange=since.onchange=edited.onchange=render;
  for(const b of tabs)b.onclick=()=>{filter=b.dataset.log;render();};
  $("#log-link").onclick=()=>copy(model.edition.url+route());
- $("#log-export").onclick=()=>writeCsv(logCsv(hits,model),"campus-evidence-20261228");
+ $("#log-export").onclick=()=>writeCsv(logCsv(hits,model,entryMap,cut),cut<0?"campus-evidence-20261228":"campus-updates-"+since.value.replace(/\D/g,""));
  return {
   location:()=>ledger.hidden?"":route(),
   hide(){if(!ledger.hidden)toggle(false,false);},
   visit(hash,params){
    if(hash!=="ledger")return false;
-   const view=params.get("view"),order=params.get("sort");
+   const view=params.get("view"),order=params.get("sort"),baseline=params.get("since");
+   since.value=cutoff(changes,baseline)>=0?baseline:"";
+   edited.checked=!!since.value&&params.get("edits")==="1";
    filter=Object.hasOwn(status,view)?view:"all";
    sort.value=["time","school"].includes(order)?order:"recent";
    query.value=(params.get("q")||"").slice(0,72);

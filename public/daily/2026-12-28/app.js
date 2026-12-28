@@ -3,14 +3,14 @@ import {wireEdition} from "./edition.js?v=29150439a099";
 import {wireCalendar} from "./calendar.js?v=e2e9750091b1";
 import {wireColleges} from "./college.js?v=c77a4ae926cf";
 import {wireMotions} from "./motions.js?v=607bbcd273f6";
-import {wireLog} from "./newslog.js?v=b81fcfc474f7";
+import {wireLog} from "./newslog.js?v=bc929b81ef16";
 import {eventStamp} from "./history.js?v=a6da3cfdc861";
-import {model} from "./data.js?v=a0e958033214";
+import {model} from "./data.js?v=4ceaa57adbc5";
 import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=a4f192a8cdbd";
 import {icon,esc,tag,detail,artwork} from "./design.js?v=0242dd75d3e4";
 import {clusters,mapFigure} from "./atlas.js?v=20730cd85635";
 import {startGame} from "./game.js?v=b98e2f93c660";
-import {wireTape} from "./ribbon.js?v=14c6bcd8c48f";
+import {wireTape} from "./ribbon.js?v=166d800784a8";
 import {startFolio} from "./folio.js?v=cbb62ecc1593";
 import {startCompare} from "./compare.js?v=3dd04ab1ef2e";
 

@@ -143,6 +143,7 @@
 #show-log{gap:9px;min-height:42px;background:var(--ink);color:var(--white);border-radius:5px;padding:6px 15px;font-size:14px}
 #show-log[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
 .log-filters{display:grid;grid-template-columns:minmax(183px,1fr) auto auto;gap:12px;align-items:center;margin:22px 0 14px}
+.log-filters .searchbox{grid-area:auto}
 #log-tabs,.log-meta,.log-time,.log-refs,.samples,.samples ol{display:flex;align-items:center}
 #log-tabs{gap:4px}
 #log-tabs button{font-size:14px;padding:10px 11px;min-height:43px;border-radius:5px;gap:6px}
@@ -425,4 +426,44 @@
  .time-view .track{grid-row:1;grid-column:3/5}
  .time-view .tape-controls button{height:38px}
  .time-view #shuttle{height:36px}
+}
+
+/* Compare records as published, independent of the replay's event clock. */
+#changes-shortcut{min-height:32px;gap:4px;color:var(--teal);font-size:14px;font-weight:720;text-align:left}
+#changes-shortcut:hover{text-decoration:underline;text-underline-offset:4px}
+.log-since{margin-top:17px;padding:10px 15px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px;background:var(--soft);border-left:3px solid var(--teal)}
+.log-since label{font-weight:710;font-size:14px}
+#log-since{min-height:40px;font-size:15px;max-width:100%}
+.edits-filter{display:flex;align-items:center;min-height:38px;gap:8px;cursor:pointer}
+#log-edits{width:18px;height:18px;accent-color:var(--teal);margin:0;cursor:pointer}
+.log-diff-note{font-size:14px;line-height:1.6;color:var(--muted);margin:9px 0}
+.diff-entries{list-style:none;margin:0;padding:0;font-size:15px}
+.diff-entries li{margin-top:11px;padding:12px 0 0;border-top:1px dashed var(--rule)}
+.log-news>.diff-entries:first-child li{margin-top:0;padding:0;border:0}
+.diff-entries p{line-height:1.65;margin:6px 0 0}
+.entry-kind{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px}
+.entry-kind time,.diff-entries .log-refs small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.entry-kind b{padding:2px 7px;color:var(--white);border-radius:3px;font-size:13px;font-weight:720}
+.new-row{background:var(--teal)}
+.edited-row{background:var(--accent)}
+.diff-entries .log-refs small{margin-left:auto}
+.earlier-diff summary{display:flex;align-items:center;justify-content:start;font-size:14px;gap:7px;min-height:40px;cursor:pointer;color:var(--ink);font-weight:700}
+.earlier-diff[open] summary svg{transform:rotate(180deg)}
+.earlier-diff[open]{padding-bottom:6px}
+@media(max-width:540px){
+ .log-since{padding:7px 10px;gap:2px 10px;margin-top:10px}
+ #log-since{font-size:16px;flex:1 0 183px;padding-left:9px}
+ .log-since .edits-filter{flex-basis:100%;min-height:35px}
+ .log-filters{margin:10px 0 4px;gap:6px}
+ .log-diff-note{font-size:13px}
+ .log-news>.diff-entries:first-child{margin-top:7px}
+ .entry-kind time{order:2;width:100%}
+ .diff-entries .log-refs small{margin-left:0}
+ .log-meta .return-filter{margin-left:auto}
+}
+@media(min-width:351px) and (max-width:410px){
+ .log-filters{display:grid;grid-template-columns:minmax(0,1fr) 111px;align-items:stretch}
+ .log-filters .searchbox input::placeholder{font-size:14px}
+ #log-order{font-size:14px;padding-left:9px}
+ #log-tabs{grid-column:1/-1}
 }

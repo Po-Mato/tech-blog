@@ -1,12 +1,13 @@
 import {mapFrame,regionFor} from "./timeatlas.js?v=1bb8723c5192";
 import {motionSection} from "./motions.js?v=607bbcd273f6";
-import {logSection} from "./newslog.js?v=b81fcfc474f7";
+import {highlights} from "./changes.js?v=a0af8ab04c37";
+import {logSection} from "./newslog.js?v=bc929b81ef16";
 import {displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=a4f192a8cdbd";
 import {icon,esc,sourceList,evidence} from "./design.js?v=0242dd75d3e4";
 import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=a6da3cfdc861";
 
 // This summary is served in the first HTML. It is usable without JS.
-export function newsroom({edition,rows,sources}){
+export function newsroom({edition,rows,sources,changes}){
  const frames=compileTape(rows,edition.asOf);
  const {day,counts}=snapshot(rows,frames.at(-1));
  const lines=latestNotes(rows);
@@ -20,7 +21,7 @@ export function newsroom({edition,rows,sources}){
  <button class="js" id="edition-check" aria-controls="edition-reply">${icon("repeat",14)}새 판 확인</button></span></div>
  <div class="edition-reply js" id="edition-reply"><span role="status"></span><a hidden></a></div>
  <div class="bulletin">
- <div><p>${digest}</p><p class="bulletin-caption">전날 소집된 한국교통대 의왕의 자정 이후 표결은 별도입니다.</p></div>
+ <div><p>${digest}</p><p class="bulletin-caption">전날 소집된 한국교통대 의왕의 자정 이후 표결은 별도입니다.</p>${highlights(changes)}</div>
  <div class="log-switch js"><button id="show-log" aria-controls="ledger" aria-expanded="false">${icon("list",17)}<span>경과·결과 보기</span>${icon("down",15)}</button>
  <button id="show-tape" aria-controls="reel" aria-expanded="false">${icon("repeat",17)}<span>시간순 다시 보기</span>${icon("down",15)}</button></div>
  </div>
@@ -31,7 +32,7 @@ export function newsroom({edition,rows,sources}){
  <span>${stageTitle(e)}${e.vote?" · 투표 "+nm(e.vote.total)+"명":e.attendance!=null?" · "+esc(countLabel(e)):e.agenda?" · "+esc(e.agenda):""}</span></a>`).join("")}
  </div>
  ${motionSection({edition,rows,sources})}
- ${logSection(edition)}
+ ${logSection(edition,changes)}
  <div class="reel js" id="reel" hidden>
  <div class="deck-head"><h3>그날의 기록</h3><button id="reel-link">${icon("link",16)}장면 링크</button></div>
  <p class="reel-note">기준 시각이 없는 자료에는 보도·게시 또는 화면을 확인한 시각을 적었습니다. 나중에 확인한 기록이 앞에 올 수 있습니다.</p>
