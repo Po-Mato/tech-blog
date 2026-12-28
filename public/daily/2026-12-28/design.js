@@ -3,6 +3,7 @@ import {clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,stage
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const paths={
+  calendar:"M4 5h16v16H4ZM8 3v5m8-5v5M4 11h16m-11 5h6m-3-3v6",
   page:"M3 4h18v16H3Zm4 4h10M7 12h4v4H7Zm8 0h2m-2 4h2",
   back:"M20 12H4m7 7-7-7 7-7",arrow:"M4 12h16m-7-7 7 7-7 7",
   out:"M6 18 18 6M6 6h12v12",close:"M6 18 18 6M6 6l12 12",down:"m6 9 6 6 6-6",
@@ -101,6 +102,7 @@ export function record(v,edition,sources){
  </summary>
  <div class="inside"><div class="toolrow js"><button data-action="open" data-id="${v.id}">${icon("out",16)}기록 열기</button><button data-action="save" data-id="${v.id}">${icon("bookmark",15)}저장</button>
  <button data-action="compare" data-id="${v.id}">${icon("compare",16)}비교</button><button data-action="copy" data-id="${v.id}">${icon("link",16)}링크</button>
+ <button data-action="calendar" data-id="${v.id}" aria-haspopup="dialog">${icon("calendar",16)}달력</button>
  <button data-action="page" data-id="${v.id}">${icon("page",16)}1면 만들기</button></div>
  ${detail(v,sources)}</div>
  </details>`;

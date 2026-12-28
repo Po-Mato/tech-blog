@@ -69,7 +69,7 @@ select{min-height:46px;font-size:15px;padding:0 35px 0 38px}
   .day-summary span{gap:4px;white-space:nowrap}
   .day-summary span .status-mark{flex-shrink:0}
 }
-.atlas{margin-bottom:16px;scroll-margin-top:clamp(6px,100svh - 756px,187px)}
+.atlas{margin-bottom:16px;scroll-margin-top:clamp(6px,100svh - 776px,187px)}
 .map-switch{display:none}
 .map-pair{display:grid;grid-template-columns:1.08fr 1fr;border:1px solid #c4d6cb;border-radius:15px;background:#eef5f0;overflow:hidden}
 .map-panel{min-width:0;padding:14px 14px 8px;position:relative;background-image:radial-gradient(#678d791c .85px, transparent 1px);background-size:13px 13px}
@@ -266,7 +266,7 @@ html:has(dialog[open]){overflow:hidden}
    Keep the center free on phones, with the same 24px minimum hit height. */
 #map-korea.packed .map-surface{container:country / inline-size}
 @container country (min-width:278px){
-  .map-base{top:25%;height:57%}
+  .map-base{top:25%;height:57%;width:92%;margin-inline:auto}
   .map-school{min-height:24px}
   .map-group strong{grid-column:1/-1;line-height:16px;font-size:11px}
   .map-group[data-pair]{display:grid;grid-template-columns:repeat(2,minmax(max-content,1fr));column-gap:3px;border-radius:6px;background:#f9fbf6}

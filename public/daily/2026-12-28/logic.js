@@ -1,6 +1,6 @@
 // Browser and build share the same definitions and arithmetic.
 export const stages={
-  call:"소집 공고",entry:"입장 확인",floor:"자유발언",waiting:"출석 확인",opened:"개회 확인",recess:"정회",
+  call:"소집 공고",entry:"입장 확인",floor:"자유발언",scene:"현장 확인",waiting:"출석 확인",opened:"개회 확인",recess:"정회",
   passed:"가결",rejected:"부결",opinion:"의견 수렴",adjourned:"미개회",deferred:"연기",
   cancelled:"취소",closed:"종료",follow:"후속 안건",note:"추가 확인",quorum:"정족수 충족"
 };

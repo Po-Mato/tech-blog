@@ -1,4 +1,4 @@
-import {stageIndex, inArea} from "./find.js?v=atlas11";
+import {stageIndex, inArea} from "./find.js?v=atlas12";
 
 const $ = selector => document.querySelector(selector);
 const all = (s, parent=document) => [...parent.querySelectorAll(s)];

@@ -1,5 +1,5 @@
-import {matches, stageIndex, inArea, pastLabel, campusQuery, normalize} from "./find.js?v=atlas11";
-import {connectMap} from "./map.js?v=atlas11";
+import {matches, stageIndex, inArea, pastLabel, campusQuery, normalize} from "./find.js?v=atlas12";
+import {connectMap} from "./map.js?v=atlas12";
 
 const $ = selector => document.querySelector(selector);
 const q = $("#q");

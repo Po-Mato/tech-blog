@@ -59,7 +59,7 @@ export function stageIndex(records, selected, area="") {
     return latest<0?call:latest;
   }
   if (selected.startsWith("on-")) {
-    return records.findIndex(r=>relevant(r) && r.kind==="meeting" && r.date.startsWith(selected.slice(3)+" "));
+    return records.findIndex(r=>relevant(r) && r.kind==="meeting" && r.date.split(" ")[0]===selected.slice(3));
   }
   if(selected==="joint" || selected==="rally")return records.findIndex(r=>relevant(r) && r[selected]);
   if(selected==="day"){

@@ -135,3 +135,32 @@ body.locked{overflow:hidden}
 .motions p{margin:10px 0 0;color:var(--muted);font-size:14px}
 .motions a{font-size:14px;min-height:38px;color:var(--teal);font-weight:700}
 .motions a:hover{text-decoration:underline}
+
+body:has(#calendar-file[open]){overflow:hidden}
+#calendar-file{width:min(520px,100% - 24px);max-height:94dvh}
+.calendar-panel{padding:0 clamp(16px,4vw,28px) 18px;font-size:15px}
+.calendar-panel .panel-head{padding:16px 0 12px}
+.calendar-panel h2{font-size:26px;margin-top:4px}
+.calendar-close{width:42px;height:42px;border-radius:50%;border:1px solid var(--rule);flex:none}
+#calendar-about{margin:15px 0;line-height:1.55}
+.calendar-buttons{display:flex;gap:8px;margin-bottom:10px}
+.calendar-buttons button{font-size:14px;border-radius:22px;min-height:40px;padding:6px 12px;border:1px solid var(--rule)}
+.calendar-buttons button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.calendar-buttons button:disabled,.calendar-bottom button:disabled{opacity:.46;cursor:default}
+.calendar-list{border-block:1px solid var(--rule);max-height:min(39dvh,360px);overflow-y:auto;overscroll-behavior:contain;background:var(--white);scroll-padding:12px}
+.calendar-list label{display:grid;grid-template-columns:22px 94px 1fr;align-items:center;gap:8px;padding:12px 8px;cursor:pointer}
+.calendar-list label+label{border-top:1px solid var(--rule)}
+.calendar-list input{width:19px;height:19px;margin:0;accent-color:var(--ink)}
+.calendar-list small,.calendar-list b{display:block;line-height:1.5}
+.calendar-list small{font-size:13px;color:var(--muted)}
+.calendar-list .mono{font-size:14px;line-height:1.4}
+.calendar-list label:has(:checked){background:#e6f0ed}
+.calendar-panel .fine{font-size:13px;margin:13px 0;line-height:1.55}
+.calendar-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.calendar-bottom output{font-size:14px;font-weight:700}
+.calendar-bottom button{padding:9px 16px;background:var(--ink);border-radius:8px;color:var(--paper);min-height:44px}
+@media(max-width:465px){
+ .calendar-list label{grid-template-columns:22px 51px 1fr;gap:7px}
+ .exports{gap:12px}
+ .calendar-buttons button{padding-inline:10px;font-size:13px}
+}

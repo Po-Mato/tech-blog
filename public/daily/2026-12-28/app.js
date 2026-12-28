@@ -1,3 +1,4 @@
+import {wireCalendar} from "./calendar.js";
 import {wireLog} from "./newslog.js";
 import {eventStamp} from "./history.js";
 import {model} from "./data.js";
@@ -149,7 +150,7 @@ function refresh(){
  $("#reset").hidden=!changed;
  $("#empty").hidden=shown.length>0;
  $("#empty-help").textContent=saveOnly&&!saved.size?"학교 이름을 누른 뒤 ‘저장’을 누르면 여기에 모아 볼 수 있습니다.":"검색어를 짧게 입력하거나 필터를 초기화해 보세요.";
- $("#csv").disabled=$("#print").disabled=$("#permalink").disabled=!shown.length;
+ $("#calendar").disabled=$("#csv").disabled=$("#print").disabled=$("#permalink").disabled=!shown.length;
  updateSaved();
 }
 function reset(shouldRefresh=true){
@@ -185,7 +186,7 @@ function show(id,push=true){
  $("#panel").innerHTML=`<div class="panel-head"><div><small>${mark(v)}${v.day===27?"께 · 표결":" · "+(v.label||"소집 공고")} ${tag(v,edition.asOf)}</small>
  <h2 id="detailTitle">${esc(displayName(v))}</h2></div><button id="close" aria-label="닫기">${icon("close",24)}</button></div>
  <div class="panel-actions toolrow"><button data-action="save" data-id="${id}">저장</button><button data-action="compare" data-id="${id}">${icon("compare",16)}비교</button>
- <button data-action="copy" data-id="${id}">${icon("link",15)}링크 복사</button><button data-action="page" data-id="${id}">${icon("page",15)}1면 만들기</button></div>
+ <button data-action="copy" data-id="${id}">${icon("link",15)}링크 복사</button><button data-action="calendar" data-id="${id}" aria-haspopup="dialog">${icon("calendar",16)}달력</button><button data-action="page" data-id="${id}">${icon("page",15)}1면 만들기</button></div>
  ${detail(v,sources)}
  <p class="fine">${stamp(edition.asOf)} 한국 시각 기준 · 공고 시각과 실제 개회 시각은 다를 수 있습니다.</p>
  <div class="panel-nav"><button data-action="open" data-id="${rows[(index+rows.length-1)%rows.length].id}">${icon("prev",14)} 이전</button><span class="mono">${index+1} / ${rows.length}</span>
@@ -229,6 +230,7 @@ document.addEventListener("click",e=>{
  if(!action)return;
  if(action==="reset")reset();
  if(action==="open"){e.preventDefault();show(id);}
+ if(action==="calendar"){stop();tape.stop();openCalendar([byId(id)]);}
  if(action==="copy")copy(edition.url+"#school/"+id);
  if(action==="page"){
   stop();tape.stop();
@@ -251,6 +253,8 @@ $("#forget").onclick=()=>{
  ["saved","desk3"].forEach(k=>storage.remove(k));
  saved.clear();saveOnly=false;refresh();restart();notify("이 작품의 저장 기록을 지웠습니다.");
 };
+const openCalendar=wireCalendar(edition,download);
+$("#calendar").onclick=()=>{stop();tape.stop();openCalendar(shown);};
 $("#print").onclick=()=>{document.documentElement.classList.remove("printing-folio");window.print();};
 const cell=value=>'"'+String(value??"").replaceAll('"','""')+'"';
 $("#csv").onclick=()=>{
@@ -265,10 +269,14 @@ $("#csv").onclick=()=>{
 };
 function writeCsv(lines,name){
  const blob=new Blob(["\ufeff"+lines.map(row=>row.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name+".csv";document.body.append(a);a.click();a.remove();
+ download(blob,name+".csv");
+}
+function download(blob,name){
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
 function syncLocation(initial=false){
+ if($("#calendar-file").open)$("#calendar-file").close();
  const [hash,query=""]=location.hash.slice(1).split("?",2);
  if(hash.startsWith("school/")&&byId(hash.slice(7))){show(hash.slice(7),false);return;}
  if(dialog.open)dismiss();
