@@ -12,6 +12,36 @@ export const decision=e=>e?.superseded?null:["passed","rejected"].includes(e?.st
   e?.stage==="follow"&&["passed","rejected"].includes(e.outcome)?e.outcome:null;
 export const stageTitle=e=>e.superseded?stages[e.stage]+" · 첫 집계":e.stage==="follow"&&decision(e)?stages[e.stage]+" · "+stages[decision(e)]:stages[e.stage];
 export const currentStage=v=>mainEvent(v)?.stage||"call";
+
+// Follow the published agenda, not report order. In a full two-item agenda
+// the secondary motion is unambiguous. Other secondary items need numbers.
+export function agendaItems(v){
+ const a=v.agenda;if(!a)return [];
+ const list=a.items.map((title,i)=>({no:i+1,title,primary:i+1===(a.primary||1)}));
+ for(const [index,e] of (v.events||[]).entries()){
+   const outcome=decision(e);
+   if(!outcome){
+     const step=a.step;
+     if(step&&step.date===e.date&&e.refs?.includes(step.ref)){
+       const line=list[step.no-1];
+       if(line&&!line.outcome)Object.assign(line,{e,index,step:step.step});
+     }
+     continue;
+   }
+   const no=e.motionNo??(e.stage!=="follow"?a.primary||1:
+     list.length===2&&!a.partial&&list[0].primary?2:0);
+   if(list[no-1])Object.assign(list[no-1],{e,index,outcome,step:null});
+ }
+ return list;
+}
+export function secondaryStatus(v){
+ if(v.day!==28)return "";
+ const lines=agendaItems(v);
+ if(!lines.some(l=>l.primary&&l.outcome))return "";
+ const more=lines.filter(l=>!l.primary);
+ if(!more.length)return "";
+ return more.every(l=>l.outcome)?"covered":"pending";
+}
 // One current stage per call. A follow-up motion and a speaker at an
 // open microphone cannot turn a call into two meetings or an opened session.
 export const groupLabels={decided:"가결·부결",other:"그 외 결론",opened:"개회·심의",seen:"현장 확인",call:"공고만"};
@@ -96,6 +126,7 @@ export function matches(v,{q="",slot="",area="",type=""}={}){
  if(type==="known"&&v.q==null)return false;
  if(type==="joint"&&!v.hybrid)return false;
  if(type==="agendas"&&!v.agenda)return false;
+ if((type==="covered"||type==="pending")&&secondaryStatus(v)!==type)return false;
  if(type==="delegation"&&!v.agenda?.to)return false;
  if(type==="extras"&&!v.agenda?.other)return false;
  if(type==="end"&&!terminal.includes(currentStage(v)))return false;

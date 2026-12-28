@@ -1,23 +1,23 @@
-import {wireFinder} from "./finder.js?v=46fcd7361f55";
-import {wireTrace} from "./samples.js?v=bdd984f2b7c5";
-import {wireSheet} from "./sheet.js?v=0f3bf37250d3";
-import {wireSwitch} from "./exchange.js?v=5999805aac2b";
-import {wireEdition} from "./edition.js?v=79fa242a9262";
-import {wireCalendar} from "./calendar.js?v=211117d18eae";
-import {wireProxy} from "./proxy.js?v=fe888f2e5dd6";
-import {wireColleges} from "./college.js?v=31c0db1a2fb5";
-import {wireMotions} from "./motions.js?v=cd45436944c2";
-import {wireLog} from "./newslog.js?v=1def397b1949";
-import {eventStamp} from "./history.js?v=035807b9cb3c";
-import {model} from "./data.js?v=bc3a63504963";
-import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches,csvSource} from "./logic.js?v=d0492f8527b4";
-import {icon,esc,tag,detail,artwork} from "./design.js?v=eb2b9cd50ef0";
-import {channels,broadcastList,channelCsv} from "./broadcast.js?v=4dd21995479e";
-import {clusters,mapFigure,regionName} from "./atlas.js?v=f2dfe5973463";
-import {startGame} from "./game.js?v=849e2fe6fc9b";
-import {wireTape,wireHeadlines} from "./ribbon.js?v=2543f90a70b6";
-import {startFolio} from "./folio.js?v=88ed3ad5cb61";
-import {startCompare} from "./compare.js?v=272ffef73df7";
+import {wireFinder} from "./finder.js?v=9af7e7b6a2e7";
+import {wireTrace} from "./samples.js?v=9933678e9225";
+import {wireSheet} from "./sheet.js?v=3cd41c0f6224";
+import {wireSwitch} from "./exchange.js?v=8f9ff1aeaf9a";
+import {wireEdition} from "./edition.js?v=cc33e5bf6f70";
+import {wireCalendar} from "./calendar.js?v=3c4c28a2c6b0";
+import {wireProxy} from "./proxy.js?v=7fde4fe9bfb8";
+import {wireColleges} from "./college.js?v=6103e3bbda64";
+import {wireMotions} from "./motions.js?v=02f85249abfd";
+import {wireLog} from "./newslog.js?v=c3212916b2ff";
+import {eventStamp} from "./history.js?v=1dec85fd7677";
+import {model} from "./data.js?v=702df74b88fe";
+import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches,csvSource} from "./logic.js?v=20b56062a2fc";
+import {icon,esc,tag,detail,artwork} from "./design.js?v=707a6476bd7f";
+import {channels,broadcastList,channelCsv} from "./broadcast.js?v=b8bcb0e17cd4";
+import {clusters,mapFigure,regionName} from "./atlas.js?v=503fd7ff2f92";
+import {startGame} from "./game.js?v=33d89da2ce5b";
+import {wireTape,wireHeadlines} from "./ribbon.js?v=aacdf46f6311";
+import {startFolio} from "./folio.js?v=1989ade8d0a7";
+import {startCompare} from "./compare.js?v=9b67de414c2c";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
@@ -162,6 +162,14 @@ function filteredUrl(){
 let picked=null;
 function refresh(){
  const filters=state();
+ const help=$("#agenda-help");
+ help.hidden=!["pending","covered"].includes(filters.type);
+ if(!help.hidden){
+   help.querySelector("b").textContent=filters.type==="pending"?"다른 안건 일부 미확인":"다른 안건까지 확인";
+   help.querySelector("span").textContent=filters.type==="pending"
+      ?"28일 소집된 총회 중 주요 안건은 의결됐고, 다른 안건의 결과가 남은 곳입니다. 가결·부결 표시는 주요 안건 기준입니다."
+      :"28일 소집된 총회 중 공고에 실린 다른 안건까지 의결 결과를 확인한 곳입니다.";
+ }
  const airing=mode==="broadcast";
  const filtered=rows.filter(v=>(!airing||stations.has(v.id))&&(!picked||picked.includes(v.id))&&(!saveOnly||saved.has(v.id))&&matches(v,filters));
  const g=clusters.find(g=>g.id===group);
@@ -284,7 +292,7 @@ document.addEventListener("click",e=>{
    if(!dialog.open)frontOpener=el.closest("#front-items")?el:null;
    show(id);
  }
- if(action==="evidence"){
+ if(action==="evidence"||action==="agenda"){
    const target=el.closest(".brief").querySelector('[data-history="'+el.dataset.index+'"]');
    if(target){
      target.focus({preventScroll:true});

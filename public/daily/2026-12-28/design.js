@@ -1,5 +1,5 @@
-import {eventStamp} from "./history.js?v=035807b9cb3c";
-import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=d0492f8527b4";
+import {eventStamp} from "./history.js?v=1dec85fd7677";
+import {agendaItems,secondaryStatus,mainEvent,stageTitle,stages,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=20b56062a2fc";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 // Korean line breaking can wrap just after the thousands separator on iOS.
@@ -75,19 +75,30 @@ export function timeline(v,sources){
  <header><b>${stageTitle(e)}</b><span>${eventStamp(e)}</span></header>
  <p>${narrative(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources,e)}</article>`).join("")}</div>`;
 }
+function agendaRows(v){
+ const items=agendaItems(v);
+ if(!items.some(item=>item.e))return items.map(item=>`<li>${esc(item.title)}</li>`).join("");
+ return items.map(({title,e,outcome,step,index})=>{
+   const result=outcome?stages[outcome]:step?step+" · 결과 미확인":"결과 미확인";
+   const evidence=e?`<button type="button" class="js" data-action="agenda" data-index="${index}"><time>${eventStamp(e)}</time> 근거 ${icon("down",14)}</button>`:"";
+   return `<li>${esc(title)}<span class="item-step"><b class="${outcome?"voted":"unchecked"}">${esc(result)}</b>${evidence}</span></li>`;
+ }).join("");
+}
 function agendaNote(v,sources){
  const a=v.agenda;if(!a)return "";
  const list=a.partial?"ul":"ol";
  const ref=sources[a.ref];
  return `<section class="motions">
   <h3>${a.partial?"확인된 논의 주제":"공고·보도에 실린 안건"}</h3>
-  <${list}>${a.items.map(s=>`<li>${esc(s)}</li>`).join("")}</${list}>
+  <${list}>${agendaRows(v)}</${list}>
   ${a.report?`<p>${esc(a.report)}</p>`:""}
   ${ref.privateAt?privateSource(ref):`<a href="${esc(ref.url)}" target="_blank" rel="noreferrer noopener">${esc(ref.by)} · 안건 근거 ${icon("out",14)}<span class="sr">새 창</span></a>`}
  </section>`;
 }
 export function detail(v,sources){
+ const early=agendaItems(v).some(item=>item.e);
  return `<div class="brief">${readout(v,sources)}
+ ${early?agendaNote(v,sources):""}
  ${v.day===28&&v.events?.some(e=>e.attendance!=null)?`<button class="js trace-launch" data-action="attendance" data-id="${v.id}">${icon("clock",16)}시각별 인원·근거 보기 ${icon("next",14)}</button>`:""}
  <dl><div><dt>${v.label||"소집 시간"}</dt><dd>12.${v.day} ${v.time}</dd></div>
  <div><dt>캠퍼스 · 장소</dt><dd>${locationOf(v)} · ${esc(v.place)}${v.hybrid?" + 온라인":""}</dd></div>
@@ -102,15 +113,17 @@ export function detail(v,sources){
  <ul>${v.colleges.items.map(([title,,minimum])=>`<li>${esc(title)} <b>${people(minimum)}</b></li>`).join("")}</ul>
  <p>전체 회원의 10분의 1 이상과 단과대별 기준을 함께 적용합니다. 기타 소속은 전체 출석에만 더합니다. 표결 전 의장이 의결권자와 필요 찬성 수를 안내합니다.</p>
  <button class="js outline" data-action="colleges">가상 출석으로 두 조건 비교하기</button></details>`:""}
- ${agendaNote(v,sources)}
+ ${early?"":agendaNote(v,sources)}
  ${timeline(v,sources)}<h3>공고와 보도</h3>${sourceList(v.refs,sources)}
  </div>`;
 }
 export function record(v,edition,sources){
+ const later=secondaryStatus(v);
+ const state=later==="pending"?"다른 안건 결과 미확인":later==="covered"?"다른 안건 결과 확인":"";
  const extra=v.day===27?"전날 소집":v.label?"입장":v.consult?"의견 수렴":"";
  return `<details class="record" id="row-${v.id}" data-id="${v.id}"><summary>
  <span class="record-at"><span class="mono">${mark(v)}${v.day===27?"<sup>께</sup>":""}</span>${extra?`<small>${extra}</small>`:""}</span>
- <span class="uni"><b>${esc(displayName(v))}</b><small>${locationOf(v)} · ${esc(v.place)}${v.hybrid?" + 온라인":""}</small></span>
+ <span class="uni"><b>${esc(displayName(v))}</b><small>${locationOf(v)} · ${esc(v.place)}${v.hybrid?" + 온라인":""}</small>${state?`<small class="later-${later}">${state}</small>`:""}</span>
  <span class="threshold">${quorum(v)}</span>${tag(v,edition.asOf)}<span class="chevron">${icon("down",18)}</span>
  </summary>
  <div class="inside"><div class="toolrow js"><button data-action="open" data-id="${v.id}">${icon("out",16)}기록 열기</button><button data-action="save" data-id="${v.id}">${icon("bookmark",15)}저장</button>

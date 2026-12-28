@@ -1,8 +1,8 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
-import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,voteBases,nm} from "./logic.js?v=d0492f8527b4";
-import {eventStamp} from "./history.js?v=035807b9cb3c";
-import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=eb2b9cd50ef0";
+import {decision,secondaryStatus,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource,voteLabel,voteShare,voteBases,nm} from "./logic.js?v=20b56062a2fc";
+import {eventStamp} from "./history.js?v=1dec85fd7677";
+import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=707a6476bd7f";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.stage==="follow"?"후속·별도 안건":"주요 안건";
@@ -91,6 +91,19 @@ function report({row:v,items},sources){
  </div><div>${items.map(e=>card(v,e,sources)).join("")}</div></article>`;
 }
 const count=groups=>groups.reduce((sum,g)=>sum+g.items.length,0);
+function agendaMap(rows){
+ const pending=rows.filter(v=>secondaryStatus(v)==="pending").length;
+ const covered=rows.filter(v=>secondaryStatus(v)==="covered").length;
+ if(!pending&&!covered)return "";
+ function link(count,type,label){
+   const text=`${label} <b>${count}곳</b>`;
+   return count?`<a href="#map?type=${type}">${text} ${icon("map",16)}<span class="sr"> 지도 열기</span></a>`:`<span>${text}</span>`;
+ }
+ return `<div class="js agenda-map">
+ <span>28일 주요 안건을 의결한 ${pending+covered}곳 · 나머지 안건</span>
+ <div>${link(covered,"covered","결과 확인")}${link(pending,"pending","결과 미확인")}</div>
+ <small>공고에 실린 다른 안건 중 결과를 확인하지 못한 게 하나라도 있으면 ‘미확인’에 포함합니다.</small></div>`;
+}
 export function motionSection({rows,sources,edition}){
  const groups=resolved(rows);
  const today=groups.filter(g=>g.row.day===28);
@@ -98,6 +111,7 @@ export function motionSection({rows,sources,edition}){
  <summary><h3>${icon("check",18)}<b>안건별 의결표</b><span>28일 소집분 ${count(today)}건 · 전날 소집분 ${count(groups)-count(today)}건</span>${icon("down",16)}</h3></summary>
  <div class="motion-desk">
  <p>${stamp(edition.asOf)} KST까지 가결·부결이 확인된 안건만 실었습니다. 같은 총회라도 안건마다 투표 인원이 다를 수 있습니다. 학교가 기권과 무효를 합산한 경우 합계만 표시하고 두 칸은 비워 둡니다.</p>
+ ${agendaMap(rows)}
  <div class="rate-switch js" role="group" aria-label="의결표 보기 방식">
   <button id="motion-full" aria-pressed="true" aria-controls="motion-list">안건 상세</button>
   <button id="motion-rates" aria-pressed="false" aria-controls="motion-comparison">표수·비율 비교</button>
@@ -126,7 +140,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!panel.open||printer||loading)return;
    loading=true;
    try{
-     const mod=await import("./motion-print.js?v=a29b5d04e698");
+     const mod=await import("./motion-print.js?v=81c410031f33");
      printer=mod.printMotions;
    }catch{
      // Keep CSV, links and the interactive list working offline.
