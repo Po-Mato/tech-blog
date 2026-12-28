@@ -109,7 +109,8 @@ function draw(surface){
 }
 
 // A busy rail can outgrow the preferred map height as new schools are added.
-// Size the two visible panels together before projecting the pins.
+// Each panel has different controls above its rails. Let the grid match
+// overall heights, while keeping each surface at its own minimum.
 function fitLabels(container){
   let floor=0;
   for(const rail of all(".rail",container)){
@@ -143,14 +144,31 @@ export function connectMap(schools) {
     renderPending=true;
     requestAnimationFrame(()=>{
       renderPending=false;
-      fitLabels(pair);
-      if(zoom.open)fitLabels(zoomBody);
+      for(const panel of panels)if(panel.offsetWidth)fitLabels(panel);
       for(const surface of surfaces)draw(surface);
     });
   };
   const observer=new ResizeObserver(drawMaps);
   for (const surface of surfaces)observer.observe(surface);
   document.fonts.ready.then(drawMaps);
+
+  // Restoring an absolute scroll offset after a screen-height change can
+  // clip the last labels even though the new layout fits. Preserve any
+  // scroll past the map and leave users reading another section alone.
+  function alignAtlas(){
+    drawMaps();
+    if(location.hash!=="#atlas"||innerWidth<=900)return;
+    requestAnimationFrame(()=>{
+      if(location.hash!=="#atlas"||atlas.hidden||zoom.open||modal.open)return;
+      const box=pair.getBoundingClientRect();
+      if(box.top<0||box.top>innerHeight/4||box.height+6>innerHeight)return;
+      const tools=$(".search-tools");
+      const covered=getComputedStyle(tools).position==="sticky"&&box.top<tools.getBoundingClientRect().bottom;
+      if(covered||box.bottom>innerHeight)atlas.scrollIntoView({block:"start"});
+    });
+  }
+  window.addEventListener("resize",alignAtlas);
+  window.addEventListener("pageshow",e=>{if(!e.persisted)alignAtlas();});
 
   function setScope(target){
     pair.dataset.focus=target;

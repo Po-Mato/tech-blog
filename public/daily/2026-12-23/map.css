@@ -79,7 +79,7 @@ select{min-height:46px;font-size:15px;padding:0 35px 0 38px}
   .day-summary span{gap:4px;white-space:nowrap}
   .day-summary span .status-mark{flex-shrink:0}
 }
-.atlas{margin-bottom:16px;scroll-margin-top:clamp(6px,100svh - 776px,187px)}
+.atlas{margin-bottom:16px;scroll-margin-top:clamp(6px,100svh - 784px,187px)}
 .map-switch{display:none}
 .map-pair{display:grid;grid-template-columns:1.08fr 1fr;border:1px solid #c4d6cb;border-radius:15px;background:#eef5f0;overflow:hidden}
 .map-panel{min-width:0;padding:14px 14px 8px;position:relative;background-image:radial-gradient(#678d791c .85px, transparent 1px);background-size:13px 13px}
@@ -122,7 +122,17 @@ select{min-height:46px;font-size:15px;padding:0 35px 0 38px}
 .map-note{justify-content:space-between;gap:9px;font-size:13px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
 .map-note strong{color:var(--ink);white-space:nowrap;margin-right:8px}
 .map-note a{font-weight:650}
+/* An atlas deep link on a short laptop has room for the pins or the sticky
+   filter, but the filter must never cover the topmost labels. */
+@media(min-width:960px) and (max-height:865px){
+  #finder:has(#atlas:target) .search-tools{position:relative}
+}
+@media(min-width:901px) and (max-height:815px){
+  .map-pair #map-seoul .map-school{min-height:24px}
+}
 @media(min-width:901px){
+  .map-pair .map-panel{display:flex;flex-direction:column}
+  .map-pair .map-surface{width:100%;flex:1 0 auto}
   .map-pair:is([data-only=korea],[data-only=seoul]){grid-template-columns:1fr}
   .map-pair[data-only=seoul] #map-korea,.map-pair[data-only=korea] #map-seoul{display:none}
   .map-pair[data-only=seoul] #map-seoul{border-left:none}
