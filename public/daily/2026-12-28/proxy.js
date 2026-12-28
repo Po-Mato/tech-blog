@@ -36,11 +36,15 @@ export function proxyPanel({rows,sources}){
     <div><dt>위임장</dt><dd>+ ${nm(forms)}건</dd></div>
     <div><dt>개회 인원</dt><dd>${people(opening)}</dd></div>
    </dl>
-   <h4>제1호 투표수가 바뀐 이유</h4>
-   <p>첫 보도에서 확인한 찬성·반대·기권의 합계는 ${nm(subtotal)}표입니다. 이후 무효 ${nm(vote.invalid)}표까지 확인해 총투표수를 정정했습니다.</p>
+   <h4>같은 찬성 69표, 비율이 다른 이유</h4>
+   <p>찬성·반대·기권을 합친 ${nm(subtotal)}표에 무효 ${nm(vote.invalid)}표까지 더한 값이 이 사이트의 제1호 총투표수입니다.</p>
    <div class="proxy-tally"><span>찬성 ${nm(vote.yes)} + 반대 ${nm(vote.no)} + 기권 ${nm(vote.abstain)} + 무효 ${nm(vote.invalid)}</span><b>총 ${nm(vote.total)}표</b></div>
-   <p>찬성률 <b>${voteShare(vote.yes,vote.total)}</b>는 찬성 ${nm(vote.yes)}표를 총 ${nm(vote.total)}표로 나눈 값입니다. 개회 당시 직접 참석 ${people(direct)}과 표결 참여 ${people(vote.total)}은 서로 다른 시점의 기록입니다.</p>
-   <div class="proxy-links">${source(sources[ref],"개회 인원")}${source(sources[refs[1]],"두 안건 가결")}${source(sources[refs[0]],"무효 포함")}</div>
+   <div class="proxy-rates">
+     <div><span>무효 포함 · 뉴시스 집계</span><b>${voteShare(vote.yes,vote.total)}</b> <small>찬성 ${nm(vote.yes)}표 ÷ 총 ${nm(vote.total)}표</small></div>
+     <div><span>연합뉴스 보도 기준</span><b>${voteShare(vote.yes,subtotal)}</b> <small>찬성 ${people(vote.yes)} ÷ 참여 ${people(subtotal)}</small></div>
+   </div>
+   <p>두 보도에서 찬성은 같습니다. 연합뉴스의 참여 인원은 찬성·반대·기권을 합한 수와 같습니다. 개회 때의 직접 참석 ${people(direct)}은 별도 시점의 집계입니다.</p>
+   <div class="proxy-links">${source(sources[ref],"개회 인원")}${source(sources[refs[1]],"두 안건 가결")}${source(sources[refs[0]],"무효 포함")}${source(sources.gj603,"74명 기준")}</div>
   </div>
   <div class="proxy-lab">
    <h3>위임장이 더 적었다면?</h3>

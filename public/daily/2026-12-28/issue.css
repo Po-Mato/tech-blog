@@ -1,4 +1,4 @@
-@font-face{font-family:Type;src:url("./fonts/type.woff2?v=039d33f4f478") format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:Type;src:url("./fonts/type.woff2?v=2f492cdf1ba1") format("woff2");font-display:swap;font-weight:100 900}
 @font-face{font-family:Story;src:url("./fonts/story.woff2?v=c6963ac7739a") format("woff2");font-display:swap;font-weight:800}
 @font-face{font-family:Mono;src:url("./fonts/mono.woff2?v=fd15aa84ee22") format("woff2");font-display:swap;font-weight:500}
 :root{
@@ -566,6 +566,10 @@ body:has(#calendar-file[open]){overflow:hidden}
 .proxy-facts h4{font-size:18px;line-height:1.4;margin:21px 0 0}
 .proxy-tally{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 13px;background:var(--soft);font-size:15px;font-variant-numeric:tabular-nums;line-height:1.65}
 .proxy-tally b{margin-left:auto}
+.proxy-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,164px),1fr));gap:12px;margin:16px 0 10px;line-height:1.38;font-variant-numeric:tabular-nums}
+.proxy-rates>div{display:grid;justify-items:start;gap:2px;padding:10px 0;border-block:1px solid var(--rule)}
+.proxy-rates span,.proxy-rates small{font-size:14px}
+.proxy-rates b{font-size:28px;letter-spacing:-.03em}
 .proxy-links{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap}
 .proxy-links a,#proxy-link{display:inline-flex;align-items:center;gap:5px;color:var(--teal);font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:40px;font-weight:640}
 .proxy-lab{border-left:1px solid var(--rule);padding-left:clamp(30px,5vw,68px)}
