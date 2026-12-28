@@ -1,27 +1,29 @@
-import {wireSheet} from "./sheet.js?v=35443f060e80";
-import {wireSwitch} from "./exchange.js?v=594d425a0147";
-import {wireEdition} from "./edition.js?v=cc107323d20c";
-import {wireCalendar} from "./calendar.js?v=fcfaaff47c37";
-import {wireColleges} from "./college.js?v=4a4e67a92680";
-import {wireMotions} from "./motions.js?v=9cbc5a211ee8";
-import {wireLog} from "./newslog.js?v=a737ddeedc21";
-import {eventStamp} from "./history.js?v=c4b4d327b49d";
-import {model} from "./data.js?v=7078c00d03e1";
-import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=1bd9e6796c7c";
-import {icon,esc,tag,detail,artwork} from "./design.js?v=2478994a0b89";
-import {channels,broadcastList,channelCsv} from "./broadcast.js?v=30f2906ec650";
-import {clusters,mapFigure,regionName} from "./atlas.js?v=a365aa34f69b";
-import {startGame} from "./game.js?v=a859b3396f4b";
-import {wireTape} from "./ribbon.js?v=e50e9cca9b3e";
-import {startFolio} from "./folio.js?v=f51951984528";
-import {startCompare} from "./compare.js?v=0aca7bdea89d";
+import {wireSheet} from "./sheet.js?v=596b0e6b704c";
+import {wireSwitch} from "./exchange.js?v=a889b7269b70";
+import {wireEdition} from "./edition.js?v=053b2db66756";
+import {wireCalendar} from "./calendar.js?v=dbd244ac4ad6";
+import {wireColleges} from "./college.js?v=e321fdc690e8";
+import {wireMotions} from "./motions.js?v=f749db58841d";
+import {wireLog} from "./newslog.js?v=382adf2c52cd";
+import {eventStamp} from "./history.js?v=b613d9a30ca7";
+import {model} from "./data.js?v=eb99e1f587c6";
+import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=0197c6e246d6";
+import {icon,esc,tag,detail,artwork} from "./design.js?v=774382799f6a";
+import {channels,broadcastList,channelCsv} from "./broadcast.js?v=6f22788d6260";
+import {clusters,mapFigure,regionName} from "./atlas.js?v=c9bfff923095";
+import {startGame} from "./game.js?v=f1829d8ea372";
+import {wireTape} from "./ribbon.js?v=7a480a1d2bb6";
+import {startFolio} from "./folio.js?v=f27987afb931";
+import {startCompare} from "./compare.js?v=ea364655dc63";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
 const rows=model.rows.map(decorate);
 const stations=channels(rows,sources);
 const byId=id=>rows.find(v=>v.id===id);
-const slots=timeSpots(rows);
+const slots=[frontPage(rows,edition),...timeSpots(rows).map(({at,rows:list},i)=>({
+ at,time:at,when:at,href:i?"#board?slot="+at:"#row-knut",...scheduleFor(at,list.length)
+}))];
 const records=new Map(all(".record").map(d=>[d.dataset.id,d]));
 const fields=["q","slot","area","type"];
 const dialog=$("#detail");
@@ -71,7 +73,7 @@ function paint(period){
  }
  const img=el.querySelector("img");
  const apply=()=>{
-  if(scheduleFor(slots[scene].at,0).period!==period)return;
+  if(slots[scene].period!==period)return;
   $(".scene").dataset.period=period;
  };
  if(img.complete&&img.naturalWidth)apply();
@@ -80,15 +82,14 @@ function paint(period){
 function setScene(i,{center=true}={}){
  tape.stop();
  scene=(i+slots.length)%slots.length;
- const {at,rows:list}=slots[scene];
- const {title,line,copy,cta,period}=scheduleFor(at,list.length);
- const [h,m]=clockPose(at);
+ const {at,time,when,title,line,copy,cta,period,href}=slots[scene];
+ const [h,m]=clockPose(time);
  paint(period);
  $("#hour").setAttribute("transform","rotate("+h+")");
  $("#minute").setAttribute("transform","rotate("+m+")");
  $("#story h2").innerHTML=esc(title)+"<br>"+esc(line);$("#story p").textContent=copy;
- $("#read span").textContent=cta;$("#read").href=scene?"#board?slot="+at:"#row-knut";
- $("#moment").innerHTML=at+(scene?"<small>공고</small>":"<small>께 · 표결</small>");
+ $("#read span").textContent=cta;$("#read").href=href;
+ $("#moment").innerHTML=when+"<small>"+(scene===0?"기준":scene===1?"께 · 표결":"공고")+"</small>";
  all("[data-at]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.at===at));
  const selected=$('[data-at="'+at+'"]');
  const rail=$(".rail");
@@ -116,9 +117,17 @@ $(".rail").onkeydown=e=>{
  if(n==null)return;
  e.preventDefault();step(n);$('.beat[aria-pressed="true"]').focus({preventScroll:true});
 };
+$("#read").href=slots[0].href;
+$("#read span").textContent=slots[0].cta;
 $("#read").onclick=e=>{
- e.preventDefault();stop();
- if(!scene)return show("knut");
+ stop();
+ if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+ e.preventDefault();
+ if(!scene){
+   if(location.hash!==slots[0].href)history.pushState(null,"",slots[0].href);
+   syncLocation();return;
+ }
+ if(scene===1)return show("knut");
  reset(false);$("#slot").value=slots[scene].at;mode="time";refresh();jump("board");
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});

@@ -1,4 +1,4 @@
-@font-face{font-family:Type;src:url("./fonts/type.woff2?v=33c8988a9c59") format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:Type;src:url("./fonts/type.woff2?v=346717500ce9") format("woff2");font-display:swap;font-weight:100 900}
 @font-face{font-family:Story;src:url("./fonts/story.woff2?v=120ed81e6ea8") format("woff2");font-display:swap;font-weight:800}
 @font-face{font-family:Mono;src:url("./fonts/mono.woff2?v=fd15aa84ee22") format("woff2");font-display:swap;font-weight:500}
 :root{
@@ -92,6 +92,8 @@ sup{font:650 11px Type;letter-spacing:-.04em;vertical-align:top;padding-left:2px
 .beat[aria-pressed=true],.beat[aria-pressed=true] small{color:var(--accent)}
 .beat[aria-pressed=true] i{width:12px;height:12px;border-color:var(--brick);background:var(--brick);box-shadow:0 0 0 3px #f1ede2,0 0 0 4px #bf816d}
 .beat[aria-pressed=true] span{font-weight:700}
+.beat[data-at=edition] i{border-radius:2px;transform:translate(-50%,-47%) rotate(45deg)}
+.beat[data-at=edition] span{font-family:inherit;font-weight:760;font-size:15px}
 .beat:focus-visible{outline-offset:-4px}
 
 .spread{padding:clamp(44px,4vw,68px) 0}

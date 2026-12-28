@@ -1,10 +1,10 @@
-import {mapFrame,regionFor} from "./timeatlas.js?v=39e25d7fdef2";
-import {motionSection} from "./motions.js?v=9cbc5a211ee8";
-import {highlights} from "./changes.js?v=b4942fdfb9ce";
-import {logSection} from "./newslog.js?v=a737ddeedc21";
-import {groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=1bd9e6796c7c";
-import {icon,esc,sourceList,evidence} from "./design.js?v=2478994a0b89";
-import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=c4b4d327b49d";
+import {mapFrame,regionFor} from "./timeatlas.js?v=8b3d21513629";
+import {motionSection} from "./motions.js?v=f749db58841d";
+import {highlights} from "./changes.js?v=193cf9bf391c";
+import {logSection} from "./newslog.js?v=382adf2c52cd";
+import {groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=0197c6e246d6";
+import {icon,esc,sourceList,evidence} from "./design.js?v=774382799f6a";
+import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=b613d9a30ca7";
 
 export function stageLinks(counts){
  const tally={...counts,call:counts.pending+counts.later};
@@ -71,7 +71,7 @@ export function newsroom({edition,rows,sources,changes}){
  <div class="film"><div class="feature-story">
  <div id="reel-now" role="status" aria-atomic="true"></div>
  <section id="district" tabindex="-1" aria-label="이 시각까지의 선택 지역 기록" hidden></section><div id="scene-cards"></div></div>
- <section class="proof-sheet" aria-label="선택 시각까지의 학교별 확인 단계">
+ <section class="proof-sheet" tabindex="-1" aria-label="선택 시각까지의 학교별 확인 단계">
  <div class="plate-head"><b>28일 공고 ${day.length}건</b><span>전국 기준 · 전날 소집한 의왕 제외</span></div>
  <div class="ink-bands" aria-hidden="true"></div>
  <div class="tape-count"></div>
@@ -245,7 +245,17 @@ export function wireTape(model,{jump,copy,interrupt}){
     choose(params?.get("scope"));
     const key=hash.slice(7);
     const at=frames.findIndex(f=>frameKey(f)===key);
-    open(true,at===-1?end:at,false);requestAnimationFrame(()=>jump("reel"));return true;
+    open(true,at===-1?end:at,false);
+    requestAnimationFrame(()=>{
+      if(reel.hidden)return;
+      if(!mapped||key!=="latest"||region)return jump("reel");
+      // The sticky scrubber must leave the legend and first row of markers in view.
+      const sheet=reel.querySelector(".proof-sheet");
+      sheet.style.scrollMarginTop=(reel.querySelector(".tape-controls").offsetHeight+8)+"px";
+      sheet.focus({preventScroll:true});
+      sheet.scrollIntoView({block:"start"});
+    });
+    return true;
    }
  };
 }

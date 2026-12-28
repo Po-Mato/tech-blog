@@ -115,6 +115,14 @@ export function clockPose(at){
 export function project(v){
  return {x:236+(v.lon-127.65)*100*Math.cos(35.93*Math.PI/180),y:285+(35.93-v.lat)*100};
 }
+// The edition cover is a snapshot, separate from the nine historical time slots.
+export function frontPage(list,edition){
+ const {calls,schools,news,decisions}=totals(list);
+ return {at:"edition",time:edition.asOf.slice(11,16),when:stamp(edition.asOf),
+   title:schools+"개 대학의",line:"학생총회",period:"night",
+   copy:"28일 소집 "+calls+"건 중 "+news+"건의 경과와\n"+decisions+"곳의 표결 결과를 확인했습니다.",
+   cta:"전국 지도 보기",href:"#replay/latest?view=map"};
+}
 export function scheduleFor(at,n){
  const list={
    "00:45":["자정을 넘긴","학생총회","전날 저녁 소집된 국립한국교통대 총회.\\n자정을 넘겨 429명이 표결에 참여했습니다.","의왕의 기록 보기"],
