@@ -1,4 +1,4 @@
-import {icon} from "./design.js?v=cf1df5946dae";
+import {icon} from "./design.js?v=97d7960f30b2";
 
 export function exchange(){
  return `<section class="spread js" id="switch" aria-labelledby="switchTitle">
@@ -43,7 +43,7 @@ export function wireSwitch(model,options){
    enter.disabled=choose.disabled=true;
    $("#exchange-msg").textContent="교환실을 불러옵니다.";
    try{
-     const game=await import("./switch.js?v=db5b6515b8fb");
+     const game=await import("./switch.js?v=739fb065d417");
      if(token!==opening)return;
      if(!ui)ui=game.connect(main,model,{...options,key,close(){
         history.replaceState(null,"","#switch");

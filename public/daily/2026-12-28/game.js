@@ -1,5 +1,5 @@
-import {icon,sourceList,esc} from "./design.js?v=cf1df5946dae";
-import {displayName} from "./logic.js?v=7bbddb198684";
+import {icon,sourceList,esc} from "./design.js?v=97d7960f30b2";
+import {displayName} from "./logic.js?v=cb9b93dbff6c";
 
 // A puzzle is about reading one specific source. No points depend on a
 // reader's position on an agenda, or on guessing an eventual result.
@@ -46,9 +46,9 @@ export const puzzles=[
  ["gangneung","의결 조건","477명부터 개회. 의결에는 출석 회원 3분의 2 이상 찬성이 필요. 가상의 출석 인원은 480명입니다.","필요한 최소 찬성 수는?",
   "320명","241명","318명",
   "이 기준의 분모는 실제 출석 인원입니다. 480명의 3분의 2는 320명입니다. 최소 개회 기준 477명을 분모로 쓰지 않습니다.","o-kangwon-gangneung0"],
- ["ginue","올림 처리","인천캠퍼스 공고의 재적인원은 2,241명. 5분의 1 이상 출석이 필요하며 현장과 온라인을 병행.","개회 가능한 최소 출석 인원은?",
-  "449명","448명","450명",
-  "2,241명의 5분의 1은 448.2명입니다. 448명으로는 부족하므로 정수 단위로 올립니다.","o-ginue0"],
+ ["ginue","올림 처리","28일 입장 공지의 재학생은 2,238명. 5분의 1 이상 출석이 필요합니다. 정오 사전 조사 참여는 310명.","개회 가능한 최소 출석 인원은?",
+  "448명","449명","310명",
+  "2,238명의 5분의 1은 447.6명이므로 최소 448명입니다. 정오 공지의 449명은 28일 입장 안내로 바뀌었습니다.","giu28 giu12"],
  ["knue","참석 방식","공고에서 비대면 참여는 사전 신청자로 한정. 전체 학우 6분의 1인 372명 이상 참석 필요.","공고에 맞는 설명은?",
   "사전 신청자의 비대면 참여를 포함","개회 인원은 현장 참석자만 집계","사전 신청 없이도 전원 온라인 참석",
   "참석 형식과 등록 조건은 별도입니다. 공고는 비대면 참여가 가능한 범위를 제한했습니다.","o-knue2 o-knue0"],

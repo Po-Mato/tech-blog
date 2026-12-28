@@ -1,6 +1,6 @@
 // Reconstruct the December 28 record, including the Uiwang lead-in.
 // No client clock, extrapolation, or conversion of declarations into votes.
-import {moment,sig,stamp,currentStage,phase,displayName,terminal} from "./logic.js?v=7bbddb198684";
+import {moment,sig,stamp,currentStage,phase,displayName,terminal} from "./logic.js?v=cb9b93dbff6c";
 
 export const bandNames={
  decided:"가결·부결", other:"그 외 결론", seen:"진행 확인", pending:"결과 미확인", later:"예정"
@@ -66,4 +66,31 @@ export function tapeTitle(frame,rows){
  }
  if(calls===1)return displayName(rows.find(r=>r.id===frame.calls[0].id))+" 소집 시각";
  return calls+"개 소집·입장 공고의 시각";
+}
+
+// A scoped replay crops the explanatory cards but keeps the nationwide
+// snapshot at that instant. Items from a simultaneous meeting never leak in.
+export function focusTape(full,rows,scope){
+ if(!scope)return full;
+ const byId=new Map(rows.map(v=>[v.id,v]));
+ if(!["milestones","calls"].includes(scope)&&!byId.has(scope))return full;
+ function matches(i){
+   if(scope==="calls")return i.call;
+   if(scope!=="milestones")return i.id===scope;
+   if(i.call)return false;
+   const e=byId.get(i.id).events[i.n];
+   return terminal.includes(e.stage)||["opened","recess","quorum"].includes(e.stage)||e.stage==="follow"&&!!e.outcome;
+ }
+ const frames=[];
+ for(const f of full){
+   const items=f.items.filter(matches);
+   if(!items.length)continue;
+   frames.push({...f,items,calls:items.filter(i=>i.call),events:items.filter(i=>!i.call),scope});
+ }
+ return frames;
+}
+export function replayChoices(frames,rows){
+ const seen=new Set(frames.flatMap(f=>f.items.map(i=>i.id)));
+ return rows.filter(v=>seen.has(v.id)).map(v=>({id:v.id,label:displayName(v)}))
+    .sort((a,b)=>a.label.localeCompare(b.label,"ko"));
 }

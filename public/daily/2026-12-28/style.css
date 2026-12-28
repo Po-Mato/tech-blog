@@ -1,4 +1,4 @@
-@font-face{font-family:Type;src:url("./fonts/type.woff2?v=90c31b759c3f") format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:Type;src:url("./fonts/type.woff2?v=2ce0e943105a") format("woff2");font-display:swap;font-weight:100 900}
 @font-face{font-family:Story;src:url("./fonts/story.woff2?v=120ed81e6ea8") format("woff2");font-display:swap;font-weight:800}
 @font-face{font-family:Mono;src:url("./fonts/mono.woff2?v=fd15aa84ee22") format("woff2");font-display:swap;font-weight:500}
 :root{
@@ -179,4 +179,5 @@ dd{font-weight:650}
 .v-other,.v-unknown{background:#778190}
 #empty{text-align:center;padding:47px 16px;border-bottom:1px solid var(--rule)}
 #empty p{margin:8px 0 17px;color:var(--muted)}
-.exports{justify-content:end;gap:20px;margin-top:7px}
+.exports{justify-content:end;gap:20px;margin-top:7px;flex-wrap:wrap}
+.exports button{min-width:48px;min-height:44px}

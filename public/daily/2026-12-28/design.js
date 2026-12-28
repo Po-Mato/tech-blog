@@ -1,5 +1,5 @@
-import {eventStamp} from "./history.js?v=1dda9cee5557";
-import {mainEvent,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,stages,voteParts,ruleText,terminal,countLabel} from "./logic.js?v=7bbddb198684";
+import {eventStamp} from "./history.js?v=1a9c896f0c92";
+import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel} from "./logic.js?v=cb9b93dbff6c";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const paths={
@@ -59,14 +59,14 @@ export function ballots(vote){
 }
 export function evidence(v,e){
  const count=e.attendance==null?"":`<div class="headcount">
-  <b>${esc(countLabel(e))}</b>${v.q&&!v.disputed&&!e.noScale?`<span>개회 기준 ${people(v.q)}</span>`:""}
+  <b>${esc(countLabel(e))}</b>${v.q&&!v.disputed&&!e.noScale?`<span>개회 기준 ${quorum(v)}</span>`:""}
  </div>`;
  return count+(e.vote?ballots(e.vote):"");
 }
 export function timeline(v,sources){
  if(!v.events?.length)return "";
  return `<div class="chronicle"><h3>확인된 기록</h3>${v.events.map((e,i)=>`<article tabindex="-1" data-history="${i}">
- <header><b>${stages[e.stage]}</b><span>${eventStamp(e)}</span></header>
+ <header><b>${stageTitle(e)}</b><span>${eventStamp(e)}</span></header>
  <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources)}</article>`).join("")}</div>`;
 }
 function agendaNote(v,sources){
@@ -89,6 +89,10 @@ export function detail(v,sources){
  </dl>
  ${v.consult?'<p class="consult">학생 의견을 수렴하는 절차입니다. 의결 건수에서 제외합니다.</p>':""}
  <p>${esc(v.description)}</p>
+ ${v.colleges?`<details class="college-list"><summary>단과대별 최소 인원 ${icon("down",14)}</summary>
+ <ul>${v.colleges.items.map(([title,,minimum])=>`<li>${esc(title)} <b>${people(minimum)}</b></li>`).join("")}</ul>
+ <p>전체 회원의 10분의 1 이상과 단과대별 기준을 함께 적용합니다. 기타 소속은 전체 출석에만 더합니다. 표결 전 의장이 의결권자와 필요 찬성 수를 안내합니다.</p>
+ <button class="js outline" data-action="colleges">가상 출석으로 두 조건 비교하기</button></details>`:""}
  ${agendaNote(v,sources)}
  ${timeline(v,sources)}<h3>공고와 보도</h3>${sourceList(v.refs,sources)}
  </div>`;
@@ -145,10 +149,10 @@ export function readout(v,sources){
  let headline;
  if(e.vote){
    const parts=voteParts(e.vote).map(p=>`<span>${esc(p.name)} <b>${nm(p.count)}</b></span>`);
-   headline=`<strong>${esc(e.agenda)} · ${stages[e.stage]}</strong>
+   headline=`<strong>${esc(e.agenda)} · ${stageTitle(e)}</strong>
     <div class="read-vote"><b>투표 ${people(e.vote.total)}</b>${parts.join("")}</div>`;
  }else if(count){
-   const context=v.q!=null&&!v.disputed&&!e.noScale?"개회 기준 "+people(v.q):"";
+   const context=v.q!=null&&!v.disputed&&!e.noScale?"개회 기준 "+quorum(v):"";
    const brief=e.noScale||(e.stage!=="waiting"&&e.stage!=="scene")?`<p>${esc(e.body)}</p>`:"";
    headline=`<div class="tally-line"><strong>${esc(countLabel(e))}</strong>
     ${context?`<span>${context}</span>`:""}</div>${samples(v)}${brief}`;
@@ -156,7 +160,7 @@ export function readout(v,sources){
    headline=`<p>${esc(e.body)}</p>`;
  }
  return `<section class="readout" aria-label="주요 기록">
- <div class="readout-head"><b>${stages[e.stage]}</b><time>${eventStamp(e)}</time></div>
+ <div class="readout-head"><b>${stageTitle(e)}</b><time>${eventStamp(e)}</time></div>
  ${headline}
  <div class="readout-source">
  <a target="_blank" href="${esc(s.url)}" rel="noopener noreferrer">${esc(s.by)} ${icon("out",13)}<span class="sr"> 근거 새 창</span></a>

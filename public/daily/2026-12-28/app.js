@@ -1,16 +1,18 @@
-import {wireSwitch} from "./exchange.js?v=6233f7bef344";
-import {wireEdition} from "./edition.js?v=e59c05afc3aa";
-import {wireCalendar} from "./calendar.js?v=0cd8bea1d295";
-import {wireLog} from "./newslog.js?v=ac72cccb1591";
-import {eventStamp} from "./history.js?v=1dda9cee5557";
-import {model} from "./data.js?v=e06df2b07565";
-import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,stamp,decorate,matches} from "./logic.js?v=7bbddb198684";
-import {icon,esc,tag,detail,artwork} from "./design.js?v=cf1df5946dae";
-import {clusters,mapFigure} from "./atlas.js?v=b2cefcbcc9d9";
-import {startGame} from "./game.js?v=d0b6a216e5fa";
-import {wireTape} from "./ribbon.js?v=61559283490e";
-import {startFolio} from "./folio.js?v=f9e154e667c1";
-import {startCompare} from "./compare.js?v=d0dafbbbf26d";
+import {wireSwitch} from "./exchange.js?v=9d19377bdadc";
+import {wireEdition} from "./edition.js?v=350e6966e9be";
+import {wireCalendar} from "./calendar.js?v=ffcfbb9d003f";
+import {wireColleges} from "./college.js?v=3d206e09bf53";
+import {wireMotions} from "./motions.js?v=3f3a9104aa5e";
+import {wireLog} from "./newslog.js?v=704ee5058861";
+import {eventStamp} from "./history.js?v=1a9c896f0c92";
+import {model} from "./data.js?v=cc8554ce7d03";
+import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=cb9b93dbff6c";
+import {icon,esc,tag,detail,artwork} from "./design.js?v=97d7960f30b2";
+import {clusters,mapFigure} from "./atlas.js?v=7729f52b688a";
+import {startGame} from "./game.js?v=c3d94b60c55c";
+import {wireTape} from "./ribbon.js?v=a9b59d1ad191";
+import {startFolio} from "./folio.js?v=864bfb485743";
+import {startCompare} from "./compare.js?v=09aa90886ef5";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
@@ -30,10 +32,12 @@ const store=storage.get("saved");
 const saved=new Set(Array.isArray(store)?store.filter(byId):[]);
 let saveOnly=false,mode="time",group="",shown=rows,scene=0,auto=0,notice=0;
 const compare=startCompare(rows,jump);
+const openColleges=wireColleges(model,jump);
 const restart=startGame($("#game"),model,storage);
 const folio=startFolio(model,{jump,show,copy,getSaved:()=>[...saved],getVisible:()=>shown.map(v=>v.id)});
-const tape=wireTape(model,{jump,copy,interrupt:()=>{stop();ledger.hide();}});
-const ledger=wireLog(model,{jump,copy,writeCsv,interrupt:()=>{stop();tape.hide();}});
+const tape=wireTape(model,{jump,copy,interrupt:()=>{stop();ledger.hide();motions.hide();}});
+const ledger=wireLog(model,{jump,copy,writeCsv,interrupt:()=>{stop();tape.hide();motions.hide();}});
+const motions=wireMotions(model,{jump,copy,writeCsv,interrupt:()=>{stop();tape.hide();ledger.hide();}});
 const exchange=wireSwitch(model,{storage,jump,copy,notify:message=>notify(message),interrupt(){stop();tape.stop();}});
 function toast(message){
  clearTimeout(notice);
@@ -224,7 +228,7 @@ async function copy(text){
  catch{window.prompt("링크를 선택해 복사하세요.",text);}
 }
 $("#permalink").onclick=()=>copy(filteredUrl());
-wireEdition(edition,()=>ledger.location()||tape.location()||
+wireEdition(edition,()=>ledger.location()||tape.location()||motions.location()||
   (location.hash.startsWith("#map")||location.hash.startsWith("#board")?
    new URL(filteredUrl()).hash:"#report"));
 document.addEventListener("click",e=>{
@@ -259,6 +263,10 @@ document.addEventListener("click",e=>{
   if(dialog.open){panelParent=null;dismiss();history.replaceState(null,"","#paper/"+id);}
   folio.collect((id||"").split(","));
  }
+ if(action==="colleges"){
+   if(dialog.open){panelParent=null;dismiss();history.replaceState(null,"","#colleges");}
+   openColleges();
+ }
  if(action==="compare"){
   if(dialog.open){panelParent=null;dismiss();history.replaceState(null,"","#compare");}
   compare(id);
@@ -280,11 +288,11 @@ $("#calendar").onclick=()=>{stop();tape.stop();openCalendar(shown);};
 $("#print").onclick=()=>{document.documentElement.classList.remove("printing-folio");window.print();};
 const cell=value=>'"'+String(value??"").replaceAll('"','""')+'"';
 $("#csv").onclick=()=>{
- const cols=["대학","캠퍼스","지역","소집일","공고 시각","시각 구분","장소","개회 기준","확인 단계","최근 출석 등","출석 시점 또는 보도 시점","인원 구분","공고·보도상 안건 요약","투표 수","찬성","반대","기권","무효","비고","확인 기준 KST","원문"];
+ const cols=["대학","캠퍼스","지역","소집일","공고 시각","시각 구분","장소","개회 기준","확인 단계","최근 출석 등","출석 시점 또는 보도 시점","인원 구분","공고·보도상 안건 요약","주요 안건","투표 수","찬성","반대","기권","무효","비고","확인 기준 KST","원문"];
  const lines=[cols,...shown.map(v=>{
-   const vote=v.events.find(e=>e.vote)?.vote;
+   const main=mainEvent(v),vote=main?.vote;
    const count=v.events.filter(e=>e.attendance!=null).at(-1);
-   return [v.name,v.campus,v.area,"2026-12-"+v.day,v.time,v.label||"소집",v.place,quorum(v),phase(v,edition.asOf),count?.attendance,count?eventStamp(count):"",count?(count.basis||"출석")+(count.estimated?" 추산":""):"",v.agenda?.items.join(" / "),vote?.total,vote?.yes,vote?.no,vote?.abstain,vote?.invalid,
+   return [v.name,v.campus,v.area,"2026-12-"+v.day,v.time,v.label||"소집",v.place,quorum(v),phase(v,edition.asOf),count?.attendance,count?eventStamp(count):"",count?(count.basis||"출석")+(count.estimated?" 추산":""):"",v.agenda?.items.join(" / "),main?.agenda,vote?.total,vote?.yes,vote?.no,vote?.abstain,vote?.invalid,
     v.description+" "+v.events.map(e=>e.body).join(" "),edition.asOf,[...new Set(v.refs.concat(v.events.flatMap(e=>e.refs)))].map(k=>sources[k].url).join(" ")];
  })];
  writeCsv(lines,"campus-clock-20261228");
@@ -304,7 +312,8 @@ function syncLocation(initial=false){
  if(dialog.open)dismiss();
  const restore=!initial&&panelParent===location.hash;
  panelParent=null;
- if(restore||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash)||ledger.visit(hash,new URLSearchParams(query)))return;
+ if(restore||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash,new URLSearchParams(query))||ledger.visit(hash,new URLSearchParams(query))||motions.visit(hash,new URLSearchParams(query)))return;
+ if(hash==="colleges"){openColleges();return;}
  if(hash==="board"||hash==="map"){
   const params=new URLSearchParams(query);
   reset(false);

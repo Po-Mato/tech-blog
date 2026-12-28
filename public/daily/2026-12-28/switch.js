@@ -1,8 +1,8 @@
 import {panels} from "./cabinets.js?v=07e7ffb59325";
 import {decode,dirs,light,makeState,tap,resume,saveRun,nextLamp,medal,readCode,codeFor} from "./circuit.js?v=262d32efd17b";
 import {instrument} from "./signal.js?v=9f2c0c61f2be";
-import {displayName,timeSpots} from "./logic.js?v=7bbddb198684";
-import {esc,icon,tower} from "./design.js?v=cf1df5946dae";
+import {displayName,timeSpots} from "./logic.js?v=cb9b93dbff6c";
+import {esc,icon,tower} from "./design.js?v=97d7960f30b2";
 
 const shifts=["첫 근무","나란히 도는 톱니","거꾸로 도는 톱니"];
 const rules=[

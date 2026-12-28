@@ -7,6 +7,9 @@ export const stages={
 export const terminal=["passed","rejected","opinion","adjourned","deferred","cancelled","closed"];
 // A follow-up delegation or a correction is not a result on the main motion.
 export const mainEvent=v=>(v.events||[]).findLast(e=>e.stage!=="note"&&e.stage!=="follow");
+export const decision=e=>["passed","rejected"].includes(e?.stage)?e.stage:
+  e?.stage==="follow"&&["passed","rejected"].includes(e.outcome)?e.outcome:null;
+export const stageTitle=e=>e.stage==="follow"&&decision(e)?stages[e.stage]+" · "+stages[decision(e)]:stages[e.stage];
 export const currentStage=v=>mainEvent(v)?.stage||"call";
 export const displayName=v=>v.name+(v.campus?" "+v.campus:"");
 export const nm=n=>n==null?"미확인":n.toLocaleString("ko-KR");
@@ -18,8 +21,8 @@ export const moment=s=>Number(s.slice(0,2))*1440+(s.length>2?minutes(s.slice(-5)
 export const sig=s=>s.split(" ").map((q,i)=>i?q:"12."+q).join(" ");
 export const phase=(v,asOf)=>currentStage(v)!=="call"?stages[currentStage(v)]:
   moment(v.day+" "+v.time)<=moment(stamp(asOf).slice(3))?"결과 미확인":v.label?"입장 예정":"소집 예정";
-export const quorum=v=>v.q!=null?people(v.q)+(v.disputed?" (공고)":""):v.choice|| (v.ratio?"정회원 "+v.ratio+"분의 1":"인원 미확인");
-export const ruleText=v=>v.rule==="major"?"출석 과반수":v.rule==="two"?"출석 3분의 2 이상":"원문 확인";
+export const quorum=v=>v.q!=null?people(v.q)+(v.colleges?" + 단과대":v.disputed?" (공고)":""):v.choice|| (v.ratio?"정회원 "+v.ratio+"분의 1":"인원 미확인");
+export const ruleText=v=>v.colleges?"출석 과반수 (의장 안내 확인)":v.rule==="major"?"출석 과반수":v.rule==="two"?"출석 3분의 2 이상":"원문 확인";
 export function calc(v,n){
   if(!Number.isSafeInteger(n)||n<0||n>99999)return null;
   const outside=v.base!=null&&n>v.base;
@@ -27,7 +30,7 @@ export function calc(v,n){
   const need=v.q==null||hold?null:Math.max(0,v.q-n);
   const floor=v.voteFloor??v.q;
   const gap=floor==null||hold?null:Math.max(0,floor-n);
-  const minYes=gap!==0?null:v.rule==="major"?Math.floor(n/2)+1:v.rule==="two"?Math.ceil(n*2/3):null;
+  const minYes=gap!==0||v.colleges?null:v.rule==="major"?Math.floor(n/2)+1:v.rule==="two"?Math.ceil(n*2/3):null;
   return {need,gap,minYes,outside};
 }
 const consonants="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -71,7 +74,7 @@ export function matches(v,{q="",slot="",area="",type=""}={}){
  if(type==="extras"&&!v.agenda?.other)return false;
  if(type==="end"&&!terminal.includes(currentStage(v)))return false;
  if(type==="votes"&&!v.events?.some(e=>e.vote))return false;
- if(type==="open"&&!["entry","floor","waiting","opened","recess","quorum"].includes(currentStage(v)))return false;
+ if(type==="open"&&!["entry","floor","waiting","scene","opened","recess","quorum"].includes(currentStage(v)))return false;
  if(type==="check"&&currentStage(v)!=="call")return false;
  return search(v,q);
 }
@@ -109,7 +112,7 @@ export function scheduleFor(at,n){
    "16:00":["서명과 출석은","어떻게 다를까","경인교대 인천과 연세대 미래. 각 캠퍼스의\\n소집 절차와 개회 기준을 읽어 보세요."],
    "17:00":["시작하는 수,","결정하는 수","KAIST는 510명으로 문을 열 수 있지만\\n의결하려면 638명 이상이 필요합니다."],
    "18:00":["하루 중 가장","붐비는 시간","총회와 입장 공고 14건이 겹칩니다.\\n강원대 세 곳과 부산 세 곳도 포함됩니다."],
-   "18:30":["사전 신청과","당일 출석","경북대 사전 신청은 4,000명. 개회하려면\\n실제로 2,000명 이상이 참석해야 합니다."],
+   "18:30":["사전 신청과","당일 출석","14시 48분 경북대 사전 신청은 4,502명.\\n개회에는 현장 출석 2,000명이 필요합니다."],
    "19:00":["저녁 일곱 시,","두 개의 강당","부산가톨릭대와 한국교원대. 한쪽은\\n현장과 온라인 출석을 함께 셉니다."]
  };
  const [title,line,copy,cta]=list[at];

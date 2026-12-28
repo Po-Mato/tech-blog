@@ -1,10 +1,11 @@
-import {logSection} from "./newslog.js?v=ac72cccb1591";
-import {displayName,stamp,sig,stages,nm,quorum,countLabel} from "./logic.js?v=7bbddb198684";
-import {icon,esc,sourceList,evidence} from "./design.js?v=cf1df5946dae";
-import {bandNames,bands,compileTape,snapshot,tapeTitle,eventStamp,latestNotes} from "./history.js?v=1dda9cee5557";
+import {motionSection} from "./motions.js?v=3f3a9104aa5e";
+import {logSection} from "./newslog.js?v=704ee5058861";
+import {displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=cb9b93dbff6c";
+import {icon,esc,sourceList,evidence} from "./design.js?v=97d7960f30b2";
+import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=1a9c896f0c92";
 
 // This summary is served in the first HTML. It is usable without JS.
-export function newsroom({edition,rows}){
+export function newsroom({edition,rows,sources}){
  const frames=compileTape(rows,edition.asOf);
  const {day,counts}=snapshot(rows,frames.at(-1));
  const lines=latestNotes(rows);
@@ -26,12 +27,18 @@ export function newsroom({edition,rows}){
  ${latest.map(({row:v,e})=>`<a href="#row-${v.id}" data-action="open" data-id="${v.id}">
  <span class="press-stamp">${eventStamp(e)}</span>
  <strong>${esc(displayName(v))} ${icon("arrow",14)}</strong>
- <span>${stages[e.stage]}${e.vote?" · 투표 "+nm(e.vote.total)+"명":e.attendance!=null?" · "+esc(countLabel(e)):e.agenda?" · "+esc(e.agenda):""}</span></a>`).join("")}
+ <span>${stageTitle(e)}${e.vote?" · 투표 "+nm(e.vote.total)+"명":e.attendance!=null?" · "+esc(countLabel(e)):e.agenda?" · "+esc(e.agenda):""}</span></a>`).join("")}
  </div>
+ ${motionSection({edition,rows,sources})}
  ${logSection(edition)}
  <div class="reel js" id="reel" hidden>
  <div class="deck-head"><h3>그날의 기록</h3><button id="reel-link">${icon("link",16)}장면 링크</button></div>
  <p class="reel-note">기준 시각이 없는 자료에는 보도·게시 또는 화면을 확인한 시각을 적었습니다. 나중에 확인한 기록이 앞에 올 수 있습니다.</p>
+ <div class="jump-line reel-filter"><label for="reel-scope">재생 범위</label>
+ <select id="reel-scope"><option value="">전국 · 모든 기록</option>
+ <option value="milestones">정족수 충족·개회·정회·결과</option>
+ <option value="calls">소집·입장 시각만</option>
+ <optgroup label="학교별로 보기">${replayChoices(frames,rows).map(v=>`<option value="${v.id}">${esc(v.label)}만 보기</option>`).join("")}</optgroup></select></div>
  <div class="tape-controls">
  <button id="run-tape" aria-pressed="false">${icon("play",16)}재생</button>
  <button id="step-back" aria-label="이전 기록">${icon("prev",20)}</button>
@@ -44,7 +51,7 @@ export function newsroom({edition,rows}){
  <div class="film"><div class="feature-story">
  <div id="reel-now" role="status" aria-atomic="true"></div><div id="scene-cards"></div></div>
  <section class="proof-sheet" aria-label="선택 시각까지의 학교별 확인 단계">
- <div class="plate-head"><b>28일 공고 ${day.length}건</b><span>전날 소집한 의왕은 제외</span></div>
+ <div class="plate-head"><b>28일 공고 ${day.length}건</b><span>전국 기준 · 전날 소집한 의왕 제외</span></div>
  <div class="ink-bands" aria-hidden="true"></div>
  <div class="tape-count"></div>
  <p class="tile-caption">칸을 누르면 해당 학교의 모든 기록이 열립니다.</p>
@@ -62,7 +69,7 @@ function nameLink(v){
  return `<button class="who" data-action="open" data-id="${v.id}">${esc(displayName(v))} ${icon("arrow",15)}</button>`;
 }
 function itemStory(v,e,sources){
- return `<div class="what"><div>${nameLink(v)}<span>${stages[e.stage]}</span></div>
+ return `<div class="what"><div>${nameLink(v)}<span>${stageTitle(e)}</span></div>
  <p class="item-date">${eventStamp(e)}${e.agenda?" · "+esc(e.agenda):""}</p>
  <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources)}</div>`;
 }
@@ -79,7 +86,7 @@ function focusStories(frame,model,state){
    return `<div>${nameLink(v)}<small>${v.label||"개회 기준 "+esc(quorum(v))}</small></div>`;
   }).join("")}</div>`);
  }
- if(frame.final){
+ if(frame.final&&!frame.scope){
   const today=state.counts;
   if(!parts.length)parts.push(`<p class="time-disclaimer">28일 공고 중 ${today.decided}건에서 가결·부결을 확인했습니다. 학생총회별 안건과 표결 기준이 달라 수치를 합치지 않습니다.</p>`);
   const close=latestNotes(rows).filter(({e})=>e.date.length===2);
@@ -91,12 +98,21 @@ function focusStories(frame,model,state){
  }
  return parts.join("");
 }
-function frameKey(frame){return frame.final?"latest":frame.date.replace(" ","-");}
+function frameKey(frame){return frame.final&&!frame.scope?"latest":frame.date.replace(" ","-");}
 export function wireTape(model,{jump,copy,interrupt}){
  const $=q=>document.querySelector(q);
  const toggle=$("#show-tape"),reel=$("#reel"),play=$("#run-tape"),slider=$("#shuttle");
- const frames=compileTape(model.rows,model.edition.asOf),end=frames.length-1;
- let pos=end,interval=0;
+ const all=compileTape(model.rows,model.edition.asOf),scope=$("#reel-scope");
+ let frames=all,end=frames.length-1,pos=end,interval=0;
+ function route(){return "#replay/"+frameKey(frames[pos])+(scope.value?"?scope="+scope.value:"");}
+ function choose(value){
+  scope.value=value||"";
+  frames=focusTape(all,model.rows,scope.value);
+  if(!frames.length){scope.value="";frames=all;}
+  end=frames.length-1;slider.max=String(end);
+  $("#choose-frame").innerHTML=frames.map((f,n)=>`<option value="${n}">${sig(f.date)} · ${esc(tapeTitle(f,model.rows))}</option>`).join("");
+  play.disabled=frames.length<2;
+ }
  const prevent=()=>{
    if(!interval)return;
    clearInterval(interval);interval=0;
@@ -118,7 +134,7 @@ export function wireTape(model,{jump,copy,interrupt}){
    $(".tape-count").innerHTML=bands.map(b=>`<span><i class="ink-${b}"></i>${bandNames[b]} <b>${totals[b]}</b></span>`).join("");
    $(".stamps").innerHTML=state.day.map(v=>`<button class="ink-${v.band}${state.focus.has(v.id)?" here":""}" data-id="${v.id}" data-action="open">
      <span>${esc(displayName(v))}</span><small>${v.state}</small><span class="sr"> · ${v.time} · 전체 기록</span></button>`).join("");
-   if(location.hash.startsWith("#replay/"))history.replaceState(history.state,"","#replay/"+frameKey(f));
+   if(location.hash.startsWith("#replay/"))history.replaceState(history.state,"",route());
  }
  function move(index){prevent();render(Number(index));}
  function open(vis,index=pos,scroll=true){
@@ -137,9 +153,10 @@ export function wireTape(model,{jump,copy,interrupt}){
  $("#step-back").onclick=()=>move(pos-1);
  $("#step-on").onclick=()=>move(pos+1);
  $("#to-end").onclick=()=>move(end);
+ scope.onchange=()=>{choose(scope.value);move(0);};
  $("#choose-frame").onchange=e=>move(e.target.value);
  slider.oninput=e=>move(e.target.value);
- $("#reel-link").onclick=()=>{prevent();copy(model.edition.url+"#replay/"+frameKey(frames[pos]));};
+ $("#reel-link").onclick=()=>{prevent();copy(model.edition.url+route());};
  play.onclick=()=>{
    if(interval){prevent();return;}
    interrupt();
@@ -153,10 +170,11 @@ export function wireTape(model,{jump,copy,interrupt}){
  if("IntersectionObserver"in window)new IntersectionObserver(([it])=>{if(!it.isIntersecting)prevent();}).observe(reel);
  return {
    stop:prevent,
-   location:()=>reel.hidden?"":"#replay/"+frameKey(frames[pos]),
+   location:()=>reel.hidden?"":route(),
    hide(){if(!reel.hidden)open(false,pos,false);},
-   visit(hash){
+   visit(hash,params){
     if(!hash.startsWith("replay/"))return false;
+    choose(params?.get("scope"));
     const key=hash.slice(7);
     const at=frames.findIndex(f=>frameKey(f)===key);
     open(true,at===-1?end:at,false);requestAnimationFrame(()=>jump("reel"));return true;

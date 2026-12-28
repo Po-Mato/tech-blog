@@ -1,8 +1,8 @@
 // The event log is a projection of confirmed day-28 records only. The
 // midnight ballot and the earlier call that prompted it remain linked apart.
-import {mainEvent as primary,currentStage,displayName,quorum,people,countLabel,stages,terminal,voteParts,nm,stamp,moment,search} from "./logic.js?v=7bbddb198684";
-import {eventStamp} from "./history.js?v=1dda9cee5557";
-import {icon,esc,tag,locationOf} from "./design.js?v=cf1df5946dae";
+import {mainEvent as primary,currentStage,stageTitle,displayName,quorum,people,countLabel,terminal,voteParts,nm,stamp,moment,search} from "./logic.js?v=cb9b93dbff6c";
+import {eventStamp} from "./history.js?v=1a9c896f0c92";
+import {icon,esc,tag,locationOf} from "./design.js?v=97d7960f30b2";
 
 const status={all:"전체",decided:"가결·부결",seen:"진행 확인",other:"그 외 결론"};
 function band(v){
@@ -33,7 +33,7 @@ export function logCsv(list,{sources,edition}){
  return [head,...list.flatMap(v=>v.events.map(e=>{
    const ballot=e.vote;
    const missing=ballot?voteParts(ballot).find(s=>s.key==="unknown")?.count:undefined;
-   return [v.name,v.campus,v.area,"2026-12-"+v.day,v.label||"소집",v.time,quorum(v),"2026-12-"+e.date.slice(0,2),e.date.slice(3),eventTime(e),stages[e.stage],
+   return [v.name,v.campus,v.area,"2026-12-"+v.day,v.label||"소집",v.time,quorum(v),"2026-12-"+e.date.slice(0,2),e.date.slice(3),eventTime(e),stageTitle(e),
     e.attendance!=null?(e.basis||"출석"):"",e.attendance,e.estimated?"추산":"",e.agenda,ballot?.total,ballot?.yes,ballot?.no,ballot?.abstain,ballot?.invalid,missing,e.body,
     e.refs.map(k=>sources[k].url).join(" "),edition.asOf];
  }))];
