@@ -1,5 +1,5 @@
-import {eventStamp} from "./history.js";
-import {clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,stages,voteParts,ruleText,terminal,countLabel} from "./logic.js";
+import {eventStamp} from "./history.js?v=1dda9cee5557";
+import {mainEvent,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,stages,voteParts,ruleText,terminal,countLabel} from "./logic.js?v=7bbddb198684";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const paths={
@@ -65,7 +65,7 @@ export function evidence(v,e){
 }
 export function timeline(v,sources){
  if(!v.events?.length)return "";
- return `<div class="chronicle"><h3>확인된 기록</h3>${v.events.map(e=>`<article>
+ return `<div class="chronicle"><h3>확인된 기록</h3>${v.events.map((e,i)=>`<article tabindex="-1" data-history="${i}">
  <header><b>${stages[e.stage]}</b><span>${eventStamp(e)}</span></header>
  <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources)}</article>`).join("")}</div>`;
 }
@@ -81,7 +81,7 @@ function agendaNote(v,sources){
  </section>`;
 }
 export function detail(v,sources){
- return `<div class="brief">
+ return `<div class="brief">${readout(v,sources)}
  <dl><div><dt>${v.label||"소집 시간"}</dt><dd>12.${v.day} ${v.time}</dd></div>
  <div><dt>캠퍼스 · 장소</dt><dd>${locationOf(v)} · ${esc(v.place)}${v.hybrid?" + 온라인":""}</dd></div>
  <div><dt>개회 기준</dt><dd>${quorum(v)}${v.base?` <small>(${people(v.base)} 중 ${v.ratio}분의 1)</small>`:""}</dd></div>
@@ -106,4 +106,59 @@ export function record(v,edition,sources){
  <button data-action="page" data-id="${v.id}">${icon("page",16)}1면 만들기</button></div>
  ${detail(v,sources)}</div>
  </details>`;
+}
+
+// Restrict the chart to actual measurements in one series. Publication
+// times, screen observations without a timestamp and estimates belong in
+// the written record. Horizontal spacing uses elapsed minutes.
+export function measurements(v){
+ const last=mainEvent(v);
+ if(last?.attendance==null||v.disputed||last.vote||last.noScale)return [];
+ const data=v.events.filter(e=>e.attendance!=null&&!e.observed&&!e.noScale&&!e.report&&
+   !e.approx&&!e.estimated&&e.date.length>2&&(last.basis||"출석")===(e.basis||"출석"));
+ if(data.length<2||data.at(-1)!==last||data[0].date.slice(0,2)!==last.date.slice(0,2))return [];
+ if(data.some((e,n)=>n&&moment(e.date)<=moment(data[n-1].date)))return [];
+ const first=moment(data[0].date),span=moment(last.date)-first;
+ const peak=Math.max(1,...data.map(e=>e.attendance));
+ return data.map(e=>({at:e.date.slice(3),n:e.attendance,
+  x:6+Math.round((moment(e.date)-first)*288/span),y:49-Math.round(e.attendance*43/peak)}));
+}
+function samples(v){
+ const ticks=measurements(v);
+ if(!ticks.length)return "";
+ const first=ticks[0],last=ticks.at(-1);
+ const label=(mainEvent(v).basis||"출석")+" 인원 · "+ticks.map(t=>t.at+" "+people(t.n)).join(", ");
+ const caption=t=>`<span>${t.at} <b>${people(t.n)}</b></span>`;
+ return `<figure class="trend">
+ <svg viewBox="0 0 300 51" role="img" aria-label="${esc(label)}">
+  <path class="scale" d="M6 49H294M6 27H294M6 6H294"/>
+  ${ticks.map(t=>`<path class="post" d="M${t.x} 49V${t.y}"/>`).join("")}
+  <polyline points="${ticks.map(t=>t.x+","+t.y).join(" ")}"/>
+  ${ticks.map(t=>`<circle cx="${t.x}" cy="${t.y}" r="3.2"/>`).join("")}
+ </svg><figcaption>${caption(first)}<span>${ticks.length}개 시점</span>${caption(last)}</figcaption></figure>`;
+}
+export function readout(v,sources){
+ const e=mainEvent(v);
+ if(!e)return "";
+ const ix=v.events.indexOf(e),s=sources[e.refs[0]];
+ const count=e.attendance!=null;
+ let headline;
+ if(e.vote){
+   const parts=voteParts(e.vote).map(p=>`<span>${esc(p.name)} <b>${nm(p.count)}</b></span>`);
+   headline=`<strong>${esc(e.agenda)} · ${stages[e.stage]}</strong>
+    <div class="read-vote"><b>투표 ${people(e.vote.total)}</b>${parts.join("")}</div>`;
+ }else if(count){
+   const context=v.q!=null&&!v.disputed&&!e.noScale?"개회 기준 "+people(v.q):"";
+   const brief=e.noScale||(e.stage!=="waiting"&&e.stage!=="scene")?`<p>${esc(e.body)}</p>`:"";
+   headline=`<div class="tally-line"><strong>${esc(countLabel(e))}</strong>
+    ${context?`<span>${context}</span>`:""}</div>${samples(v)}${brief}`;
+ }else{
+   headline=`<p>${esc(e.body)}</p>`;
+ }
+ return `<section class="readout" aria-label="주요 기록">
+ <div class="readout-head"><b>${stages[e.stage]}</b><time>${eventStamp(e)}</time></div>
+ ${headline}
+ <div class="readout-source">
+ <a target="_blank" href="${esc(s.url)}" rel="noopener noreferrer">${esc(s.by)} ${icon("out",13)}<span class="sr"> 근거 새 창</span></a>
+ <button class="js" data-action="evidence" data-index="${ix}">기록 보기 · ${v.events.length}건 ${icon("down",14)}</button></div></section>`;
 }

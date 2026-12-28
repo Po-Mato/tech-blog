@@ -1,7 +1,7 @@
-import {logSection} from "./newslog.js";
-import {displayName,stamp,sig,stages,nm,quorum,countLabel} from "./logic.js";
-import {icon,esc,sourceList,evidence} from "./design.js";
-import {bandNames,bands,compileTape,snapshot,tapeTitle,eventStamp,latestNotes} from "./history.js";
+import {logSection} from "./newslog.js?v=ac72cccb1591";
+import {displayName,stamp,sig,stages,nm,quorum,countLabel} from "./logic.js?v=7bbddb198684";
+import {icon,esc,sourceList,evidence} from "./design.js?v=cf1df5946dae";
+import {bandNames,bands,compileTape,snapshot,tapeTitle,eventStamp,latestNotes} from "./history.js?v=1dda9cee5557";
 
 // This summary is served in the first HTML. It is usable without JS.
 export function newsroom({edition,rows}){
@@ -14,7 +14,9 @@ export function newsroom({edition,rows}){
  const digest=`28일 공고 ${day.length}건 중 경과 확인 ${done+counts.seen}건 · 가결·부결 ${counts.decided}건`;
  return `<section class="newsroom" id="report" aria-labelledby="reportTitle">
  <div class="lead-rule"><div><span class="ink-label">12월 28일</span><h2 id="reportTitle">대법원장 탄핵소추와 대학가</h2></div>
- <time datetime="${edition.asOf}">${stamp(edition.asOf)} KST 확인</time></div>
+ <span class="edition-box"><time datetime="${edition.asOf}">${stamp(edition.asOf)} KST<span class="sr"> 확인 기준</span></time>
+ <button class="js" id="edition-check" aria-controls="edition-reply">${icon("repeat",14)}새 판 확인</button></span></div>
+ <div class="edition-reply js" id="edition-reply"><span role="status"></span><a hidden></a></div>
  <div class="bulletin">
  <div><p>${digest}</p><p class="bulletin-caption">전날 소집된 한국교통대 의왕의 자정 이후 표결은 별도입니다.</p></div>
  <div class="log-switch js"><button id="show-log" aria-controls="ledger" aria-expanded="false">${icon("list",17)}<span>경과·결과 보기</span>${icon("down",15)}</button>
@@ -151,6 +153,7 @@ export function wireTape(model,{jump,copy,interrupt}){
  if("IntersectionObserver"in window)new IntersectionObserver(([it])=>{if(!it.isIntersecting)prevent();}).observe(reel);
  return {
    stop:prevent,
+   location:()=>reel.hidden?"":"#replay/"+frameKey(frames[pos]),
    hide(){if(!reel.hidden)open(false,pos,false);},
    visit(hash){
     if(!hash.startsWith("replay/"))return false;

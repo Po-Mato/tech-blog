@@ -225,3 +225,54 @@
  #log-tabs{width:100%}
  .log-item .who{font-size:18px}
 }
+
+/* Navigation stays available during long lists without covering the map. */
+@media screen{
+ #board .results,#ledger .log-meta{position:sticky;top:0;z-index:3;background:var(--paper)}
+ #board .results{gap:13px;border-bottom:1px solid var(--rule)}
+ :is(#ledger,#board) .return-filter{margin-left:auto;flex:none}
+ #permalink{margin-left:0;white-space:nowrap}
+ #ledger .log-meta{gap:9px}
+ #ledger .log-meta button{display:inline-flex;align-items:center;gap:5px;min-height:40px}
+ .filters,.log-filters{scroll-margin-top:12px}
+ #board :is(.record,summary,.toolrow,article[data-history],.map-head,.place,.readout),#ledger .log-item{scroll-margin-top:64px}
+ #board .cartography{top:63px}
+ #ledger .log-meta{background:var(--white)}
+ #board .results button{min-height:41px}
+ #permalink{padding:0 4px}
+}
+@media screen and (max-width:530px){
+ #board .results,#ledger .log-meta{gap:8px}
+ #permalink span,#log-export span{display:none}
+ #permalink{min-width:34px}
+ #board .results button,#count{font-size:13px}
+ #board .results{min-height:48px}
+ #board .results button{gap:2px}
+ #ledger .log-meta button{font-size:13px}
+ #log-n{min-width:0}
+}
+@media screen and (max-width:368px){
+ #board .results{gap:5px}
+ #reset svg{display:none}
+ #board .results button,#count{font-size:12px}
+}
+@media screen and (max-height:380px){
+ #board .results,#ledger .log-meta{position:static}
+}
+
+.lead-rule .edition-box{display:inline-flex;align-items:center;gap:10px;flex:none}
+.lead-rule .edition-box time{position:static}
+#edition-check{color:var(--teal);font-size:13px;min-height:37px;gap:4px}
+#edition-check:hover,.edition-reply a:hover{text-decoration:underline}
+#edition-check:disabled svg{opacity:.4}
+.edition-reply{display:none}
+.edition-reply.active{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-top:6px;padding:8px 11px;background:#e5efe9;color:#194e46;border-radius:6px;font-size:14px}
+.edition-reply a{min-height:36px;font-weight:750}
+@media(max-width:680px){
+ .lead-rule .edition-box{position:absolute;right:0;top:-6px;gap:9px}
+ #edition-check{font-size:12px}
+}
+@media(max-width:366px){
+ .lead-rule .edition-box{gap:5px}
+ #edition-check{font-size:11.5px}
+}

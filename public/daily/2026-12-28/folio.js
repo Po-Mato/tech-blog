@@ -1,6 +1,6 @@
-import {displayName,phase,currentStage,quorum,mark,stamp,nm,people,totals,voteParts,countLabel,scheduleFor} from "./logic.js";
-import {eventStamp} from "./history.js";
-import {locationOf,icon,esc} from "./design.js";
+import {mainEvent,displayName,phase,currentStage,quorum,mark,stamp,nm,people,totals,voteParts,countLabel,scheduleFor} from "./logic.js?v=7bbddb198684";
+import {eventStamp} from "./history.js?v=1dda9cee5557";
+import {locationOf,icon,esc} from "./design.js?v=cf1df5946dae";
 
 // Selections contain record identifiers, not prose. Even a hand-edited URL
 // can only rearrange the evidence in this edition. Do not serialize search,
@@ -16,9 +16,8 @@ export function choose(ids,index,value){
  next[index]=value;
  return next.filter(Boolean);
 }
-const leadEvent=v=>v.events.filter(e=>!["follow","note"].includes(e.stage)).at(-1);
 export function panelText(v,{edition,sources}){
- const e=leadEvent(v);
+ const e=mainEvent(v);
  const stage=currentStage(v);
  const ref=e?.refs?.[0]||v.refs[0];
  const result=phase(v,edition.asOf);
@@ -89,8 +88,8 @@ function transcript(cards,model){
  </article>`).join("");
 }
 function defaultPage(model){
- const recent=model.rows.filter(v=>v.day===28&&leadEvent(v))
-    .sort((a,b)=>leadEvent(b).date.localeCompare(leadEvent(a).date));
+ const recent=model.rows.filter(v=>v.day===28&&mainEvent(v))
+    .sort((a,b)=>mainEvent(b).date.localeCompare(mainEvent(a).date));
  return selection(["knut",...recent.map(v=>v.id),"gangneung","mokpo"],model.rows);
 }
 export function startFolio(model,{jump,show,copy,getSaved,getVisible}){
@@ -116,7 +115,7 @@ export function startFolio(model,{jump,show,copy,getSaved,getVisible}){
    markBusy(true);
    try{
      const [{typeset},image]=await Promise.all([
-       import("./printshop.js"),scene(next.cards[0].period),
+       import("./printshop.js?v=fc4ac98e96d7"),scene(next.cards[0].period),
        document.fonts?.load("800 36px Story","총회 시계"),
        document.fonts?.load("500 22px Type","출석 확인"),
        document.fonts?.load("500 24px Mono","00:45")

@@ -1,7 +1,7 @@
 // Loaded only near the reader's desk. All type is laid over a local painted
 // scene. The same canvas is the preview, the downloadable PNG and print page.
-import {clockPose,nm,voteParts} from "./logic.js";
-import {QrCode} from "./qr.js";
+import {clockPose,nm,voteParts} from "./logic.js?v=7bbddb198684";
+import {QrCode} from "./qr.js?v=0e04326549d0";
 
 const paper="#fffaf0",ink="#14273c",muted="#475365",red="#98371f",rule="#a69b89";
 const serif="Story, AppleMyungjo, serif",body="Type, sans-serif",mono="Mono, Type, monospace";

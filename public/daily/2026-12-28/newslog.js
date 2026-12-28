@@ -1,11 +1,10 @@
 // The event log is a projection of confirmed day-28 records only. The
 // midnight ballot and the earlier call that prompted it remain linked apart.
-import {currentStage,displayName,quorum,people,countLabel,stages,terminal,voteParts,nm,stamp,moment,search} from "./logic.js";
-import {eventStamp} from "./history.js";
-import {icon,esc,tag,locationOf} from "./design.js";
+import {mainEvent as primary,currentStage,displayName,quorum,people,countLabel,stages,terminal,voteParts,nm,stamp,moment,search} from "./logic.js?v=7bbddb198684";
+import {eventStamp} from "./history.js?v=1dda9cee5557";
+import {icon,esc,tag,locationOf} from "./design.js?v=cf1df5946dae";
 
 const status={all:"전체",decided:"가결·부결",seen:"진행 확인",other:"그 외 결론"};
-const primary=v=>v.events.filter(e=>e.stage!=="follow"&&e.stage!=="note").at(-1);
 function band(v){
  const stage=currentStage(v);
  if(["passed","rejected"].includes(stage))return "decided";
@@ -42,7 +41,7 @@ export function logCsv(list,{sources,edition}){
 function observations(v){
  const values=v.events.filter(e=>e.attendance!=null);
  if(!values.length)return "";
- const explicit=values.every(e=>e.date.length>2&&!e.report&&!e.observed&&!e.estimated&&!e.approx&&e.date.startsWith("28 "));
+ const explicit=values.every(e=>e.date.length>2&&!e.noScale&&!e.report&&!e.observed&&!e.estimated&&!e.approx&&e.date.startsWith("28 "));
  const sameLabel=new Set(values.map(e=>e.basis||"출석")).size===1;
  const only=values.length===1;
  const ticks=values.map(e=>`<li>
@@ -79,7 +78,7 @@ export function logSection(edition){
   <select id="log-order" aria-label="경과와 결과 정렬"><option value="recent">최근 기록순</option><option value="time">공고 시각순</option><option value="school">학교 이름순</option></select>
   <div role="group" id="log-tabs" aria-label="경과와 결과 필터">${Object.entries(status).map(([k,t])=>`<button data-log="${k}" aria-pressed="${k==="all"}">${t} <b>0</b></button>`).join("")}</div>
   </div>
-  <div class="log-meta"><span id="log-n" role="status"></span><button id="log-export">${icon("download",16)}기록별 근거 CSV</button></div>
+  <div class="log-meta"><span id="log-n" role="status"></span><button class="return-filter" aria-label="검색 · 경과와 결과 필터로 돌아가기" data-find="log-q">${icon("top",15)}검색</button><button id="log-export" aria-label="기록별 근거 CSV 받기">${icon("download",16)}<span>기록별 근거 </span>CSV</button></div>
   <div id="log-list"></div>
   <div id="log-none" hidden><p>조건에 맞는 기록이 없습니다.</p><button id="log-reset" class="outline">전체 경과 보기</button></div>
   <div class="log-explain"><p>가결·부결은 해당 안건의 결과입니다. 다른 결론에는 미개회, 취소·연기, 의견 수렴과 의결 없이 종료한 경우가 포함됩니다. 출석만으로 개회를 판단하지 않습니다.</p>
@@ -130,6 +129,7 @@ export function wireLog(model,{jump,copy,writeCsv,interrupt}){
  $("#log-link").onclick=()=>copy(model.edition.url+route());
  $("#log-export").onclick=()=>writeCsv(logCsv(hits,model),"campus-evidence-20261228");
  return {
+  location:()=>ledger.hidden?"":route(),
   hide(){if(!ledger.hidden)toggle(false,false);},
   visit(hash,params){
    if(hash!=="ledger")return false;

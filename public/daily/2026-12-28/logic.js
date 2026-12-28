@@ -5,9 +5,9 @@ export const stages={
   cancelled:"취소",closed:"종료",follow:"후속 안건",note:"추가 확인",quorum:"정족수 충족"
 };
 export const terminal=["passed","rejected","opinion","adjourned","deferred","cancelled","closed"];
-export function currentStage(v){
-  return (v.events||[]).filter(e=>e.stage!=="note"&&e.stage!=="follow").at(-1)?.stage||"call";
-}
+// A follow-up delegation or a correction is not a result on the main motion.
+export const mainEvent=v=>(v.events||[]).findLast(e=>e.stage!=="note"&&e.stage!=="follow");
+export const currentStage=v=>mainEvent(v)?.stage||"call";
 export const displayName=v=>v.name+(v.campus?" "+v.campus:"");
 export const nm=n=>n==null?"미확인":n.toLocaleString("ko-KR");
 export const people=n=>n==null?"미확인":nm(n)+"명";

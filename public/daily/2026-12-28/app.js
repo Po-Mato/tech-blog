@@ -1,14 +1,15 @@
-import {wireCalendar} from "./calendar.js";
-import {wireLog} from "./newslog.js";
-import {eventStamp} from "./history.js";
-import {model} from "./data.js";
-import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,stamp,decorate,matches} from "./logic.js";
-import {icon,esc,tag,detail,artwork} from "./design.js";
-import {clusters,mapFigure} from "./atlas.js";
-import {startGame} from "./game.js";
-import {wireTape} from "./ribbon.js";
-import {startFolio} from "./folio.js";
-import {startCompare} from "./compare.js";
+import {wireEdition} from "./edition.js?v=e59c05afc3aa";
+import {wireCalendar} from "./calendar.js?v=0cd8bea1d295";
+import {wireLog} from "./newslog.js?v=ac72cccb1591";
+import {eventStamp} from "./history.js?v=1dda9cee5557";
+import {model} from "./data.js?v=03a93d8f6664";
+import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,stamp,decorate,matches} from "./logic.js?v=7bbddb198684";
+import {icon,esc,tag,detail,artwork} from "./design.js?v=cf1df5946dae";
+import {clusters,mapFigure} from "./atlas.js?v=b2cefcbcc9d9";
+import {startGame} from "./game.js?v=d0b6a216e5fa";
+import {wireTape} from "./ribbon.js?v=61559283490e";
+import {startFolio} from "./folio.js?v=f9e154e667c1";
+import {startCompare} from "./compare.js?v=d0dafbbbf26d";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
@@ -221,15 +222,34 @@ async function copy(text){
  catch{window.prompt("링크를 선택해 복사하세요.",text);}
 }
 $("#permalink").onclick=()=>copy(filteredUrl());
+wireEdition(edition,()=>ledger.location()||tape.location()||
+  (location.hash.startsWith("#map")||location.hash.startsWith("#board")?
+   new URL(filteredUrl()).hash:"#report"));
 document.addEventListener("click",e=>{
  const el=e.target.closest("a,button");if(!el)return;
- const {view,action,id}=el.dataset;
+ const {view,action,id,find}=el.dataset;
+ if(find){
+   const field=document.getElementById(find);
+   field.closest(".filters,.log-filters").scrollIntoView({block:"start"});
+   field.focus({preventScroll:true});
+   return;
+ }
  if(view){
   e.preventDefault();changeView(view,el.tagName==="A");return;
  }
  if(!action)return;
  if(action==="reset")reset();
  if(action==="open"){e.preventDefault();show(id);}
+ if(action==="evidence"){
+   const target=el.closest(".brief").querySelector('[data-history="'+el.dataset.index+'"]');
+   if(target){
+     target.focus({preventScroll:true});
+     if(dialog.open){
+      const offset=target.getBoundingClientRect().top-$("#detail .panel-head").getBoundingClientRect().bottom-16;
+      dialog.scrollTop+=offset;
+     }else target.scrollIntoView({block:"start"});
+   }
+ }
  if(action==="calendar"){stop();tape.stop();openCalendar([byId(id)]);}
  if(action==="copy")copy(edition.url+"#school/"+id);
  if(action==="page"){
