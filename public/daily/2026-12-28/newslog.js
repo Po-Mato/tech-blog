@@ -39,12 +39,13 @@ export function logCsv(list,{sources,edition,changes},bySchool=null,cut=-1){
  const head=["학교","캠퍼스","지역","소집일","공고 구분","공고 시각","개회 기준","기록일","기록 시각","시각 유형","확인 내용","인원 구분","인원","추산","안건","투표","찬성","반대","기권","무효","나머지 세부 미확인","설명","기록별 근거","확인 기준 KST"];
  const changesOnly=bySchool&&cut>=0;
  if(changesOnly)head.push("비교 기준판 KST","변경","최초 반영판 KST","최종 반영판 KST");
+ head.push("그 외","표수 대조 중");
  return [head,...list.flatMap(v=>(changesOnly?bySchool.get(v.id):v.events.map(e=>({e}))).map(({e,action,at,first})=>{
    const ballot=e.vote;
    const missing=ballot?voteParts(ballot).find(s=>s.key==="unknown")?.count:undefined;
    return [v.name,v.campus,v.area,"2026-12-"+v.day,v.label||"소집",v.time,quorum(v),"2026-12-"+e.date.slice(0,2),e.date.slice(3),eventTime(e),stageTitle(e),
     e.attendance!=null?(e.basis||"출석"):"",e.attendance,e.estimated?"추산":"",e.agenda,ballot?.total,ballot?.yes,ballot?.no,ballot?.abstain,ballot?.invalid,missing,e.body,
-    e.refs.map(k=>sources[k].url).join(" "),edition.asOf,...(changesOnly?[changes.times[cut],action,first,at]:[])];
+    e.refs.map(k=>sources[k].url).join(" "),edition.asOf,...(changesOnly?[changes.times[cut],action,first,at]:[]),ballot?.other,e.review?"대조 중":""];
  }))];
 }
 function observations(v){

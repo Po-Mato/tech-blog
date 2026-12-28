@@ -23,7 +23,7 @@ export function panelText(v,{edition,sources}){
  const result=phase(v,edition.asOf);
  const vote=e?.vote;
  const detail=e?(vote?["투표 "+people(vote.total),...voteParts(vote).map(p=>p.name+" "+nm(p.count))].join("   "):
-    e.attendance!=null?countLabel(e):e.agenda||""):v.agenda?.items[0]||v.place;
+    e.review?"결과 확인 · 표수 대조 중":e.attendance!=null?countLabel(e):e.agenda||""):v.agenda?.items[0]||v.place;
  const note=e?eventStamp(e):"12."+v.day+" "+v.time+" "+(v.label||"소집 공고");
  const agenda=v.agenda;
  const salutation=vote?e.agenda||"표결":e?.agenda||(!e&&agenda?(agenda.partial||v.consult?"논의 주제":"안건"):"");

@@ -30,7 +30,7 @@ export function prepareSheet(model,sort){
    const latest=mainEvent(v);
    const marks=v.events.filter(e=>e.date.length>2).map(e=>({at:value(e.date),kind:dot(e),label:eventStamp(e)+" "+stageTitle(e)}));
    return {id:v.id,name:displayName(v),area:v.area,time:v.time,call:v.label||"소집",scheduled:value("28 "+v.time),group:groupFor(v),
-    marks,n:v.events.length,status:latest?stageTitle(latest):"공고만",when:latest?timeWord(latest):"—"};
+    marks,n:v.events.length,status:latest?stageTitle(latest):"공고만",when:latest?(latest.review?"표수 대조 중":timeWord(latest)):"—"};
  });
  const key=r=>by==="area"?r.area:by==="stage"?groupLabels[r.group]:r.time;
  rows.sort((a,b)=>{
@@ -70,7 +70,7 @@ export function sheetSection(){
  <div class="sheet-key"><select id="sheet-order" aria-label="기록표 순서">${Object.entries(sheetOrders).map(([id,s])=>`<option value="${id}">${s}</option>`).join("")}</select>
  <div class="sheet-signs">${Object.entries({planned:"공고",seen:"현장",opened:"개회·심의",decided:"가결·부결",other:"그 외 결론",extra:"추가·후속"}).map(([id,s])=>`<span><i class="dot-${id}"></i>${s}</span>`).join("")}</div></div>
  <div id="sheet-grid"></div>
- <p class="sheet-caption">대표 상태는 주 안건 기준입니다. ‘화면’은 화면 확인 시각, ‘보도·게시’는 자료가 나온 시각입니다. 같은 시각의 표시는 겹칠 수 있습니다. 시각이 없는 기록은 점으로 표시하지 않습니다. QR과 링크는 최신 공개판으로 연결됩니다.</p>
+ <p class="sheet-caption">대표 상태는 주 안건 기준입니다. 표수 대조 중인 곳은 해당 학교를 눌러 설명을 확인하세요. ‘화면’은 화면 확인 시각, ‘보도·게시’는 자료가 나온 시각입니다. 같은 시각의 표시는 겹칠 수 있습니다. 시각이 없는 기록은 점으로 표시하지 않습니다. QR과 링크는 최신 공개판으로 연결됩니다.</p>
  <div class="sheet-bottom"><button id="sheet-up">순서·저장 ${icon("top",16)}</button><a href="#report">기록표 접기 ${icon("top",16)}</a></div>
  <canvas aria-hidden="true" id="sheet-canvas" width="1" height="1"></canvas>
  </section>`;
@@ -92,22 +92,19 @@ function grid(data){
  }).join("")}`;
 }
 
-export function wireSheet(model,{jump,copy,download,interrupt}){
+export function wireSheet(model,{jump,copy,interrupt}){
  const $=q=>document.querySelector(q);
  const panel=$("#sheet"),select=$("#sheet-order"),link=$("#sheet-link"),file=$("#sheet-file"),print=$("#sheet-print");
  const canvas=$("#sheet-canvas"),note=$("#sheet-note"),launch=$("#show-sheet");
- let data=null,blob=null;
+ let data=null;
  async function make(next){
-   print.disabled=file.disabled=true;blob=null;note.textContent="";
+   print.disabled=file.disabled=true;note.textContent="";
    try{
      const [{drawSheet}]=await Promise.all([import("./sheet-print.js?v=c0cddadae8c2"),document.fonts?.load("800 48px Story","전국 총회 기록표"),
        document.fonts?.load("600 23px Type","학생총회"),document.fonts?.load("500 21px Mono","18:30")]);
      if(data!==next)return;
      drawSheet(canvas,next);
-     const png=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-     if(!png)throw Error("png");
-     if(data!==next)return;
-     blob=png;file.disabled=print.disabled=false;
+     file.disabled=print.disabled=false;
    }catch{
      if(data===next)note.textContent="이미지 준비에 실패했습니다. 표를 다시 열거나 학교별 기록을 이용해 주세요.";
    }
@@ -122,23 +119,35 @@ export function wireSheet(model,{jump,copy,download,interrupt}){
  }
  function hide(){
    if(panel.hidden)return;
-   data=blob=null;panel.hidden=true;
+   data=null;panel.hidden=true;
+   if(location.hash.startsWith("#sheet"))history.replaceState(null,"","#report");
    launch.setAttribute("aria-expanded","false");
    canvas.width=canvas.height=1;$("#sheet-grid").replaceChildren();
  }
  launch.onclick=e=>{
    if(!panel.hidden){
     e.preventDefault();hide();
-    if(location.hash.startsWith("#sheet"))history.replaceState(null,"","#report");
    }
  };
  select.onchange=()=>{
    open(select.value);history.replaceState(null,"",sheetRoute(data.by));
  };
  link.onclick=()=>{if(data)copy(data.url);};
- file.onclick=()=>{if(blob&&data)download(blob,"20261228-총회기록표-"+data.at.replace(/\D/g,"")+"-"+data.by+".png");};
+ file.onclick=()=>{
+   if(!data||file.disabled)return;
+   // Encode only the selected order while the download gesture is active.
+   const link=document.createElement("a");
+   try{
+     link.href=canvas.toDataURL("image/png");
+     if(!link.href.startsWith("data:image/png;"))throw Error("png");
+     link.download="20261228-총회기록표-"+data.at.replace(/\D/g,"")+"-"+data.by+".png";
+     document.body.append(link);link.click();note.textContent="";
+   }catch{
+     note.textContent="이미지를 저장할 수 없습니다. A4 인쇄를 눌러 PDF로 저장할 수 있습니다.";
+   }finally{link.remove();}
+ };
  const root=document.documentElement;
- print.onclick=()=>{if(blob){root.classList.add("printing-sheet");window.print();}};
+ print.onclick=()=>{if(data&&!print.disabled){root.classList.add("printing-sheet");window.print();}};
  window.addEventListener("afterprint",()=>root.classList.remove("printing-sheet"));
  $("#sheet-up").onclick=()=>{jump("sheet");select.focus({preventScroll:true});};
  return {

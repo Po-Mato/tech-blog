@@ -492,3 +492,5 @@
  .stage-groups>a,.stage-groups>.zero{font-size:12px;letter-spacing:-.07em}
  .stage-marks{gap:1px}
 }
+.motion-review{background:var(--tint);border-left:3px solid var(--brick);padding:13px 16px;font-size:14px}
+.motion-review b{display:block;color:#83331f;font-weight:750;margin-bottom:5px}
