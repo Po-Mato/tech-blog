@@ -1,10 +1,10 @@
-import {mapFrame,regionFor} from "./timeatlas.js?v=8b3d21513629";
-import {motionSection} from "./motions.js?v=f749db58841d";
-import {highlights} from "./changes.js?v=193cf9bf391c";
-import {logSection} from "./newslog.js?v=382adf2c52cd";
-import {groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=0197c6e246d6";
-import {icon,esc,sourceList,evidence} from "./design.js?v=774382799f6a";
-import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=b613d9a30ca7";
+import {mapFrame,regionFor} from "./timeatlas.js?v=98ef72af96ac";
+import {motionSection} from "./motions.js?v=c27668079cb7";
+import {highlights} from "./changes.js?v=1c4dae3569fe";
+import {logSection} from "./newslog.js?v=a76215ae5a77";
+import {groupLabels,displayName,stageTitle,stamp,sig,nm,quorum,countLabel} from "./logic.js?v=e87a209bb2e7";
+import {icon,esc,sourceList,evidence} from "./design.js?v=8de986e3e9e6";
+import {bandNames,bands,compileTape,snapshot,tapeTitle,focusTape,replayChoices,eventStamp,latestNotes} from "./history.js?v=4a911a0e5882";
 
 export function stageLinks(counts){
  const tally={...counts,call:counts.pending+counts.later};
@@ -33,7 +33,7 @@ export function newsroom({edition,rows,sources,changes}){
  <div class="lead-rule"><div><span class="ink-label">12월 28일</span><h2 id="reportTitle">대법원장 탄핵소추와 대학가</h2></div>
  <span class="edition-box"><time datetime="${edition.asOf}">${stamp(edition.asOf)} KST<span class="sr"> 확인 기준</span></time>
  <button class="js" id="edition-check" aria-controls="edition-reply">${icon("repeat",14)}새 판 확인</button></span></div>
- <div class="edition-reply js" id="edition-reply"><span role="status"></span><a hidden></a></div>
+ <div class="edition-reply js" id="edition-reply"><span role="status"></span><div class="edition-options"><a id="edition-open" hidden>새 판 열기 →</a><a id="edition-diff" hidden>달라진 기록만 보기</a></div></div>
  <div class="bulletin">
  <div><p>${digest}</p><p class="bulletin-caption">전날 소집된 한국교통대 의왕의 자정 이후 표결은 별도입니다.</p>${highlights(changes)}</div>
  <div class="log-switch js"><button id="show-log" aria-controls="ledger" aria-expanded="false">${icon("list",17)}<span>경과·결과 보기</span>${icon("down",15)}</button>
@@ -93,7 +93,7 @@ function nameLink(v){
 function itemStory(v,e,sources){
  return `<div class="what"><div>${nameLink(v)}<span>${stageTitle(e)}</span></div>
  <p class="item-date">${eventStamp(e)}${e.agenda?" · "+esc(e.agenda):""}</p>
- <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources)}</div>`;
+ <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources,e)}</div>`;
 }
 function focusStories(frame,model,state){
  const {sources,rows}=model;

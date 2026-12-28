@@ -100,7 +100,7 @@ export function totals(list){
    unheld:day.filter(v=>currentStage(v)==="adjourned").length,
    news:day.filter(v=>currentStage(v)!=="call").length};
 }
-export const voteLabel={yes:"찬성",no:"반대",abstain:"기권",invalid:"무효",other:"그 외",unknown:"세부 미확인"};
+export const voteLabel={yes:"찬성",no:"반대",abstain:"기권",invalid:"무효",abstainInvalid:"기권·무효 합계",other:"그 외",unknown:"세부 미확인"};
 export const countLabel=e=>(e.basis||"출석")+" "+people(e.attendance)+(e.estimated?" 안팎":"");
 export function voteParts(v){
  const rows=Object.entries(voteLabel).filter(([key])=>Number.isSafeInteger(v[key])).map(([key,name])=>({key,name,count:v[key]}));
@@ -137,4 +137,16 @@ export function scheduleFor(at,n){
  };
  const [title,line,copy,cta]=list[at];
  return {title,line,copy:copy.replace("\\n","\n"),cta:cta||nm(n)+"곳 모아 보기",period:at<"06:00"||at>="18:00"?"night":at>="16:00"?"dusk":"day"};
+}
+
+// Time offsets belong to a single event in a verified replay. Reuse the
+// canonical channel everywhere else, including live and DVR-only streams.
+export function eventSource(sources,id,event){
+ const s=sources[id],cue=event?.cue;
+ if(!s?.archive||s.kind!=="stream"||cue?.source!==id||
+    !Number.isSafeInteger(cue.seconds)||cue.seconds<1||
+    !/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(s.url))return s;
+ const t=cue.seconds;
+ const clock=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,"0")).join(":");
+ return {...s,url:s.url+"&t="+t+"s",by:s.by+" · "+clock,title:s.title+" · "+clock+"부터 보기"};
 }

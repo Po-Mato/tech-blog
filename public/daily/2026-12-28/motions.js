@@ -1,8 +1,8 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
-import {decision,displayName,stages,moment,search,stamp,voteParts} from "./logic.js?v=0197c6e246d6";
-import {eventStamp} from "./history.js?v=b613d9a30ca7";
-import {ballots,esc,icon} from "./design.js?v=774382799f6a";
+import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource} from "./logic.js?v=e87a209bb2e7";
+import {eventStamp} from "./history.js?v=4a911a0e5882";
+import {ballots,esc,icon} from "./design.js?v=8de986e3e9e6";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.stage==="follow"?"후속·별도 안건":"주요 안건";
@@ -18,18 +18,18 @@ export function selectMotions(all,{kind="all",query="",day=""}={}){
  })).filter(v=>v.items.length);
 }
 export function motionCsv(groups,model){
- const cols=["학교","캠퍼스","소집일","공고 시각","유형","의결 안건","결과","기록 시점과 구분","투표","찬성","반대","기권","무효","그 외","세부 미확인","근거 설명","해당 안건 원문","확인 기준 KST"];
+ const cols=["학교","캠퍼스","소집일","공고 시각","유형","의결 안건","결과","기록 시점과 구분","투표","찬성","반대","기권","무효","그 외","세부 미확인","근거 설명","해당 안건 원문","확인 기준 KST","기권·무효 합계"];
  return [cols,...groups.flatMap(({row:v,items})=>items.map(e=>{
    const tally=e.vote;
    const rest=tally?voteParts(tally).find(p=>p.key==="unknown")?.count:undefined;
    return [v.name,v.campus,"2026-12-"+v.day,v.time,category(e),e.agenda,stages[decision(e)],eventStamp(e),
      tally?.total,tally?.yes,tally?.no,tally?.abstain,tally?.invalid,tally?.other,rest,e.body,
-     e.refs.map(k=>model.sources[k].url).join(" "),model.edition.asOf];
+     e.refs.map(k=>eventSource(model.sources,k,e).url).join(" "),model.edition.asOf,tally?.abstainInvalid];
  }))];
 }
 function card(v,e,sources){
  const references=e.refs.map(k=>{
-   const s=sources[k];
+   const s=eventSource(sources,k,e);
    return `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(s.by)} ${icon("out",12)}<span class="sr">${esc(s.title)} 새 창</span></a>`;
  }).join("");
  return `<div class="motion-line"><div class="motion-name">
@@ -49,7 +49,7 @@ export function motionSection({rows,sources,edition}){
  return `<details id="results">
  <summary><h3>${icon("check",18)}<b>안건별 의결표</b><span>28일 소집분 ${count(today)}건 · 전날 소집분 ${count(groups)-count(today)}건</span>${icon("down",16)}</h3></summary>
  <div class="motion-desk">
- <p>${stamp(edition.asOf)} KST까지 가결·부결이 확인된 안건만 실었습니다. 같은 총회라도 안건마다 투표 인원이 다를 수 있습니다. 세부 내역이 없는 표는 임의로 분류하지 않습니다.</p>
+ <p>${stamp(edition.asOf)} KST까지 가결·부결이 확인된 안건만 실었습니다. 같은 총회라도 안건마다 투표 인원이 다를 수 있습니다. 학교가 기권과 무효를 합산한 경우 합계만 표시하고 두 칸은 비워 둡니다.</p>
  <div class="motion-fields js"><div class="searchbox"><label for="motion-q" class="sr">의결표에서 학교·캠퍼스·지역 찾기</label>${icon("search",17)}<input id="motion-q" type="search" placeholder="학교·캠퍼스·지역" maxlength="72" autocomplete="off"></div>
  <select id="motion-day" aria-label="의결표의 소집일"><option value="">모든 소집일</option><option value="28">28일 소집</option><option value="27">27일 소집</option></select>
  <select id="motion-kind" aria-label="의결표의 안건 구분">${Object.entries(modes).map(([k,label])=>`<option value="${k}">${label}</option>`).join("")}</select></div>

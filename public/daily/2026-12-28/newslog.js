@@ -1,9 +1,9 @@
 // The event log is a projection of confirmed day-28 records only. The
 // midnight ballot and the earlier call that prompted it remain linked apart.
-import {mainEvent as primary,currentStage,stageTitle,displayName,quorum,people,countLabel,terminal,voteParts,nm,stamp,moment,search} from "./logic.js?v=0197c6e246d6";
-import {cutoff,keyFor,changedItems,editionFilter,revisionView} from "./changes.js?v=193cf9bf391c";
-import {eventStamp} from "./history.js?v=b613d9a30ca7";
-import {icon,esc,tag,locationOf} from "./design.js?v=774382799f6a";
+import {mainEvent as primary,currentStage,stageTitle,displayName,quorum,people,countLabel,terminal,voteParts,nm,stamp,moment,search,eventSource} from "./logic.js?v=e87a209bb2e7";
+import {cutoff,keyFor,changedItems,editionFilter,revisionView} from "./changes.js?v=1c4dae3569fe";
+import {eventStamp} from "./history.js?v=4a911a0e5882";
+import {icon,esc,tag,locationOf} from "./design.js?v=8de986e3e9e6";
 
 const status={all:"전체",decided:"가결·부결",seen:"진행 확인",other:"그 외 결론"};
 function band(v){
@@ -39,13 +39,13 @@ export function logCsv(list,{sources,edition,changes},bySchool=null,cut=-1){
  const head=["학교","캠퍼스","지역","소집일","공고 구분","공고 시각","개회 기준","기록일","기록 시각","시각 유형","확인 내용","인원 구분","인원","추산","안건","투표","찬성","반대","기권","무효","나머지 세부 미확인","설명","기록별 근거","확인 기준 KST"];
  const changesOnly=bySchool&&cut>=0;
  if(changesOnly)head.push("비교 기준판 KST","변경","최초 반영판 KST","최종 반영판 KST");
- head.push("그 외","표수 대조 중");
+ head.push("그 외","표수 대조 중","기권·무효 합계");
  return [head,...list.flatMap(v=>(changesOnly?bySchool.get(v.id):v.events.map(e=>({e}))).map(({e,action,at,first})=>{
    const ballot=e.vote;
    const missing=ballot?voteParts(ballot).find(s=>s.key==="unknown")?.count:undefined;
    return [v.name,v.campus,v.area,"2026-12-"+v.day,v.label||"소집",v.time,quorum(v),"2026-12-"+e.date.slice(0,2),e.date.slice(3),eventTime(e),stageTitle(e),
     e.attendance!=null?(e.basis||"출석"):"",e.attendance,e.estimated?"추산":"",e.agenda,ballot?.total,ballot?.yes,ballot?.no,ballot?.abstain,ballot?.invalid,missing,e.body,
-    e.refs.map(k=>sources[k].url).join(" "),edition.asOf,...(changesOnly?[changes.times[cut],action,first,at]:[]),ballot?.other,e.review?"대조 중":""];
+    e.refs.map(k=>eventSource(sources,k,e).url).join(" "),edition.asOf,...(changesOnly?[changes.times[cut],action,first,at]:[]),ballot?.other,e.review?"대조 중":"",ballot?.abstainInvalid];
  }))];
 }
 function observations(v){
@@ -64,7 +64,7 @@ function observations(v){
 function summary(v,{edition,sources},items){
  const e=primary(v);
  const refs=e.refs.map(k=>{
-   const s=sources[k];
+   const s=eventSource(sources,k,e);
    return `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(s.by)} ${icon("out",13)}<span class="sr">${esc(s.title)} 새 창</span></a>`;
  }).join("");
  const vote=e.vote;

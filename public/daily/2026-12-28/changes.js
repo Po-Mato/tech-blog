@@ -1,7 +1,7 @@
 // Readers can compare published snapshots without storing reading activity.
-import {stageTitle,displayName,sig} from "./logic.js?v=0197c6e246d6";
-import {eventStamp} from "./history.js?v=b613d9a30ca7";
-import {esc,icon,ballots} from "./design.js?v=774382799f6a";
+import {stageTitle,displayName,sig,eventSource} from "./logic.js?v=e87a209bb2e7";
+import {eventStamp} from "./history.js?v=4a911a0e5882";
+import {esc,icon,ballots} from "./design.js?v=8de986e3e9e6";
 export const keyFor=stamp=>stamp.replace(" ","-");
 export const cutoff=(changes,key)=>changes.times.slice(0,-1).findIndex(v=>keyFor(v)===key);
 
@@ -35,7 +35,7 @@ export function revisionView(v,items,sources){
  <time>${eventStamp(e)}</time> <strong>${stageTitle(e)}</strong></div>
  <p>${esc(e.body)}</p>${e.vote?ballots(e.vote):""}
  <div class="log-refs">${e.refs.map(key=>{
-  const s=sources[key];
+  const s=eventSource(sources,key,e);
   return `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(s.by)} ${icon("out",13)}<span class="sr">${esc(s.title)} 새 창</span></a>`;
  }).join("")}<small>${sig(at)} 판 반영</small></div>
  </li>`;

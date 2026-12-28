@@ -1,20 +1,20 @@
-import {wireSheet} from "./sheet.js?v=596b0e6b704c";
-import {wireSwitch} from "./exchange.js?v=a889b7269b70";
-import {wireEdition} from "./edition.js?v=053b2db66756";
-import {wireCalendar} from "./calendar.js?v=dbd244ac4ad6";
-import {wireColleges} from "./college.js?v=e321fdc690e8";
-import {wireMotions} from "./motions.js?v=f749db58841d";
-import {wireLog} from "./newslog.js?v=382adf2c52cd";
-import {eventStamp} from "./history.js?v=b613d9a30ca7";
-import {model} from "./data.js?v=eb99e1f587c6";
-import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=0197c6e246d6";
-import {icon,esc,tag,detail,artwork} from "./design.js?v=774382799f6a";
-import {channels,broadcastList,channelCsv} from "./broadcast.js?v=6f22788d6260";
-import {clusters,mapFigure,regionName} from "./atlas.js?v=c9bfff923095";
-import {startGame} from "./game.js?v=f1829d8ea372";
-import {wireTape} from "./ribbon.js?v=7a480a1d2bb6";
-import {startFolio} from "./folio.js?v=f27987afb931";
-import {startCompare} from "./compare.js?v=ea364655dc63";
+import {wireSheet} from "./sheet.js?v=3e746790edf1";
+import {wireSwitch} from "./exchange.js?v=355faf861e93";
+import {wireEdition} from "./edition.js?v=ef941cc33df9";
+import {wireCalendar} from "./calendar.js?v=21de1a8b1bfb";
+import {wireColleges} from "./college.js?v=e31e24015726";
+import {wireMotions} from "./motions.js?v=c27668079cb7";
+import {wireLog} from "./newslog.js?v=a76215ae5a77";
+import {eventStamp} from "./history.js?v=4a911a0e5882";
+import {model} from "./data.js?v=a8637d2162aa";
+import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=e87a209bb2e7";
+import {icon,esc,tag,detail,artwork} from "./design.js?v=8de986e3e9e6";
+import {channels,broadcastList,channelCsv} from "./broadcast.js?v=75743728f654";
+import {clusters,mapFigure,regionName} from "./atlas.js?v=9d2f5a7701a6";
+import {startGame} from "./game.js?v=46957f7ba1f2";
+import {wireTape} from "./ribbon.js?v=ef30ea353839";
+import {startFolio} from "./folio.js?v=7f3479694f1b";
+import {startCompare} from "./compare.js?v=cf6efff76ce1";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
@@ -322,12 +322,12 @@ $("#print").onclick=()=>{document.documentElement.classList.remove("printing-fol
 const cell=value=>'"'+String(value??"").replaceAll('"','""')+'"';
 $("#csv").onclick=()=>{
  if(mode==="broadcast")return writeCsv(channelCsv(shown,stations,edition),"campus-broadcasts-20261228");
- const cols=["대학","캠퍼스","지역","소집일","공고 시각","시각 구분","장소","개회 기준","확인 단계","최근 출석 등","출석 시점 또는 보도 시점","인원 구분","공고·보도상 안건 요약","주요 안건","투표 수","찬성","반대","기권","무효","비고","확인 기준 KST","원문","그 외","표수 대조 중"];
+ const cols=["대학","캠퍼스","지역","소집일","공고 시각","시각 구분","장소","개회 기준","확인 단계","최근 출석 등","출석 시점 또는 보도 시점","인원 구분","공고·보도상 안건 요약","주요 안건","투표 수","찬성","반대","기권","무효","비고","확인 기준 KST","원문","그 외","표수 대조 중","기권·무효 합계"];
  const lines=[cols,...shown.map(v=>{
    const main=mainEvent(v),vote=main?.vote;
    const count=v.events.filter(e=>e.attendance!=null).at(-1);
    return [v.name,v.campus,v.area,"2026-12-"+v.day,v.time,v.label||"소집",v.place,quorum(v),phase(v,edition.asOf),count?.attendance,count?eventStamp(count):"",count?(count.basis||"출석")+(count.estimated?" 추산":""):"",v.agenda?.items.join(" / "),main?.agenda,vote?.total,vote?.yes,vote?.no,vote?.abstain,vote?.invalid,
-    v.description+" "+v.events.map(e=>e.body).join(" "),edition.asOf,[...new Set(v.refs.concat(v.events.flatMap(e=>e.refs)))].map(k=>sources[k].url).join(" "),vote?.other,main?.review?"대조 중":""];
+    v.description+" "+v.events.map(e=>e.body).join(" "),edition.asOf,[...new Set(v.refs.concat(v.events.flatMap(e=>e.refs)))].map(k=>sources[k].url).join(" "),vote?.other,main?.review?"대조 중":"",vote?.abstainInvalid];
  })];
  writeCsv(lines,"campus-clock-20261228");
 };

@@ -1,4 +1,4 @@
-import {stamp} from "./logic.js?v=0197c6e246d6";
+import {stamp} from "./logic.js?v=e87a209bb2e7";
 
 // Compare publication times. The wall clock never decides an outcome.
 export function editionState(value,asOf) {
@@ -8,20 +8,25 @@ export function editionState(value,asOf) {
  if(!Number.isFinite(t)||day!==at.slice(0,10))throw Error("edition day");
  return {at,state:at===asOf?"same":at>asOf?"new":"stale"};
 }
+// Use the edition in the open tab, even if several releases have elapsed.
+export function compareFragment(asOf){
+ return "#ledger?"+new URLSearchParams({since:asOf.slice(8,16).replace("T","-")});
+}
 export function wireEdition(edition,fragment){
  const button=document.querySelector("#edition-check"),output=document.querySelector("#edition-reply");
- const status=output.querySelector("[role=status]"),open=output.querySelector("a");
- function destination(at){
+ const status=output.querySelector("[role=status]"),open=output.querySelector("#edition-open"),diff=output.querySelector("#edition-diff");
+ function destination(at,hash=fragment()){
    const url=new URL(location.pathname,location.origin);
    url.searchParams.set("v",at.replace(/\D/g,"").slice(0,14));
-   url.hash=fragment();
+   url.hash=hash;
    return String(url);
  }
  button.onclick=async()=>{
   if(button.disabled)return;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
   button.disabled=true;
-  output.classList.add("active");open.hidden=true;open.removeAttribute("href");
+  output.classList.add("active");
+  for(const a of [open,diff]){a.hidden=true;a.onclick=null;a.removeAttribute("href");}
   status.textContent="공개판과 비교 중입니다.";
   try{
    const response=await fetch("./edition.txt?check="+Date.now(),{
@@ -31,7 +36,8 @@ export function wireEdition(edition,fragment){
    const item=editionState(await response.text(),edition.asOf);
    if(item.state==="new"){
     status.textContent=stamp(item.at)+"에 자료가 갱신됐습니다.";
-    open.textContent="새 판 열기 →";
+    diff.href=destination(item.at,compareFragment(edition.asOf));diff.hidden=false;
+    diff.setAttribute("aria-label",stamp(edition.asOf)+" 판 이후 달라진 28일 소집 기록만 보기");
     open.href=destination(item.at);open.hidden=false;
     open.onclick=()=>{open.href=destination(item.at);};
    }else if(item.state==="same"){

@@ -1,5 +1,5 @@
-import {eventStamp} from "./history.js?v=b613d9a30ca7";
-import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel} from "./logic.js?v=0197c6e246d6";
+import {eventStamp} from "./history.js?v=4a911a0e5882";
+import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=e87a209bb2e7";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const paths={
@@ -47,9 +47,9 @@ export const tag=(v,date)=>{
  const tone=terminal.includes(value)?"end":value!=="call"?"open":phase(v,date)==="결과 미확인"?"none":"call";
  return `<span class="tag ${tone}">${phase(v,date)}</span>`;
 };
-export function sourceList(ids,sources){
+export function sourceList(ids,sources,e){
  return `<ul class="refs">${[...new Set(ids)].map(id=>{
-   const s=sources[id];
+   const s=eventSource(sources,id,e);
    return `<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}"><strong>${esc(s.by)}</strong> <span>${esc(s.title)}${s.date?" · "+sig(s.date)+(s.kind==="stream"?" 화면 확인":""):""}</span> ${icon("out",14)}<span class="sr"> (새 창)</span></a></li>`;
  }).join("")}</ul>`;
 }
@@ -68,7 +68,7 @@ export function timeline(v,sources){
  if(!v.events?.length)return "";
  return `<div class="chronicle"><h3>확인된 기록</h3>${v.events.map((e,i)=>`<article tabindex="-1" data-history="${i}">
  <header><b>${stageTitle(e)}</b><span>${eventStamp(e)}</span></header>
- <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources)}</article>`).join("")}</div>`;
+ <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources,e)}</article>`).join("")}</div>`;
 }
 function agendaNote(v,sources){
  const a=v.agenda;if(!a)return "";
@@ -146,7 +146,7 @@ function samples(v){
 export function readout(v,sources){
  const e=mainEvent(v);
  if(!e)return "";
- const ix=v.events.indexOf(e),s=sources[e.refs[0]];
+ const ix=v.events.indexOf(e),s=eventSource(sources,e.refs[0],e);
  const count=e.attendance!=null;
  let headline;
  if(e.vote){
