@@ -1,3 +1,4 @@
+import {wireSheet} from "./sheet.js?v=b457fc7820d2";
 import {wireSwitch} from "./exchange.js?v=9fee1de255fc";
 import {wireEdition} from "./edition.js?v=225bddafe610";
 import {wireCalendar} from "./calendar.js?v=c2e757501b2f";
@@ -5,13 +6,13 @@ import {wireColleges} from "./college.js?v=377d3143a3b4";
 import {wireMotions} from "./motions.js?v=e5314fc8f1f9";
 import {wireLog} from "./newslog.js?v=f26a282554de";
 import {eventStamp} from "./history.js?v=1ee94eb96807";
-import {model} from "./data.js?v=e0df4fc56943";
+import {model} from "./data.js?v=cbb6b79afee7";
 import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=ceab06f14ba5";
 import {icon,esc,tag,detail,artwork} from "./design.js?v=755730e2cea5";
 import {channels,broadcastList,channelCsv} from "./broadcast.js?v=e1cea8d41a34";
 import {clusters,mapFigure,regionName} from "./atlas.js?v=114e3523bb5f";
 import {startGame} from "./game.js?v=a4a36349d5c7";
-import {wireTape} from "./ribbon.js?v=ceb7b38715e7";
+import {wireTape} from "./ribbon.js?v=a5566e7de681";
 import {startFolio} from "./folio.js?v=923d5a8a2517";
 import {startCompare} from "./compare.js?v=7476cee050bc";
 
@@ -37,9 +38,10 @@ const compare=startCompare(rows,jump);
 const openColleges=wireColleges(model,jump);
 const restart=startGame($("#game"),model,storage);
 const folio=startFolio(model,{jump,show,copy,getSaved:()=>[...saved],getVisible:()=>shown.map(v=>v.id)});
-const tape=wireTape(model,{jump,copy,interrupt:()=>{stop();ledger.hide();motions.hide();}});
-const ledger=wireLog(model,{jump,copy,writeCsv,interrupt:()=>{stop();tape.hide();motions.hide();}});
-const motions=wireMotions(model,{jump,copy,writeCsv,interrupt:()=>{stop();tape.hide();ledger.hide();}});
+const sheet=wireSheet(model,{jump,copy,download,interrupt:()=>{stop();tape.hide();ledger.hide();motions.hide();}});
+const tape=wireTape(model,{jump,copy,interrupt:()=>{stop();sheet.hide();ledger.hide();motions.hide();}});
+const ledger=wireLog(model,{jump,copy,writeCsv,interrupt:()=>{stop();sheet.hide();tape.hide();motions.hide();}});
+const motions=wireMotions(model,{jump,copy,writeCsv,interrupt:()=>{stop();sheet.hide();tape.hide();ledger.hide();}});
 const exchange=wireSwitch(model,{storage,jump,copy,notify:message=>notify(message),interrupt(){stop();tape.stop();}});
 function toast(message){
  clearTimeout(notice);
@@ -238,7 +240,7 @@ async function copy(text){
  catch{window.prompt("링크를 선택해 복사하세요.",text);}
 }
 $("#permalink").onclick=()=>copy(filteredUrl());
-wireEdition(edition,()=>ledger.location()||tape.location()||motions.location()||
+wireEdition(edition,()=>sheet.location()||ledger.location()||tape.location()||motions.location()||
   (mode==="broadcast"||location.hash.startsWith("#map")||location.hash.startsWith("#board")?
    new URL(filteredUrl()).hash:"#report"));
 document.addEventListener("click",e=>{
@@ -324,7 +326,7 @@ function syncLocation(initial=false){
  if(dialog.open)dismiss();
  const restore=!initial&&panelParent===location.hash;
  panelParent=null;
- if(restore||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash,new URLSearchParams(query))||ledger.visit(hash,new URLSearchParams(query))||motions.visit(hash,new URLSearchParams(query)))return;
+ if(restore||sheet.visit(hash,new URLSearchParams(query))||exchange.visit(hash)||folio.visit(hash)||tape.visit(hash,new URLSearchParams(query))||ledger.visit(hash,new URLSearchParams(query))||motions.visit(hash,new URLSearchParams(query)))return;
  if(hash==="colleges"){openColleges();return;}
  if(hash==="board"||hash==="map"||hash==="broadcast"){
   const params=new URLSearchParams(query);

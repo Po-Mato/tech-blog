@@ -46,6 +46,7 @@ export function newsroom({edition,rows,sources,changes}){
  <strong>${esc(displayName(v))} ${icon("arrow",14)}</strong>
  <span>${stageTitle(e)}${e.vote?" · 투표 "+nm(e.vote.total)+"명":e.attendance!=null?" · "+esc(countLabel(e)):e.agenda?" · "+esc(e.agenda):""}</span></a>`).join("")}
  </div>
+ <a class="js" id="show-sheet" aria-controls="sheet" aria-expanded="false" href="#sheet">${icon("page",19)}<b>전국 총회 기록표</b><span>41건을 한 장에 · PNG / A4</span>${icon("next",16)}</a>
  ${motionSection({edition,rows,sources})}
  ${logSection(edition,changes)}
  <div class="reel js" id="reel" hidden>

@@ -1,0 +1,99 @@
+#show-sheet{display:flex;justify-content:flex-start;gap:9px;font-size:16px;margin-top:17px;padding:10px 13px;min-height:49px;border-left:3px solid var(--teal);background:#e8eee8;color:var(--teal)}
+#show-sheet svg:last-child{margin-left:auto}
+#show-sheet[aria-expanded=true] svg:last-child{transform:rotate(90deg)}
+#show-sheet span{font-size:14px;font-weight:550}
+#show-sheet:hover b{text-decoration:underline;text-underline-offset:3px}
+#show-sheet+#results{margin-top:12px}
+#sheet{padding:23px 0 15px;border-bottom:1px solid var(--ink)}
+.sheet-top,.sheet-tools,.sheet-key,.sheet-signs,.sheet-signs>span,.sheet-bottom{display:flex;align-items:center;gap:10px}
+.sheet-top,.sheet-key,.sheet-bottom{justify-content:space-between}
+.sheet-top h2{font-size:30px;margin-top:8px}
+.sheet-tools button,.sheet-bottom a,.sheet-bottom button{padding:9px 13px;font-size:14px;border:1px solid var(--rule);border-radius:5px;min-height:44px}
+.sheet-tools #sheet-file{background:var(--teal);color:white}
+.sheet-tools button:enabled:hover,.sheet-bottom a:hover,.sheet-bottom button:hover{border-color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+.sheet-caption,#sheet-note{font-size:14px;margin-top:14px;color:var(--muted)}
+#sheet-time{color:var(--ink);font-weight:650}
+#sheet-note:empty{display:none}
+.sheet-key,.sheet-bottom{margin-top:16px;gap:16px}
+.sheet-key select{height:44px;font-size:15px;font-weight:650;color:var(--teal);width:144px}
+.sheet-signs{flex-wrap:wrap;gap:8px 20px;font-size:14px}
+.sheet-signs span{gap:7px}
+.sheet-signs i,.sheet-track i{display:inline-block;background:var(--c);width:9px;height:9px;flex:none}
+.sheet-signs .dot-planned,.sheet-track .dot-planned{--c:var(--accent);width:2px;height:19px}
+.dot-seen{--c:#995500;border-radius:50%}
+:is(.sheet-track,.sheet-signs) i.dot-opened{width:11px;height:11px;border:2px solid #175b9a;background:transparent;transform:rotate(45deg)}
+.dot-decided{--c:#0c5846}
+:is(.sheet-track,.sheet-signs) i.dot-other{--c:#654276;height:5px}
+:is(.sheet-track,.sheet-signs) i.dot-extra{--c:var(--muted);height:2px}
+.sheet-track i.dot-extra{margin-top:8px}
+#sheet-grid{margin-top:15px;border-bottom:2px solid var(--ink);font-variant-numeric:tabular-nums}
+.sheet-row{width:100%;display:grid;grid-template-columns:80px 151px 40px minmax(120px,1fr) 102px 119px;gap:9px;text-align:left;font-size:15px;padding:0 12px;min-height:44px;align-items:center;border-top:1px solid var(--rule)}
+.sheet-row:nth-child(odd){background:var(--soft)}
+.sheet-row.sheet-break{border-top:1px solid #7a7d7e}
+#sheet-grid .sheet-head{position:sticky;top:0;background:var(--ink);color:white;min-height:41px;z-index:2;font-size:14px;border-top:none}
+.sheet-school{font-weight:750}
+.sheet-when{font:500 14px var(--mono);color:var(--accent)}
+.sheet-when small{font:650 12px Type,sans-serif}
+.sheet-area,.sheet-stamp{font-size:14px;color:#495968}
+.sheet-state{display:inline-flex;align-items:center;justify-content:center;text-align:center;justify-self:start;padding:3px 9px;line-height:1.26;font-size:13px;font-weight:700;border-radius:3px}
+.sheet-track,.sheet-hours{position:relative;margin-inline:14px 21px;display:flex;align-items:center;height:100%;pointer-events:none}
+.sheet-track i,.sheet-hours i{position:absolute;translate:-50% 0}
+.sheet-hours i{font:500 12px var(--mono);white-space:nowrap}
+.sheet-track i.sheet-line{height:100%;width:1px;background:var(--rule)}
+#sheet-grid button{scroll-margin-top:52px}
+#sheet-grid button:hover,#sheet-grid button:focus-visible{background:#dfede9}
+#sheet-grid button:hover .sheet-school,#sheet-grid button:focus-visible .sheet-school{text-decoration:underline;text-underline-offset:4px}
+#sheet-canvas{display:none}
+@media(max-width:1030px){
+ .sheet-row{grid-template-columns:65px 125px 32px minmax(110px,1fr) 88px 108px;gap:7px;font-size:14px;padding-inline:9px}
+ .sheet-state,.sheet-stamp,.sheet-area{font-size:13px}
+ .sheet-track,.sheet-hours{margin-inline:11px 15px}
+ .sheet-signs{gap:6px 12px}
+ .sheet-when small{display:block}
+}
+@media(max-width:880px){
+ .sheet-key,.sheet-top{gap:11px;align-items:flex-start;flex-direction:column}
+ .sheet-row{grid-template-columns:60px 1fr 77px 107px;gap:2px 8px;padding:6px 8px 4px}
+ .sheet-row>:nth-child(3){display:none}
+ .sheet-state{font-size:12px;padding-inline:6px}
+ .sheet-track,.sheet-hours{grid-row:2;grid-column:1/-1;height:25px;margin-inline:12px}
+ .sheet-tools{justify-content:flex-start}
+ #sheet-grid .sheet-head{font-size:13px}
+ #sheet-grid button{scroll-margin-top:66px}
+}
+@media(max-width:600px){
+ #show-sheet{font-size:14px;gap:6px;padding:9px}
+ #show-sheet span{font-size:12px}
+ .sheet-top h2{font-size:25px}
+ .sheet-tools{gap:5px;width:100%}
+ .sheet-tools button{flex:1;padding-inline:3px;gap:4px;font-size:13px}
+ .sheet-signs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;font-size:13px}
+ .sheet-signs>span{padding-left:4px}
+ .sheet-signs .dot-planned{margin-inline:4px}
+ .sheet-caption,.sheet-bottom>a,.sheet-bottom>button{font-size:13px}
+ .sheet-row{grid-template-columns:44px 1fr 68px;gap:2px 6px;padding:7px 5px 3px}
+ .sheet-row>*:nth-child(5){justify-self:end;grid-row:1;grid-column:3}
+ .sheet-row>*:nth-child(6){grid-column:2/-1;grid-row:2;text-align:right;font-size:12px}
+ .sheet-when{font-size:13px;grid-row:1/3;align-self:start;padding-top:3px}
+ .sheet-row .sheet-area{display:block;grid-row:2;grid-column:2;font-size:12px;justify-self:start}
+ .sheet-track,.sheet-hours{grid-row:3;grid-column:1/-1}
+ .sheet-head>:nth-child(6){display:none}
+ .sheet-head .sheet-hours{grid-row:2}
+ .sheet-hours i{font-size:11px}
+ .sheet-state{padding-inline:4px}
+}
+@media(max-width:365px){
+ #show-sheet span{display:none}
+ .sheet-tools button{font-size:12px}
+ .sheet-tools svg{display:none}
+ .sheet-row{padding-inline:4px;gap:1px 3px;grid-template-columns:39px 1fr 63px}
+ .sheet-school{font-size:13px}
+ .sheet-signs{font-size:12px}
+}
+@media print{
+ #sheet,#show-sheet{display:none!important}
+ html.printing-sheet body :is(header,.skip,footer,dialog,#toast),html.printing-sheet main>:not(.wrap),
+ html.printing-sheet main>.wrap>:not(#sheet),html.printing-sheet #sheet>:not(#sheet-canvas){display:none!important}
+ html.printing-sheet :is(body,main,.wrap,#sheet){display:block!important;position:static!important;margin:0!important;padding:0!important;border:none;max-width:none;width:100%;background:white}
+ html.printing-sheet #sheet-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:97vh;margin:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
