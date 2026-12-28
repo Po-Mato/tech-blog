@@ -2,6 +2,7 @@ import {clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,stage
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const paths={
+  page:"M3 4h18v16H3Zm4 4h10M7 12h4v4H7Zm8 0h2m-2 4h2",
   back:"M20 12H4m7 7-7-7 7-7",arrow:"M4 12h16m-7-7 7 7-7 7",
   out:"M6 18 18 6M6 6h12v12",close:"M6 18 18 6M6 6l12 12",down:"m6 9 6 6 6-6",
   next:"m9 6 6 6-6 6",prev:"m15 6-6 6 6 6",top:"M12 21V3M5 10l7-7 7 7",
@@ -98,7 +99,8 @@ export function record(v,edition,sources){
  <span class="threshold">${quorum(v)}</span>${tag(v,edition.asOf)}<span class="chevron">${icon("down",18)}</span>
  </summary>
  <div class="inside"><div class="toolrow js"><button data-action="open" data-id="${v.id}">${icon("out",16)}기록 열기</button><button data-action="save" data-id="${v.id}">${icon("bookmark",15)}저장</button>
- <button data-action="compare" data-id="${v.id}">${icon("compare",16)}비교</button><button data-action="copy" data-id="${v.id}">${icon("link",16)}링크</button></div>
+ <button data-action="compare" data-id="${v.id}">${icon("compare",16)}비교</button><button data-action="copy" data-id="${v.id}">${icon("link",16)}링크</button>
+ <button data-action="page" data-id="${v.id}">${icon("page",16)}1면 만들기</button></div>
  ${detail(v,sources)}</div>
  </details>`;
 }

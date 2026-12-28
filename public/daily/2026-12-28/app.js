@@ -4,6 +4,7 @@ import {icon,esc,tag,detail,artwork} from "./design.js";
 import {clusters,mapFigure} from "./atlas.js";
 import {startGame} from "./game.js";
 import {wireTape} from "./ribbon.js";
+import {startFolio} from "./folio.js";
 import {startCompare} from "./compare.js";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
@@ -25,6 +26,7 @@ const saved=new Set(Array.isArray(store)?store.filter(byId):[]);
 let saveOnly=false,mode="time",group="",shown=rows,scene=0,auto=0,notice=0;
 const compare=startCompare(rows,jump);
 const restart=startGame($("#game"),model,storage);
+const folio=startFolio(model,{jump,show,copy,getSaved:()=>[...saved],getVisible:()=>shown.map(v=>v.id)});
 const tape=wireTape(model,{jump,copy,interrupt:stop});
 function toast(message){
  clearTimeout(notice);
@@ -166,18 +168,21 @@ $("#map").onclick=e=>{
  if(group&&matchMedia("(max-width: 860px)").matches)jump("records");
  else $("#map").querySelector('[data-group="'+btn.dataset.group+'"]')?.focus({preventScroll:true});
 };
+// Returning from a panel should restore the user's actual filter and scroll
+// position, even when the address still contains an older shared selection.
+let panelParent=null;
 function show(id,push=true){
  const v=byId(id);if(!v)return;
  stop();
  if(push&&location.hash!=="#school/"+id){
    if(dialog.open)history.replaceState(history.state,"","#school/"+id);
-   else history.pushState({panel:true},"","#school/"+id);
+   else {panelParent=location.hash;history.pushState({panel:true},"","#school/"+id);}
  }
  const index=rows.indexOf(v);
  $("#panel").innerHTML=`<div class="panel-head"><div><small>${mark(v)}${v.day===27?"께 · 표결":" · "+(v.label||"소집 공고")} ${tag(v,edition.asOf)}</small>
  <h2 id="detailTitle">${esc(displayName(v))}</h2></div><button id="close" aria-label="닫기">${icon("close",24)}</button></div>
  <div class="panel-actions toolrow"><button data-action="save" data-id="${id}">저장</button><button data-action="compare" data-id="${id}">${icon("compare",16)}비교</button>
- <button data-action="copy" data-id="${id}">${icon("link",15)}링크 복사</button></div>
+ <button data-action="copy" data-id="${id}">${icon("link",15)}링크 복사</button><button data-action="page" data-id="${id}">${icon("page",15)}1면 만들기</button></div>
  ${detail(v,sources)}
  <p class="fine">${stamp(edition.asOf)} 한국 시각 기준 · 공고 시각과 실제 개회 시각은 다를 수 있습니다.</p>
  <div class="panel-nav"><button data-action="open" data-id="${rows[(index+rows.length-1)%rows.length].id}">${icon("prev",14)} 이전</button><span class="mono">${index+1} / ${rows.length}</span>
@@ -222,8 +227,13 @@ document.addEventListener("click",e=>{
  if(action==="reset")reset();
  if(action==="open"){e.preventDefault();show(id);}
  if(action==="copy")copy(edition.url+"#school/"+id);
+ if(action==="page"){
+  stop();tape.stop();
+  if(dialog.open){panelParent=null;dismiss();history.replaceState(null,"","#paper/"+id);}
+  folio.collect((id||"").split(","));
+ }
  if(action==="compare"){
-  if(dialog.open){dismiss();history.replaceState(null,"","#compare");}
+  if(dialog.open){panelParent=null;dismiss();history.replaceState(null,"","#compare");}
   compare(id);
  }
  if(action==="save"){
@@ -238,7 +248,7 @@ $("#forget").onclick=()=>{
  ["saved","desk3"].forEach(k=>storage.remove(k));
  saved.clear();saveOnly=false;refresh();restart();notify("이 작품의 저장 기록을 지웠습니다.");
 };
-$("#print").onclick=()=>window.print();
+$("#print").onclick=()=>{document.documentElement.classList.remove("printing-folio");window.print();};
 const cell=value=>'"'+String(value??"").replaceAll('"','""')+'"';
 $("#csv").onclick=()=>{
  const cols=["대학","캠퍼스","지역","소집일","공고 시각","시각 구분","장소","개회 기준","확인 단계","최근 출석 등","출석 시점 또는 보도 시점","인원 구분","공고·보도상 안건 요약","투표 수","찬성","반대","기권","무효","비고","확인 기준 KST","원문"];
@@ -253,11 +263,12 @@ $("#csv").onclick=()=>{
  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 };
 function syncLocation(initial=false){
- const [hash,query=""]=location.hash.slice(1).split("?");
+ const [hash,query=""]=location.hash.slice(1).split("?",2);
  if(hash.startsWith("school/")&&byId(hash.slice(7))){show(hash.slice(7),false);return;}
  if(dialog.open)dismiss();
- if(tape.visit(hash))return;
- if(!initial)return;
+ const restore=!initial&&panelParent===location.hash;
+ panelParent=null;
+ if(restore||folio.visit(hash)||tape.visit(hash))return;
  if(hash==="board"||hash==="map"){
   const params=new URLSearchParams(query);
   reset(false);
@@ -269,7 +280,9 @@ function syncLocation(initial=false){
   mode=hash==="map"?"map":"time";group=params.get("place")||"";
   refresh();requestAnimationFrame(()=>jump("board"));
  }else if(hash.startsWith("row-")&&records.has(hash.slice(4))){
-  records.get(hash.slice(4)).open=true;requestAnimationFrame(()=>jump(hash));
+  const record=records.get(hash.slice(4));
+  if(record.hidden)reset();
+  record.open=true;requestAnimationFrame(()=>jump(hash));
  }
 }
 window.addEventListener("hashchange",()=>syncLocation(false));

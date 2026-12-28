@@ -106,7 +106,8 @@ export function startGame(el,{rows,sources},storage){
    if(done){
     const wrong=ids.filter((id,j)=>answers[j]!==0);
     el.innerHTML=header+`<div class="finale"><div class="label">편집 마감</div><h3 tabindex="-1">${wrong.length?wrong.length+"건 다시 읽기":"모든 문장을 바로잡았습니다"}</h3><p>총 ${ids.length}문제 중 ${score}문제를 맞혔습니다.</p>
-    <div class="toolrow">${wrong.length?'<button data-game="retry">틀린 문장만 다시 풀기</button>':""}<button data-game="new">새 여섯 문제 ${icon("repeat",15)}</button><button data-game="all">전체 ${puzzles.length}문제</button></div>
+    <div class="toolrow">${wrong.length?'<button data-game="retry">틀린 문장만 다시 풀기</button>':""}<button data-game="new">새 여섯 문제 ${icon("repeat",15)}</button><button data-game="all">전체 ${puzzles.length}문제</button>
+     <button data-action="page" data-id="${[...new Set(ids.map(j=>puzzles[j][0]))].slice(0,3).join(",")}">${icon("page",16)}교열한 학교로 1면 만들기</button></div>
     <ul>${ids.map((id,j)=>`<li>${answers[j]===0?icon("check"):icon("pencil")}<span>${esc(puzzles[id][4])}</span><button data-action="open" data-id="${puzzles[id][0]}">근거 ${icon("out",13)}</button></li>`).join("")}</ul></div>`;
    }else{
     const p=puzzles[ids[i]];

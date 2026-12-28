@@ -1,0 +1,111 @@
+/* A working proof and its compositing tools. */
+.folio-deck{margin:0 0 26px;color:var(--muted);font-size:17px;line-height:1.7}
+.folio-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);grid-template-rows:auto 1fr;gap:0 clamp(28px,5vw,90px);align-items:start}
+.folio-setup,.folio-output,.studio,.folio-field select{min-width:0}
+.folio-setup{padding-top:8px}
+.folio-grid p{font-size:15px;line-height:1.7}
+.folio-tools,.folio-field,.folio-head,.folio-field label,.folio-actions{display:flex;align-items:center}
+.folio-tools,.folio-head{justify-content:space-between}
+.folio-tools{gap:18px;border-block:2px solid var(--ink);border-bottom-width:1px;padding:9px 0;font-size:15px}
+.folio-tools button{min-height:40px}
+.folio-tools button:last-child{color:var(--muted);margin-left:auto}
+.folio-field{gap:14px;min-height:77px;border-bottom:1px solid var(--rule)}
+.folio-field label{gap:11px;font-weight:700;width:95px}
+.folio-field label span{font:500 14px var(--mono);color:var(--accent)}
+.folio-field select{flex:1;font-size:17px;width:100%;cursor:pointer;background-color:var(--white);font-weight:680}
+.folio-field button{height:40px;width:40px;color:var(--accent);border:1px solid #cfc5b2;border-radius:50%;flex:none}
+.folio-field :disabled{opacity:.48}
+#folio-message{color:var(--teal);font-size:14px;min-height:26px;margin-top:12px;font-weight:650}
+.folio-reader{border-bottom:1px solid var(--rule);margin:2px 0 26px}
+.folio-reader>summary{display:flex;justify-content:space-between;align-items:center;font-weight:680;padding:13px 0;font-size:15px}
+.folio-reader[open]>summary svg{transform:rotate(180deg)}
+.folio-reader article{padding:18px 0;border-top:1px dotted #b5ac9d}
+.folio-reader h3 button{justify-content:start;text-align:left}
+.folio-reader p{margin-top:7px}
+.folio-by{display:grid;gap:4px;margin-top:6px}
+.folio-by a{justify-content:start;text-decoration:underline;text-underline-offset:3px;color:var(--teal);font-size:14px;min-height:31px}
+.folio-by a svg{flex:none}
+.studio{grid-area:1 / 2 / 3 / 3;position:sticky;top:18px;background-color:#e1ddd1;background-image:repeating-linear-gradient(135deg,#faf8f14a 0 1px,transparent 1px 6px);padding:clamp(18px,2.3vw,38px);border:1px solid #cfc9bb;border-radius:9px}
+#folio-zoom{position:relative;display:block;width:100%;background:#fffaf0;box-shadow:0 2px 5px #211a0c19,2px 9px 17px #53421e28;cursor:zoom-in;transition:transform .2s}
+#folio-zoom span{display:flex;align-items:center;gap:6px;position:absolute;right:0;bottom:100%;transform:translate(0,13px);background:var(--deep);color:#fffdf5;padding:7px 12px;font-size:13px;border-radius:18px;box-shadow:0 2px 8px #211a0c1f}
+#folio-canvas{width:100%;height:auto;display:block}
+#folio-canvas[aria-busy=true]{visibility:hidden}
+.folio-actions{gap:9px}
+.folio-actions button{border:1px solid var(--ink);padding:12px 17px;border-radius:6px;flex:auto;min-height:49px;line-height:1.3}
+#folio-file{color:white;background:var(--ink)}
+.folio-output p{font-size:14px;margin-top:14px;color:var(--muted)}
+#folio-view{width:min(92vw,808px);max-height:93dvh;border-radius:8px}
+.folio-head{height:52px;padding:0 12px 0 20px;position:sticky;top:0;left:0;background:var(--ink);color:white;z-index:2}
+#folio-close{width:40px;height:40px}
+#folio-image{display:block;width:100%;height:auto;cursor:zoom-in}
+#folio-image.paging{width:1100px;max-width:none;cursor:zoom-out}
+@media(hover:hover){
+ .folio-tools button:hover,.folio-reader summary:hover,.folio-reader h3 button:hover{color:var(--accent)}
+ .folio-field button:enabled:hover,.folio-actions button:enabled:hover{background:var(--soft)}
+ #folio-file:enabled:hover{background:var(--teal)}
+ #folio-zoom:enabled:hover{transform:translateY(-2px)}
+}
+@media(max-width:1080px){
+ .mast nav{gap:21px}
+ .folio-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:30px}
+ .folio-field{gap:10px;min-height:68px}
+ .folio-field label{font-size:15px;gap:8px;width:87px}
+ .folio-field select{font-size:15px}
+ .folio-actions button{padding-inline:11px;font-size:15px}
+ .folio-tools{gap:14px;font-size:14px}
+}
+@media(max-width:900px){
+ .mast nav{gap:16px}
+ .folio-actions{gap:6px}
+ .folio-actions button{padding-inline:7px;font-size:14px;min-height:45px}
+ .folio-field{gap:8px}
+ .folio-field label{width:63px;justify-content:start;font-size:14px}
+ .folio-field label span{display:none}
+ .folio-field button{width:35px;height:35px}
+ .folio-tools{gap:10px;font-size:13px}
+ .folio-field select{padding-left:9px}
+}
+@media(max-width:780px){
+ .folio-grid{display:flex;flex-direction:column;align-items:stretch}
+ .studio{position:relative;top:auto;max-width:480px;width:100%;margin:0 auto 20px;order:2}
+ .folio-setup{order:1}
+ .folio-output{order:3}
+ .folio-reader{margin:0 0 15px}
+ .folio-field{min-height:61px}
+ .folio-deck{font-size:15px;margin-bottom:12px}
+ .folio-tools{padding:4px 0}
+ .folio-reader>summary{font-size:14px;padding:10px 0}
+ #folio-message{margin-top:10px;min-height:22px}
+ .folio-field select{font-size:16px}
+ .folio-actions button{padding-inline:10px;font-size:15px}
+}
+@media(max-width:740px){
+ .mast nav{gap:8px}
+ .mast nav .more{display:none}
+}
+@media(max-width:420px){
+ .mast nav{gap:4px;font-size:13px}
+ .folio-tools{gap:6px}
+ .folio-tools button{gap:4px}
+ .folio-field label{width:58px}
+ .folio-field select{font-size:15px}
+ .folio-actions button{gap:4px;padding:10px 6px;font-size:14px}
+ .folio-output p{font-size:13px}
+ #folio-view{width:98vw}
+}
+@media(max-width:364px){
+ .mast nav{font-size:12.5px}
+ .folio-tools button:last-child svg,.folio-actions button:last-child svg{display:none}
+ .folio-field select{padding-right:24px;background-position:right 6px center;font-size:14px}
+ .folio-field button{width:32px;height:32px}
+ .folio-field{gap:5px}
+ .folio-actions button{font-size:13px}
+ .panel-actions button{padding-inline:6px}
+}
+@media print{
+ #paper{display:none!important}
+ html.printing-folio body :is(header,.skip,footer,dialog,#toast),html.printing-folio main>:not(.wrap),html.printing-folio main>.wrap>:not(#paper),
+ html.printing-folio #paper>:not(.folio-grid),html.printing-folio .folio-grid>:not(.studio),html.printing-folio #folio-zoom span{display:none!important}
+ html.printing-folio :is(body,main,.wrap,#paper,.folio-grid,.studio,#folio-zoom){display:block!important;position:static!important;transform:none!important;margin:0!important;padding:0!important;box-shadow:none;border:none;max-width:none;width:100%;border-radius:0;background:white}
+ html.printing-folio #folio-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:97vh;margin:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
