@@ -1,21 +1,21 @@
-import {wireFinder} from "./finder.js?v=8aee43218a84";
-import {wireSheet} from "./sheet.js?v=5b0e2dcba765";
-import {wireSwitch} from "./exchange.js?v=df344b8ea7ee";
-import {wireEdition} from "./edition.js?v=92e33b113bd3";
-import {wireCalendar} from "./calendar.js?v=ad6e202d918c";
-import {wireColleges} from "./college.js?v=ad3a3ee176ae";
-import {wireMotions} from "./motions.js?v=54d0b01cfdfd";
-import {wireLog} from "./newslog.js?v=589f97ead9ed";
-import {eventStamp} from "./history.js?v=421b5fb9b88e";
-import {model} from "./data.js?v=3b9cd87c57ff";
-import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches} from "./logic.js?v=27a329448594";
-import {icon,esc,tag,detail,artwork} from "./design.js?v=4a5cd6fda4ad";
-import {channels,broadcastList,channelCsv} from "./broadcast.js?v=6e14dbe1c9ab";
-import {clusters,mapFigure,regionName} from "./atlas.js?v=d3fd256f79be";
-import {startGame} from "./game.js?v=00d62365d9d6";
-import {wireTape,wireHeadlines} from "./ribbon.js?v=fecf017c9c7c";
-import {startFolio} from "./folio.js?v=a3efe2ce3cdf";
-import {startCompare} from "./compare.js?v=48a7e8c4457b";
+import {wireFinder} from "./finder.js?v=f560f325875c";
+import {wireSheet} from "./sheet.js?v=16c09cad9410";
+import {wireSwitch} from "./exchange.js?v=d05a8509c837";
+import {wireEdition} from "./edition.js?v=afdcc4562b15";
+import {wireCalendar} from "./calendar.js?v=9681de809462";
+import {wireColleges} from "./college.js?v=62608e7bf4fe";
+import {wireMotions} from "./motions.js?v=c54f86aae7df";
+import {wireLog} from "./newslog.js?v=59cca7d97459";
+import {eventStamp} from "./history.js?v=bfa900c8b778";
+import {model} from "./data.js?v=daec469d7221";
+import {mark,timeSpots,scheduleFor,frontPage,clockPose,displayName,quorum,phase,mainEvent,stamp,decorate,matches,csvSource} from "./logic.js?v=6dd08bc76478";
+import {icon,esc,tag,detail,artwork} from "./design.js?v=588b8aa9ad3e";
+import {channels,broadcastList,channelCsv} from "./broadcast.js?v=a8c477733bf5";
+import {clusters,mapFigure,regionName} from "./atlas.js?v=07a53e229028";
+import {startGame} from "./game.js?v=e729a0d35326";
+import {wireTape,wireHeadlines} from "./ribbon.js?v=cffdfd3d7216";
+import {startFolio} from "./folio.js?v=a40b3169b0a7";
+import {startCompare} from "./compare.js?v=bed250b94bb4";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const {sources,edition}=model;
@@ -340,7 +340,7 @@ $("#csv").onclick=()=>{
    const main=mainEvent(v),vote=main?.vote;
    const count=v.events.filter(e=>e.attendance!=null).at(-1);
    return [v.name,v.campus,v.area,"2026-12-"+v.day,v.time,v.label||"소집",v.place,quorum(v),phase(v,edition.asOf),count?.attendance,count?eventStamp(count):"",count?(count.basis||"출석")+(count.estimated?" 추산":""):"",v.agenda?.items.join(" / "),main?.agenda,vote?.total,vote?.yes,vote?.no,vote?.abstain,vote?.invalid,
-    v.description+" "+v.events.map(e=>e.body).join(" "),edition.asOf,[...new Set(v.refs.concat(v.events.flatMap(e=>e.refs)))].map(k=>sources[k].url).join(" "),vote?.other,main?.review?"대조 중":"",vote?.abstainInvalid];
+    v.description+" "+v.events.map(e=>e.body).join(" "),edition.asOf,[...new Set(v.refs.concat(v.events.flatMap(e=>e.refs)))].map(k=>csvSource(sources[k])).join(" "),vote?.other,main?.review?"대조 중":"",vote?.abstainInvalid];
  })];
  writeCsv(lines,"campus-clock-20261228");
 };

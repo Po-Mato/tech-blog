@@ -1,8 +1,8 @@
 // Keep references to school broadcasters and on-site press separate from
 // verified meeting events. No embedding, client clock or playback detection.
-import {esc,icon,tag,locationOf} from "./design.js?v=4a5cd6fda4ad";
-import {displayName,phase,sig,mainEvent,countLabel,eventSource,stageTitle} from "./logic.js?v=27a329448594";
-import {eventStamp} from "./history.js?v=421b5fb9b88e";
+import {esc,icon,tag,locationOf} from "./design.js?v=588b8aa9ad3e";
+import {displayName,phase,sig,mainEvent,countLabel,eventSource,stageTitle} from "./logic.js?v=6dd08bc76478";
+import {eventStamp} from "./history.js?v=bfa900c8b778";
 
 export function feeds(row,sources){
  const from=[...row.refs,...row.events.flatMap(e=>e.refs)];
@@ -17,7 +17,7 @@ export function feeds(row,sources){
    // The same screen may be cited both by an observation and by a later result.
    cues.get(id).set(seconds,{seconds,label:label||stageTitle(e),url:link.url,clock:link.clock});
  }
- return [...new Set(from)].filter(id=>sources[id].kind==="stream").map(id=>{
+ return [...new Set(from)].filter(id=>sources[id].kind==="stream"&&!sources[id].privateAt).map(id=>{
    const rowCues=cues.get(id);
    return rowCues?{...sources[id],cues:[...rowCues.values()].sort((a,b)=>a.seconds-b.seconds)}:sources[id];
  }).sort((a,b)=>b.date.localeCompare(a.date)||Number(!!a.archive)-Number(!!b.archive));
@@ -49,7 +49,7 @@ export function broadcastList(rows,index,edition){
  const size=rows.reduce((n,v)=>n+index.get(v.id).length,0);
  return `<div class="channel-note">
  <b>${icon("radio",20)} ${rows.length}곳 · 영상 ${size}개</b>
- <p>확인 시각과 영상 재생 시간을 구분했습니다. 재생 시각을 누르면 해당 장면에서 시작합니다. 방송 종료 뒤 비공개로 바뀔 수 있습니다.</p></div>
+ <p>확인 시각과 영상 재생 시간을 구분했습니다. 재생 시각을 누르면 해당 장면에서 시작합니다. 비공개 전환을 확인한 영상은 학교 상세에 출처와 확인 시각만 남깁니다.</p></div>
  <div class="channel-grid">${rows.map(v=>item(v,index.get(v.id),edition)).join("")}</div>`;
 }
 export function channelCsv(rows,index,edition){

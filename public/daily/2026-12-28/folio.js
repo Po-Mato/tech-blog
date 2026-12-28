@@ -1,6 +1,6 @@
-import {mainEvent,displayName,phase,currentStage,quorum,mark,stamp,nm,people,totals,voteParts,countLabel,scheduleFor} from "./logic.js?v=27a329448594";
-import {eventStamp} from "./history.js?v=421b5fb9b88e";
-import {locationOf,icon,esc} from "./design.js?v=4a5cd6fda4ad";
+import {mainEvent,displayName,phase,currentStage,quorum,mark,stamp,nm,people,totals,voteParts,countLabel,scheduleFor} from "./logic.js?v=6dd08bc76478";
+import {eventStamp} from "./history.js?v=bfa900c8b778";
+import {locationOf,icon,esc,privateSource} from "./design.js?v=588b8aa9ad3e";
 
 // Selections contain record identifiers, not prose. Even a hand-edited URL
 // can only rearrange the evidence in this edition. Do not serialize search,
@@ -83,6 +83,7 @@ function transcript(cards,model){
   <p>${esc(card.body)}</p>
   <div class="folio-by">${card.sources.map(k=>{
     const s=model.sources[k];
+    if(s.privateAt)return privateSource(s);
     return `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.by)} · ${esc(s.title)} ${icon("out",13)}<span class="sr">새 창</span></a>`;
   }).join("")}</div>
  </article>`).join("");
@@ -115,7 +116,7 @@ export function startFolio(model,{jump,show,copy,getSaved,getVisible}){
    markBusy(true);
    try{
      const [{typeset},image]=await Promise.all([
-       import("./printshop.js?v=e25d9b920d75"),scene(next.cards[0].period),
+       import("./printshop.js?v=4d3b28ab092e"),scene(next.cards[0].period),
        document.fonts?.load("800 36px Story","총회 시계"),
        document.fonts?.load("500 22px Type","출석 확인"),
        document.fonts?.load("500 24px Mono","00:45")

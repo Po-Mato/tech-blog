@@ -1,9 +1,9 @@
 // The event log is a projection of confirmed day-28 records only. The
 // midnight ballot and the earlier call that prompted it remain linked apart.
-import {mainEvent as primary,currentStage,stageTitle,displayName,quorum,people,countLabel,terminal,voteParts,nm,stamp,moment,search,eventSource} from "./logic.js?v=27a329448594";
-import {cutoff,keyFor,changedItems,editionFilter,revisionView} from "./changes.js?v=aca797a3c3be";
-import {eventStamp} from "./history.js?v=421b5fb9b88e";
-import {icon,esc,tag,locationOf,narrative} from "./design.js?v=4a5cd6fda4ad";
+import {mainEvent as primary,currentStage,stageTitle,displayName,quorum,people,countLabel,terminal,voteParts,nm,stamp,moment,search,eventSource,csvSource} from "./logic.js?v=6dd08bc76478";
+import {cutoff,keyFor,changedItems,editionFilter,revisionView} from "./changes.js?v=5a1751374bf1";
+import {eventStamp} from "./history.js?v=bfa900c8b778";
+import {icon,esc,tag,locationOf,narrative,privateSource} from "./design.js?v=588b8aa9ad3e";
 
 const status={all:"전체",decided:"가결·부결",seen:"진행 확인",other:"그 외 결론"};
 function band(v){
@@ -45,7 +45,7 @@ export function logCsv(list,{sources,edition,changes},bySchool=null,cut=-1){
    const missing=ballot?voteParts(ballot).find(s=>s.key==="unknown")?.count:undefined;
    return [v.name,v.campus,v.area,"2026-12-"+v.day,v.label||"소집",v.time,quorum(v),"2026-12-"+e.date.slice(0,2),e.date.slice(3),eventTime(e),stageTitle(e),
     e.attendance!=null?(e.basis||"출석"):"",e.attendance,e.estimated?"추산":"",e.agenda,ballot?.total,ballot?.yes,ballot?.no,ballot?.abstain,ballot?.invalid,missing,e.body,
-    e.refs.map(k=>eventSource(sources,k,e).url).join(" "),edition.asOf,...(changesOnly?[changes.times[cut],action,first,at]:[]),ballot?.other,e.review?"대조 중":"",ballot?.abstainInvalid];
+    e.refs.map(k=>csvSource(eventSource(sources,k,e))).join(" "),edition.asOf,...(changesOnly?[changes.times[cut],action,first,at]:[]),ballot?.other,e.review?"대조 중":"",ballot?.abstainInvalid];
  }))];
 }
 function observations(v){
@@ -65,6 +65,7 @@ function summary(v,{edition,sources},items){
  const e=primary(v);
  const refs=e.refs.map(k=>{
    const s=eventSource(sources,k,e);
+   if(s.privateAt)return privateSource(s);
    return `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(s.by)} ${icon("out",13)}<span class="sr">${esc(s.title)} 새 창</span></a>`;
  }).join("");
  const vote=e.vote;

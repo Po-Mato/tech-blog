@@ -1,9 +1,9 @@
 // Printable text and source links for a frozen selection. No query or school
 // is sent to a QR service. Long search strings fall back to the full table.
 import {QrCode} from "./qr.js?v=0e04326549d0";
-import {decision,displayName,eventSource,nm,stages,stamp,voteParts} from "./logic.js?v=27a329448594";
-import {eventStamp} from "./history.js?v=421b5fb9b88e";
-import {esc} from "./design.js?v=4a5cd6fda4ad";
+import {decision,displayName,eventSource,nm,stages,stamp,voteParts} from "./logic.js?v=6dd08bc76478";
+import {eventStamp} from "./history.js?v=bfa900c8b778";
+import {esc,privateSource} from "./design.js?v=588b8aa9ad3e";
 
 export function groupPages(groups,limit=7){
  if(!Number.isSafeInteger(limit)||limit<1)throw RangeError("invalid page limit");
@@ -48,6 +48,7 @@ function motionLine({row,e},sources){
  const isFollow=e.stage==="follow";
  const refs=e.refs.map(key=>{
    const s=eventSource(sources,key,e);
+   if(s.privateAt)return privateSource(s);
    return `<a href="${esc(s.url)}">${esc(s.by)}</a>`;
  });
  return `<article class="ballot-slip">

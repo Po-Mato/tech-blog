@@ -1,7 +1,7 @@
 // Public KHU International notice, slides 2–6. The denominator for a
 // ballot excludes associate members. This only illustrates opening rules.
-import {nm,people} from "./logic.js?v=27a329448594";
-import {esc,icon} from "./design.js?v=4a5cd6fda4ad";
+import {nm,people} from "./logic.js?v=6dd08bc76478";
+import {esc,icon} from "./design.js?v=588b8aa9ad3e";
 
 export function review(v,values){
  const {items,min,other}=v.colleges;

@@ -153,11 +153,16 @@ export function scheduleFor(at,n){
  return {title,line,copy:copy.replace("\\n","\n"),cta:cta||nm(n)+"곳 모아 보기",period:at<"06:00"||at>="18:00"?"night":at>="16:00"?"dusk":"day"};
 }
 
+// Keep the source in the record even after a broadcaster limits access.
+export function csvSource(s){
+ return s.privateAt?s.by+" ("+sig(s.privateAt)+" 비공개 확인)":s.url;
+}
+
 // Time offsets belong to a single event in a verified replay. Reuse the
 // canonical channel everywhere else, including live and DVR-only streams.
 export function eventSource(sources,id,event){
  const s=sources[id],cue=event?.cue;
- if(!s?.archive||s.kind!=="stream"||cue?.source!==id||
+ if(!s?.archive||s.privateAt||s.kind!=="stream"||cue?.source!==id||
     !Number.isSafeInteger(cue.seconds)||cue.seconds<1||
     !/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(s.url))return s;
  const t=cue.seconds;

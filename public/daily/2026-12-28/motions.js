@@ -1,8 +1,8 @@
 // Count calls and motions independently. A second resolution can have
 // different voters, a different outcome or no breakdown at all.
-import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource} from "./logic.js?v=27a329448594";
-import {eventStamp} from "./history.js?v=421b5fb9b88e";
-import {ballots,esc,icon,narrative} from "./design.js?v=4a5cd6fda4ad";
+import {decision,displayName,stages,moment,search,stamp,voteParts,eventSource,csvSource} from "./logic.js?v=6dd08bc76478";
+import {eventStamp} from "./history.js?v=bfa900c8b778";
+import {ballots,esc,icon,narrative,privateSource} from "./design.js?v=588b8aa9ad3e";
 
 const modes={all:"모든 안건",main:"주요 안건",extra:"후속·별도 안건",counts:"표수 확인"};
 const category=e=>e.stage==="follow"?"후속·별도 안건":"주요 안건";
@@ -24,12 +24,13 @@ export function motionCsv(groups,model){
    const rest=tally?voteParts(tally).find(p=>p.key==="unknown")?.count:undefined;
    return [v.name,v.campus,"2026-12-"+v.day,v.time,category(e),e.agenda,stages[decision(e)],eventStamp(e),
      tally?.total,tally?.yes,tally?.no,tally?.abstain,tally?.invalid,tally?.other,rest,e.body,
-     e.refs.map(k=>eventSource(model.sources,k,e).url).join(" "),model.edition.asOf,tally?.abstainInvalid];
+     e.refs.map(k=>csvSource(eventSource(model.sources,k,e))).join(" "),model.edition.asOf,tally?.abstainInvalid];
  }))];
 }
 function card(v,e,sources){
  const references=e.refs.map(k=>{
    const s=eventSource(sources,k,e);
+   if(s.privateAt)return privateSource(s);
    return `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(s.by)} ${icon("out",12)}<span class="sr">${esc(s.title)} 새 창</span></a>`;
  }).join("");
  const title=e.explain||(e.vote?"집계 근거":"의결 근거");
@@ -75,7 +76,7 @@ export function wireMotions(model,{copy,writeCsv,jump,interrupt,toast}){
    if(!panel.open||printer||loading)return;
    loading=true;
    try{
-     const mod=await import("./motion-print.js?v=5d2ac7c0e0d9");
+     const mod=await import("./motion-print.js?v=07e633d33ed3");
      printer=mod.printMotions;
    }catch{
      // Keep CSV, links and the interactive list working offline.

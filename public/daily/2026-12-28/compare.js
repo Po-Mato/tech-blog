@@ -1,5 +1,5 @@
-import {displayName,people,calc,quorum,ruleText,nm} from "./logic.js?v=27a329448594";
-import {esc,icon} from "./design.js?v=4a5cd6fda4ad";
+import {displayName,people,calc,quorum,ruleText,nm} from "./logic.js?v=6dd08bc76478";
+import {esc,icon,privateSource} from "./design.js?v=588b8aa9ad3e";
 
 export function startCompare(list,jump){
  const $=sel=>document.querySelector(sel);
@@ -125,6 +125,7 @@ export function standardPanel({rows,sources}){
    const name=esc(displayName(v));
    const row=([n,from,detail,key])=>{
      const source=sources[key];
+     if(source.privateAt)return `<li><strong>${people(n)}</strong><div>${privateSource(source)}<span>${esc(detail)}</span></div></li>`;
      return `<li><strong>${people(n)}</strong><div><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer" title="${esc(source.title)}">${esc(from)} ${icon("out",14)}<span class="sr"> ${name} ${people(n)}의 근거 · 새 창</span></a>
      <span>${esc(detail)}</span></div></li>`;
    };

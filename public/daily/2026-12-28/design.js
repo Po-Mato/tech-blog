@@ -1,5 +1,5 @@
-import {eventStamp} from "./history.js?v=421b5fb9b88e";
-import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=27a329448594";
+import {eventStamp} from "./history.js?v=bfa900c8b778";
+import {mainEvent,stageTitle,moment,clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,voteParts,ruleText,terminal,countLabel,eventSource} from "./logic.js?v=6dd08bc76478";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 // Korean line breaking can wrap just after the thousands separator on iOS.
@@ -50,9 +50,11 @@ export const tag=(v,date)=>{
  const tone=terminal.includes(value)?"end":value!=="call"?"open":phase(v,date)==="결과 미확인"?"none":"call";
  return `<span class="tag ${tone}">${phase(v,date)}</span>`;
 };
+export const privateSource=s=>`<span class="private-source">${esc(s.by)} · ${sig(s.date)} 화면 확인 · ${sig(s.privateAt)} 비공개 확인</span>`;
 export function sourceList(ids,sources,e){
  return `<ul class="refs">${[...new Set(ids)].map(id=>{
    const s=eventSource(sources,id,e);
+   if(s.privateAt)return `<li>${privateSource(s)}</li>`;
    return `<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}"><strong>${esc(s.by)}</strong> <span>${esc(s.title)}${s.date?" · "+sig(s.date)+(s.kind==="stream"?" 화면 확인":""):""}</span> ${icon("out",14)}<span class="sr"> (새 창)</span></a></li>`;
  }).join("")}</ul>`;
 }
@@ -81,7 +83,7 @@ function agendaNote(v,sources){
   <h3>${a.partial?"확인된 논의 주제":"공고·보도에 실린 안건"}</h3>
   <${list}>${a.items.map(s=>`<li>${esc(s)}</li>`).join("")}</${list}>
   ${a.report?`<p>${esc(a.report)}</p>`:""}
-  <a href="${esc(ref.url)}" target="_blank" rel="noreferrer noopener">${esc(ref.by)} · 안건 근거 ${icon("out",14)}<span class="sr">새 창</span></a>
+  ${ref.privateAt?privateSource(ref):`<a href="${esc(ref.url)}" target="_blank" rel="noreferrer noopener">${esc(ref.by)} · 안건 근거 ${icon("out",14)}<span class="sr">새 창</span></a>`}
  </section>`;
 }
 export function detail(v,sources){
@@ -168,6 +170,6 @@ export function readout(v,sources){
  <div class="readout-head"><b>${stageTitle(e)}</b><time>${eventStamp(e)}</time></div>
  ${headline}
  <div class="readout-source">
- <a target="_blank" href="${esc(s.url)}" rel="noopener noreferrer">${esc(s.by)} ${icon("out",13)}<span class="sr"> 근거 새 창</span></a>
+ ${s.privateAt?privateSource(s):`<a target="_blank" href="${esc(s.url)}" rel="noopener noreferrer">${esc(s.by)} ${icon("out",13)}<span class="sr"> 근거 새 창</span></a>`}
  <button class="js" data-action="evidence" data-index="${ix}">기록 보기 · ${v.events.length}건 ${icon("down",14)}</button></div></section>`;
 }

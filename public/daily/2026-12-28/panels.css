@@ -345,3 +345,5 @@ body:has(#calendar-file[open]){overflow:hidden}
  .finder-sum{grid-column:1/-1;padding:4px 0}
  .finder-foot{padding-block:2px}
 }
+.private-source{display:block;font:550 13px/1.55 Type,sans-serif;color:var(--muted);padding:7px 0}
+@media print{.private-source{font-size:8pt;padding:0;color:#26282d}}
