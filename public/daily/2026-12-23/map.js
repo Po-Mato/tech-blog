@@ -1,4 +1,4 @@
-import {stageIndex, inArea} from "./find.js?v=atlas8";
+import {stageIndex, inArea} from "./find.js?v=atlas10";
 
 const $ = selector => document.querySelector(selector);
 const all = (s, parent=document) => [...parent.querySelectorAll(s)];
@@ -36,6 +36,7 @@ function marker(p,r){
   const kind=p.link.dataset.view;
   const dot=svgItem("g",{class:"school-dot","data-view":kind,transform:`translate(${p.x} ${p.y})`});
   const sides={
+    unheld:[[-r*1.2,-r*.55],[r*1.2,-r*.55],[r*1.2,r*.55],[-r*1.2,r*.55]],
     opened:[[-r,-r],[r,-r],[r,r],[-r,r]],
     statement:[[-r,-r],[r,-r],[r,r],[-r,r]],
     signature:[[0,-1.28*r],[1.28*r,0],[0,1.28*r],[-1.28*r,0]],

@@ -1,5 +1,5 @@
-import {matches, stageIndex, inArea, pastLabel, campusQuery, normalize} from "./find.js?v=atlas8";
-import {connectMap} from "./map.js?v=atlas8";
+import {matches, stageIndex, inArea, pastLabel, campusQuery, normalize} from "./find.js?v=atlas10";
+import {connectMap} from "./map.js?v=atlas10";
 
 const $ = selector => document.querySelector(selector);
 const q = $("#q");
@@ -25,7 +25,7 @@ function updateDates() {
 }
 function refresh() {
   let visible = 0;
-  const progress={result:0,opened:0,process:0,meeting:0};
+  const progress={unheld:0,result:0,opened:0,process:0,meeting:0};
   const counts = new Map(filterButtons.map(btn=>[btn.dataset.filter,0]));
   for (const school of schools) {
     const {el,lines,records,entries,sites}=school;
