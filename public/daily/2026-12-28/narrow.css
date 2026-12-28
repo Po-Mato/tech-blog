@@ -248,3 +248,13 @@
  .chevron,.columns span:last-child{display:none}
  .uni b,.uni small,.threshold,.record-at .mono{font-size:10.5pt}
 }
+
+.phone-tie{display:none}
+@media(max-width:445px){
+  .paper{aspect-ratio:535/824}
+  .paper img{object-fit:contain}
+  .paper>svg{overflow:visible}
+  .phone-tie{display:inline}
+  .desktop-tie{display:none}
+  .place{min-height:28px}
+}

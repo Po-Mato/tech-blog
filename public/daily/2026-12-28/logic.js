@@ -57,6 +57,9 @@ export function matches(v,{q="",slot="",area="",type=""}={}){
  if(type==="day"&&v.day!==28)return false;
  if(type==="known"&&v.q==null)return false;
  if(type==="joint"&&!v.hybrid)return false;
+ if(type==="agendas"&&!v.agenda)return false;
+ if(type==="delegation"&&!v.agenda?.to)return false;
+ if(type==="extras"&&!v.agenda?.other)return false;
  if(type==="end"&&!terminal.includes(currentStage(v)))return false;
  if(type==="votes"&&!v.events?.some(e=>e.vote))return false;
  if(type==="open"&&!["waiting","opened","recess","quorum"].includes(currentStage(v)))return false;
@@ -74,6 +77,7 @@ export function totals(list){
    news:day.filter(v=>currentStage(v)!=="call").length};
 }
 export const voteLabel={yes:"찬성",no:"반대",abstain:"기권",invalid:"무효",other:"그 외",unknown:"세부 미확인"};
+export const countLabel=e=>(e.basis||"출석")+" "+people(e.attendance)+(e.estimated?" 안팎":"");
 export function voteParts(v){
  const rows=Object.entries(voteLabel).filter(([key])=>Number.isSafeInteger(v[key])).map(([key,name])=>({key,name,count:v[key]}));
  const rest=v.total-rows.reduce((n,r)=>n+r.count,0);

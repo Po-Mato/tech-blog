@@ -51,6 +51,13 @@ export function inArea(areas, area) {
 }
 export function stageIndex(records, selected, area="") {
   const relevant = r=>inArea(r.areas,area);
+  if (selected==="on-28") {
+    const call=records.findIndex(r=>relevant(r) && r.kind==="meeting" && r.date.startsWith("28 "));
+    if(call<0)return -1;
+    // Keep only active status reports from the matching Dec 28 campus.
+    const latest=records.findIndex(r=>relevant(r) && r.forMeeting==="28" && !r.supplement);
+    return latest<0?call:latest;
+  }
   if (selected.startsWith("on-")) {
     return records.findIndex(r=>relevant(r) && r.kind==="meeting" && r.date.startsWith(selected.slice(3)+" "));
   }

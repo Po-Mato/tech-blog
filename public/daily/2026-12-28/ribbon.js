@@ -1,0 +1,159 @@
+import {displayName,stamp,sig,stages,nm,quorum,countLabel} from "./logic.js";
+import {icon,esc,sourceList,evidence} from "./design.js";
+import {bandNames,bands,compileTape,snapshot,tapeTitle,eventStamp,latestNotes} from "./history.js";
+
+// This summary is served in the first HTML. It is usable without JS.
+export function newsroom({edition,rows}){
+ const frames=compileTape(rows,edition.asOf);
+ const {day,counts}=snapshot(rows,frames.at(-1));
+ const lines=latestNotes(rows);
+ const latest=lines.filter(({e})=>e.date.length>2&&!["note","follow"].includes(e.stage))
+   .filter(({row},i,all)=>all.findIndex(t=>t.row.id===row.id)===i).slice(0,4);
+ const done=counts.decided+counts.other;
+ const digest=done?`28일 공고 ${day.length}건 중 ${done}건의 결론을 확인했습니다.`:
+    `28일 공고 ${day.length}건과 자정을 넘긴 의왕 표결을 따로 봅니다.`;
+ return `<section class="newsroom" id="report" aria-labelledby="reportTitle">
+ <div class="lead-rule"><div><span class="ink-label">12월 28일</span><h2 id="reportTitle">대법원장 탄핵소추와 대학가</h2></div>
+ <time datetime="${edition.asOf}">${stamp(edition.asOf)} KST 확인</time></div>
+ <div class="bulletin">
+ <div><p>${digest}</p><p class="bulletin-caption">소집 공고와 실제 개회, 안건별 표결을 구분했습니다.</p></div>
+ <button id="show-tape" class="js" aria-controls="reel" aria-expanded="false">${icon("repeat",17)}<span>시간순으로 다시 보기</span>${icon("down",15)}</button>
+ </div>
+ <div class="latest" aria-label="최근 확인 기록" role="group">
+ ${latest.map(({row:v,e})=>`<a href="#row-${v.id}" data-action="open" data-id="${v.id}">
+ <span class="press-stamp">${eventStamp(e)}</span>
+ <strong>${esc(displayName(v))} ${icon("arrow",14)}</strong>
+ <span>${stages[e.stage]}${e.vote?" · 투표 "+nm(e.vote.total)+"명":e.attendance!=null?" · "+esc(countLabel(e)):e.agenda?" · "+esc(e.agenda):""}</span></a>`).join("")}
+ </div>
+ <div class="reel js" id="reel" hidden>
+ <div class="deck-head"><h3>그날의 기록</h3><button id="reel-link">${icon("link",16)}장면 링크</button></div>
+ <p class="reel-note">발생 시각을 알면 그때로, 모르면 보도·게시 시각으로 돌려놓았습니다. 뒤에 확인한 사실이 앞에 나올 수 있습니다.</p>
+ <div class="tape-controls">
+ <button id="run-tape" aria-pressed="false">${icon("play",16)}재생</button>
+ <button id="step-back" aria-label="이전 기록">${icon("prev",20)}</button>
+ <div class="track"><input id="shuttle" type="range" min="0" max="${frames.length-1}" step="1" value="${frames.length-1}" aria-label="시간순 기록 위치"></div>
+ <button id="step-on" aria-label="다음 기록">${icon("next",20)}</button>
+ <button id="to-end">최신</button>
+ </div>
+ <div class="jump-line"><label for="choose-frame">기록 선택</label>
+ <select id="choose-frame">${frames.map((f,n)=>`<option value="${n}">${sig(f.date)} · ${esc(tapeTitle(f,rows))}</option>`).join("")}</select></div>
+ <div class="film"><div class="feature-story">
+ <div id="reel-now" role="status" aria-atomic="true"></div><div id="scene-cards"></div></div>
+ <section class="proof-sheet" aria-label="선택 시각까지의 학교별 확인 단계">
+ <div class="plate-head"><b>28일 공고 ${day.length}건</b><span>전날 소집한 의왕은 제외</span></div>
+ <div class="ink-bands" aria-hidden="true"></div>
+ <div class="tape-count"></div>
+ <p class="tile-caption">칸을 누르면 해당 학교의 모든 기록이 열립니다.</p>
+ <div class="stamps"></div>
+ </section></div>
+ <details class="read-key"><summary>시간과 분류를 읽는 법 ${icon("down",15)}</summary>
+ <p>공고 시각은 소집 또는 입장 안내입니다. 진행 확인은 출석 확인·성원·개회·정회 등 마지막으로 확인된 단계이고, 회의가 지금도 계속된다는 뜻은 아닙니다.</p>
+ <p>가결·부결은 학교별 해당 안건의 의결입니다. 그 외 결론에는 미개회, 연기, 취소, 의견 수렴과 의결 없이 종료한 경우를 포함합니다. 결론이 확인되지 않으면 무산으로 세지 않습니다.</p>
+ <p>시각을 알 수 없는 기록은 마지막 확인 판에만 넣습니다. ‘께’는 전후 수 분 차이가 날 수 있습니다. 해설의 학교 이름을 누르면 선택 시각 이후의 기록도 볼 수 있습니다.</p></details>
+ <div class="reel-lower"><button id="shut-tape">기록 접기 ${icon("top",15)}</button></div>
+ </div>
+ </section>`;
+}
+function nameLink(v){
+ return `<button class="who" data-action="open" data-id="${v.id}">${esc(displayName(v))} ${icon("arrow",15)}</button>`;
+}
+function itemStory(v,e,sources){
+ return `<div class="what"><div>${nameLink(v)}<span>${stages[e.stage]}</span></div>
+ <p class="item-date">${eventStamp(e)}${e.agenda?" · "+esc(e.agenda):""}</p>
+ <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources)}</div>`;
+}
+function focusStories(frame,model,state){
+ const {sources,rows}=model;
+ const parts=frame.events.map(({id,n})=>{
+  const v=rows.find(r=>r.id===id);
+  return itemStory(v,v.events[n],sources);
+ });
+ if(frame.calls.length){
+  parts.push(`<p class="time-disclaimer">공고가 가리킨 시각입니다. 개회는 별도 근거가 있어야 표시합니다.</p>
+  <div class="headline-list">${frame.calls.map(({id})=>{
+   const v=rows.find(r=>r.id===id);
+   return `<div>${nameLink(v)}<small>${v.label||"개회 기준 "+esc(quorum(v))}</small></div>`;
+  }).join("")}</div>`);
+ }
+ if(frame.final){
+  const today=state.counts;
+  if(!parts.length)parts.push(`<p class="time-disclaimer">28일 공고 중 ${today.decided}건에서 가결·부결을 확인했습니다. 학생총회별 안건과 표결 기준이 달라 수치를 합치지 않습니다.</p>`);
+  const close=latestNotes(rows).filter(({e})=>e.date.length===2);
+  if(!parts.length||!frame.items.length){
+   const recent=latestNotes(rows).find(({e})=>e.date.length>2&&e.stage!=="note");
+   if(recent)parts.push(itemStory(recent.row,recent.e,sources));
+  }
+  for(const {row,e} of close)parts.push(itemStory(row,e,sources));
+ }
+ return parts.join("");
+}
+function frameKey(frame){return frame.final?"latest":frame.date.replace(" ","-");}
+export function wireTape(model,{jump,copy,interrupt}){
+ const $=q=>document.querySelector(q);
+ const toggle=$("#show-tape"),reel=$("#reel"),play=$("#run-tape"),slider=$("#shuttle");
+ const frames=compileTape(model.rows,model.edition.asOf),end=frames.length-1;
+ let pos=end,interval=0;
+ const prevent=()=>{
+   if(!interval)return;
+   clearInterval(interval);interval=0;
+   play.setAttribute("aria-pressed","false");play.innerHTML=icon("play",16)+"재생";
+   $("#reel-now").setAttribute("aria-live","polite");
+ };
+ function render(index){
+   pos=Math.min(end,Math.max(index,0));
+   const f=frames[pos],state=snapshot(model.rows,f),title=esc(tapeTitle(f,model.rows));
+   slider.value=String(pos);$("#choose-frame").value=String(pos);
+   slider.setAttribute("aria-valuetext",sig(f.date)+" · "+title);
+   $("#step-back").disabled=pos===0;
+   $("#step-on").disabled=pos===end;
+   $("#to-end").disabled=pos===end;
+   $("#reel-now").innerHTML=`<div class="press-time mono">${sig(f.date)}<small>${pos+1} / ${frames.length}</small></div><h4>${title}</h4>`;
+   $("#scene-cards").innerHTML=focusStories(f,model,state);
+   const totals=state.counts;
+   $(".ink-bands").innerHTML=bands.map(b=>`<i class="ink-${b}" style="flex:${totals[b]}"></i>`).join("");
+   $(".tape-count").innerHTML=bands.map(b=>`<span><i class="ink-${b}"></i>${bandNames[b]} <b>${totals[b]}</b></span>`).join("");
+   $(".stamps").innerHTML=state.day.map(v=>`<button class="ink-${v.band}${state.focus.has(v.id)?" here":""}" data-id="${v.id}" data-action="open">
+     <span>${esc(displayName(v))}</span><small>${v.state}</small><span class="sr"> · ${v.time} · 전체 기록</span></button>`).join("");
+   if(location.hash.startsWith("#replay/"))history.replaceState(history.state,"","#replay/"+frameKey(f));
+ }
+ function move(index){prevent();render(Number(index));}
+ function open(vis,index=pos,scroll=true){
+   if(vis)interrupt();
+   reel.hidden=!vis;
+   toggle.setAttribute("aria-expanded",String(vis));
+   toggle.querySelector("span").textContent=vis?"시간순 기록 접기":"시간순으로 다시 보기";
+   if(vis)move(index);else {
+     prevent();
+     if(location.hash.startsWith("#replay/"))history.replaceState(null,"","#report");
+   }
+   if(scroll)jump(vis?"reel":"report");
+ }
+ toggle.onclick=()=>open(reel.hidden,reel.hidden?0:pos);
+ $("#shut-tape").onclick=()=>{open(false);toggle.focus({preventScroll:true});};
+ $("#step-back").onclick=()=>move(pos-1);
+ $("#step-on").onclick=()=>move(pos+1);
+ $("#to-end").onclick=()=>move(end);
+ $("#choose-frame").onchange=e=>move(e.target.value);
+ slider.oninput=e=>move(e.target.value);
+ $("#reel-link").onclick=()=>{prevent();copy(model.edition.url+"#replay/"+frameKey(frames[pos]));};
+ play.onclick=()=>{
+   if(interval){prevent();return;}
+   interrupt();
+   play.setAttribute("aria-pressed","true");play.innerHTML=icon("pause",16)+"정지";
+   $("#reel-now").setAttribute("aria-live","off");
+   if(pos===end)render(0);
+   interval=setInterval(()=>{render(pos+1);if(pos===end)prevent();},7000);
+ };
+ reel.addEventListener("click",e=>{if(e.target.closest("a,[data-action=open],summary"))prevent();});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)prevent();});
+ if("IntersectionObserver"in window)new IntersectionObserver(([it])=>{if(!it.isIntersecting)prevent();}).observe(reel);
+ return {
+   stop:prevent,
+   visit(hash){
+    if(!hash.startsWith("replay/"))return false;
+    const key=hash.slice(7);
+    const at=frames.findIndex(f=>frameKey(f)===key);
+    open(true,at===-1?end:at,false);requestAnimationFrame(()=>jump("reel"));return true;
+   }
+ };
+}

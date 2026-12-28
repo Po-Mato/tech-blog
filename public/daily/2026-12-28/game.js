@@ -51,7 +51,31 @@ export const puzzles=[
   "2,241명의 5분의 1은 448.2명입니다. 448명으로는 부족하므로 정수 단위로 올립니다.","o-ginue0"],
  ["knue","참석 방식","공고에서 비대면 참여는 사전 신청자로 한정. 전체 학우 6분의 1인 372명 이상 참석 필요.","공고에 맞는 설명은?",
   "사전 신청자의 비대면 참여를 포함","개회 인원은 현장 참석자만 집계","사전 신청 없이도 전원 온라인 참석",
-  "참석 형식과 등록 조건은 별도입니다. 공고는 비대면 참여가 가능한 범위를 제한했습니다.","o-knue2 o-knue0"]
+  "참석 형식과 등록 조건은 별도입니다. 공고는 비대면 참여가 가능한 범위를 제한했습니다.","o-knue2 o-knue0"],
+ ["mokpo","시점 확인","13시 소집, 13시 1분 출석 20명. 개회 기준 522명. 당시 자유발언 진행 중.","13시 1분에 근거를 두고 쓸 수 있는 문장은?",
+  "소집 직후 20명 출석, 개회 전 자유발언","표결 결과 찬성 20명으로 부결","최종 출석 20명으로 총회 무산",
+  "출석은 특정 시점에 관측한 수치입니다. 뒤의 개회 여부와 표결 수는 추가 근거로 따로 확인합니다.","mp20"],
+ ["chosun","사전 조사","27일 15시 기준 사전 조사에서 529명이 참석 의향을 밝혔습니다. 소집은 28일 15시입니다.","529명의 의미를 정확히 전한 문장은?",
+  "총회 하루 전까지 529명이 참여 의사 표시","총회 개회 시점의 현장 인원은 529명","529명이 규탄 안건에 찬성표를 행사",
+  "참여 의향은 출석과 투표와는 따로 집계합니다. 조사가 이뤄진 시점도 함께 쓰는 편이 명확합니다.","midgj"],
+ ["smucheonan","캠퍼스 대조","서울과 천안 모두 18시 30분 소집. 후속 행동을 맡길 대상은 서울 공고에 차기 중앙운영위원회, 천안 공고에 총학생회로 적혀 있습니다.","천안 공고의 두 번째 안건을 고르세요.",
+  "후속 행동을 총학생회에 맡길지 결정","후속 행동을 차기 중앙운영위원회에 위임","두 캠퍼스 총회를 한 곳에서 열지 논의",
+  "시각과 학교가 같아도 두 캠퍼스의 공고는 다릅니다. 천안과 서울의 자료를 한 번씩 확인해 보세요.","o-smu-cheonan0 o-smu-seoul0"],
+ ["inu","안건 묶음","1·2호는 탄핵소추 관련 결의와 후속 대응, 3·4호는 교원 임용 관련 결의와 요구안입니다.","안건 구성을 어떻게 전할까요?",
+  "탄핵소추 관련 두 건과 교원 임용 관련 두 건","단일 결의에 네 차례 연속 투표","네 가지 안건 모두가 탄핵소추 관련 결의",
+  "학교가 발표한 의사일정에서 안건을 하나씩 구분합니다. 같은 총회에서도 안건마다 심의와 결론이 달라질 수 있습니다.","o-inu1 o-inu0"],
+ ["koreatech","위임 범위","총회 공고에서 의결 이후의 후속 조치 권한을 총학생회 및 중앙운영위원회에 맡길지 묻습니다.","공고의 범위를 그대로 살린 제목은?",
+  "총학생회와 중앙운영위원회에 위임 여부 논의","학생회장 한 명에게 모든 권한 위임 확정","중앙운영위원회가 총회를 대신해 모든 안건 결정",
+  "위임의 대상과 맡기는 권한, 그리고 확정됐는지를 구분합니다. 여기서 근거는 안건을 소개한 공고입니다.","o-koreatech0"],
+ ["syu","권한 확인","공고에는 학생총회에 한시적으로 심의·의결 권한을 줄지 정하는 의안이 다른 안건과 함께 적혀 있습니다.","한시적이라는 조건을 보존한 문장은?",
+  "총회 권한을 한시적으로 부여할지 논의","총회의 영구적인 권한 확대 이미 확정","한시적 의결권을 모든 대학에 일괄 적용",
+  "한시적으로 권한을 부여할지 묻는 안건이 있다는 사실만 확인했습니다. 적용 기간과 적용 대상을 넓혀 쓰지 않습니다.","o-syu0"],
+ ["knu","두 결의","첫 안건은 탄핵소추에 관해, 둘째는 학생들의 자주적인 의사표명에 대한 왜곡과 정치적 이용에 관해 묻습니다.","두 번째 안건을 무엇으로 요약할까요?",
+  "학생 의사표명 왜곡과 정치적 이용에 관한 결의","첫 안건의 찬반 결과를 한 번 더 집계","다른 대학 회의에 대응 권한을 위임",
+  "여러 대학에 있는 위임 안건을 다른 공고에 그대로 적용할 수 없습니다. 각 대학의 상정 안건을 확인합니다.","o-knu0 o-knu1"],
+ ["daegu","작성·발표 권한","두 번째 안건은 시국선언문 작성과 발표 권한을 운영위원회에 맡길지 묻습니다.","공고로 확인한 사실은?",
+  "작성과 발표 권한의 위임 여부가 안건에 포함","공고와 함께 시국선언문 발표도 완료","총학생회가 전체 대학의 선언문을 일괄 작성",
+  "작성과 발표를 맡길지 논의한다는 공고만으로 실제 발표가 있었다고 할 수 없습니다. 발표가 이뤄졌는지는 별도 자료가 필요합니다.","o-daegu1"]
 ];
 export const checkRound=s=>s&&Array.isArray(s.ids)&&s.ids.length>0&&s.ids.length<=puzzles.length&&
   new Set(s.ids).size===s.ids.length&&s.ids.every(i=>Number.isInteger(i)&&i>=0&&i<puzzles.length)&&
@@ -83,17 +107,17 @@ export function startGame(el,{rows,sources},storage){
     const wrong=ids.filter((id,j)=>answers[j]!==0);
     el.innerHTML=header+`<div class="finale"><div class="label">편집 마감</div><h3 tabindex="-1">${wrong.length?wrong.length+"건 다시 읽기":"모든 문장을 바로잡았습니다"}</h3><p>총 ${ids.length}문제 중 ${score}문제를 맞혔습니다.</p>
     <div class="toolrow">${wrong.length?'<button data-game="retry">틀린 문장만 다시 풀기</button>':""}<button data-game="new">새 여섯 문제 ${icon("repeat",15)}</button><button data-game="all">전체 ${puzzles.length}문제</button></div>
-    <ul>${ids.map((id,j)=>`<li>${answers[j]===0?icon("check"):icon("pencil")}<span>${puzzles[id][4]}</span><button data-action="open" data-id="${puzzles[id][0]}">근거 ${icon("out",13)}</button></li>`).join("")}</ul></div>`;
+    <ul>${ids.map((id,j)=>`<li>${answers[j]===0?icon("check"):icon("pencil")}<span>${esc(puzzles[id][4])}</span><button data-action="open" data-id="${puzzles[id][0]}">근거 ${icon("out",13)}</button></li>`).join("")}</ul></div>`;
    }else{
     const p=puzzles[ids[i]];
     const v=rows.find(v=>v.id===p[0]),answered=answers.length>i;
     el.innerHTML=header+`<div class="game-body">
     <div class="memo"><div class="label">${icon("pencil",16)}취재 수첩 · ${esc(p[1])}</div><h3>${esc(displayName(v))}</h3><p>${esc(p[2])}</p>${sourceList(p[8].split(" "),sources)}</div>
-    <div class="choices"><h3 tabindex="-1">${esc(p[3])}</h3>
+    <div class="choices" data-nosnippet><h3 tabindex="-1">${esc(p[3])}</h3>
     <p class="warning">오류가 섞인 보기 세 개 중 하나를 고르세요.</p>
     ${order[i].map((id,j)=>`<button data-choice="${id}" ${answered?"disabled":""} class="${answered?id===0?"correct":answers[i]===id?"incorrect":"":""}"><i>${String.fromCharCode(65+j)}</i>${esc(p[4+id])}${answered&&id===0?icon("check",18):""}</button>`).join("")}
     </div></div>
-    ${answered?`<div class="explain"><div><h4 tabindex="-1">${answers[i]===0?"정확합니다.":"여기를 고쳐 주세요."} <span>${p[4]}</span></h4><p>${esc(p[7])}</p></div><button class="solid" data-game="next">${i===ids.length-1?"결과 보기":"다음 문제"} ${icon("arrow")}</button></div>`:""}
+    ${answered?`<div class="explain"><div><h4 tabindex="-1">${answers[i]===0?"정확합니다.":"여기를 고쳐 주세요."} <span>${esc(p[4])}</span></h4><p>${esc(p[7])}</p></div><button class="solid" data-game="next">${i===ids.length-1?"결과 보기":"다음 문제"} ${icon("arrow")}</button></div>`:""}
     `;
    }
    if(focus){

@@ -111,3 +111,27 @@ body.locked{overflow:hidden}
 .panel-nav .mono{font-size:14px}
 #toast{display:block;position:fixed;z-index:10;left:50%;bottom:6%;transform:translate(-50%,15px);opacity:0;transition:.18s;pointer-events:none;padding:12px 19px;background:var(--ink);color:var(--white);border-radius:6px;box-shadow:0 6px 22px #09192e33;font-size:14px;max-width:92%;width:max-content}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* One sector per kind of evidence at the same place. */
+.pie-call{--arc:#9b6b49}
+.pie-decided{--arc:#176257}
+.pie-seen{--arc:#d28a17}
+.pie-other{--arc:#71568f}
+.line circle[class^="pie-"]{stroke:var(--arc)}
+.line .ring{fill:white}
+.line.active .ring{stroke:var(--accent)}
+.slice-key{display:flex;gap:5px 14px;flex-wrap:wrap;margin-bottom:10px}
+.slice-key span{display:inline-flex;align-items:center;gap:4px;font-size:13px}
+.slice-key i{display:inline-block;border-radius:50%;background:var(--arc);width:10px;height:10px}
+.to-atlas{color:var(--teal);font-size:14px;min-height:42px;justify-content:start;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+@media(max-height:805px){.mapped .cartography{position:static}}
+@media(max-width:420px){.to-atlas{font-size:13px}}
+
+.motions{padding:2px 16px 4px;background:var(--soft);border-radius:7px;font-size:15px;margin-top:10px}
+.motions h3{margin:10px 0}
+.motions :is(ol,ul){padding-left:1.35em;margin:0}
+.motions li+li{margin-top:4px}
+.motions li::marker{font:600 13px var(--mono);color:var(--accent)}
+.motions p{margin:10px 0 0;color:var(--muted);font-size:14px}
+.motions a{font-size:14px;min-height:38px;color:var(--teal);font-weight:700}
+.motions a:hover{text-decoration:underline}

@@ -1,4 +1,4 @@
-import {clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,stages,voteParts,ruleText,terminal} from "./logic.js";
+import {clockPose,displayName,mark,phase,quorum,nm,people,sig,currentStage,stages,voteParts,ruleText,terminal,countLabel} from "./logic.js";
 
 export const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const paths={
@@ -21,6 +21,13 @@ const paths={
 };
 export const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="${["play","pause"].includes(name)?"currentColor":"none"}" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="${paths[name]}"/></svg>`;
 export const tower=`<svg viewBox="0 0 40 46" width="31" height="37" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 43h34M7 43V16m26 0v27M3 16 20 5l17 11ZM20 5V1M6 34h28M12 39v4m8-4v4m8-4v4"/><circle cx="20" cy="25" r="6.5"/><path d="M20 21v4l3 1.5" stroke-width="1.85"/></svg>`;
+// The panorama fills a wide artboard on mobile, but only its center-right
+// portion is visible. Keep high-DPR phones on the smaller copy for all scenes.
+export function artwork(period,initial=false){
+ if(!["night","day","dusk"].includes(period))throw Error("unknown period");
+ const src=`./art/${period}`;
+ return `<picture class="painting" data-paint="${period}"><source media="(max-width: 900px)" srcset="${src}-sm.webp"><img src="${src}.webp" srcset="${src}-sm.webp 1200w, ${src}.webp 1983w" sizes="(min-width: 1652px) 1651px, 100vw" alt="" width="1983" height="793"${initial?' fetchpriority="high"':""}></picture>`;
+}
 export function dial(at){
  const [h,m]=clockPose(at);
  const ticks=Array.from({length:60},(_,n)=>`<path transform="rotate(${n*6})" d="M0 -56v${n%5?3:9}" stroke-width="${n%5?1.4:3.4}"/>`).join("");
@@ -39,7 +46,7 @@ export const tag=(v,date)=>{
 export function sourceList(ids,sources){
  return `<ul class="refs">${[...new Set(ids)].map(id=>{
    const s=sources[id];
-   return `<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}"><strong>${esc(s.by)}</strong> <span>${esc(s.title)}${s.date?" · "+sig(s.date):""}</span> ${icon("out",14)}<span class="sr"> (새 창)</span></a></li>`;
+   return `<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}"><strong>${esc(s.by)}</strong> <span>${esc(s.title)}${s.date?" · "+sig(s.date)+(s.kind==="stream"?" 화면 확인":""):""}</span> ${icon("out",14)}<span class="sr"> (새 창)</span></a></li>`;
  }).join("")}</ul>`;
 }
 export function ballots(vote){
@@ -47,11 +54,28 @@ export function ballots(vote){
  return `<div class="ballots"><b>투표 ${nm(vote.total)}명</b><div class="strips" aria-hidden="true">${parts.map(p=>`<i class="v-${p.key}" style="width:${p.count/vote.total*100}%"></i>`).join("")}</div>
  <div class="breakdown">${parts.map(p=>`<span><i class="v-${p.key}"></i>${p.name} <b>${nm(p.count)}</b></span>`).join("")}</div></div>`;
 }
+export function evidence(v,e){
+ const count=e.attendance==null?"":`<div class="headcount">
+  <b>${esc(countLabel(e))}</b>${v.q&&!v.disputed&&!e.noScale?`<span>개회 기준 ${people(v.q)}</span>`:""}
+ </div>`;
+ return count+(e.vote?ballots(e.vote):"");
+}
 export function timeline(v,sources){
  if(!v.events?.length)return "";
  return `<div class="chronicle"><h3>확인된 기록</h3>${v.events.map(e=>`<article>
  <header><b>${stages[e.stage]}</b><span>${sig(e.date)}${e.approx?"께":""}${e.report?" 보도·게시":""}</span></header>
- <p>${esc(e.body)}</p>${e.vote?ballots(e.vote):""}${sourceList(e.refs,sources)}</article>`).join("")}</div>`;
+ <p>${esc(e.body)}</p>${evidence(v,e)}${sourceList(e.refs,sources)}</article>`).join("")}</div>`;
+}
+function agendaNote(v,sources){
+ const a=v.agenda;if(!a)return "";
+ const list=a.partial?"ul":"ol";
+ const ref=sources[a.ref];
+ return `<section class="motions">
+  <h3>${a.partial?"확인된 논의 주제":"공고·보도에 실린 안건"}</h3>
+  <${list}>${a.items.map(s=>`<li>${esc(s)}</li>`).join("")}</${list}>
+  ${a.report?`<p>${esc(a.report)}</p>`:""}
+  <a href="${esc(ref.url)}" target="_blank" rel="noreferrer noopener">${esc(ref.by)} · 안건 근거 ${icon("out",14)}<span class="sr">새 창</span></a>
+ </section>`;
 }
 export function detail(v,sources){
  return `<div class="brief">
@@ -62,6 +86,7 @@ export function detail(v,sources){
  </dl>
  ${v.consult?'<p class="consult">학생 의견을 수렴하는 절차입니다. 의결 건수에서 제외합니다.</p>':""}
  <p>${esc(v.description)}</p>
+ ${agendaNote(v,sources)}
  ${timeline(v,sources)}<h3>공고와 보도</h3>${sourceList(v.refs,sources)}
  </div>`;
 }

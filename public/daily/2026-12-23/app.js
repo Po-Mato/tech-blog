@@ -1,5 +1,5 @@
-import {matches, stageIndex, inArea, pastLabel, campusQuery, normalize} from "./find.js?v=atlas10";
-import {connectMap} from "./map.js?v=atlas10";
+import {matches, stageIndex, inArea, pastLabel, campusQuery, normalize} from "./find.js?v=atlas11";
+import {connectMap} from "./map.js?v=atlas11";
 
 const $ = selector => document.querySelector(selector);
 const q = $("#q");
@@ -25,6 +25,7 @@ function updateDates() {
 }
 function refresh() {
   let visible = 0;
+  const callDate=selected==="day"?"23":selected==="on-28"?"28":"";
   const progress={unheld:0,result:0,opened:0,process:0,meeting:0};
   const counts = new Map(filterButtons.map(btn=>[btn.dataset.filter,0]));
   for (const school of schools) {
@@ -41,11 +42,11 @@ function refresh() {
     el.hidden = !match || index===-1;
     if (el.hidden) {el.open=false;continue;}
     visible++;
-    if (selected==="day") {
+    if (callDate) {
       // One joint call can span two sites. Two separate calls at one university count twice.
       for (const r of records) {
-        if (r.kind!=="meeting" || !r.date.startsWith("23 ") || !inArea(r.areas,school.focusArea)) continue;
-        const latest=records[stageIndex(records,"day",r.areas.split("·")[0])];
+        if (r.kind!=="meeting" || !r.date.startsWith(callDate+" ") || !inArea(r.areas,school.focusArea)) continue;
+        const latest=records[stageIndex(records,selected,r.areas.split("·")[0])];
         progress[latest.phase || latest.kind]++;
       }
     }
@@ -63,7 +64,7 @@ function refresh() {
     if (badge) badge.textContent=counts.get(btn.dataset.filter);
   }
   const day=$("#day-summary");
-  day.hidden=selected!=="day" || visible===0;
+  day.hidden=!callDate || visible===0;
   if(!day.hidden){
     for(const item of day.children)item.querySelector("b").textContent=progress[item.dataset.view]+"건";
   }

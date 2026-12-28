@@ -349,3 +349,18 @@ html:has(dialog[open]){overflow:hidden}
 [data-view=unheld] .status-mark{border-radius:0;transform:scale(1.25,.55)}
 .clock-day{display:inline-flex;gap:4px;align-items:center;min-height:28px;color:#075f52;font-weight:750;text-decoration:underline;text-underline-offset:4px}
 .clock-day svg{width:15px;height:15px}
+
+/* All four Gangwon campuses need individual labels even in compact rails. */
+.rail .map-school:is([data-school=kangwon],[data-school=knuh]){
+  padding-inline:3px;gap:4px;font-size:13px;letter-spacing:-.055em;
+}
+@media(max-width:460px){
+  .rail .map-school:is([data-school=kangwon],[data-school=knuh]){
+    padding-inline:1px;gap:3px;font-size:clamp(11px,3.23vw,13px);
+  }
+}
+@container country (max-width:480px){
+  .rail .map-group .map-school:is([data-school=kangwon],[data-school=knuh]){
+    padding-inline:1px;gap:3px;font-size:clamp(11px,3.55cqw,13px);
+  }
+}

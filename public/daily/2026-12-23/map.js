@@ -1,4 +1,4 @@
-import {stageIndex, inArea} from "./find.js?v=atlas10";
+import {stageIndex, inArea} from "./find.js?v=atlas11";
 
 const $ = selector => document.querySelector(selector);
 const all = (s, parent=document) => [...parent.querySelectorAll(s)];
@@ -326,7 +326,7 @@ export function connectMap(schools) {
   });
   let previousCount=schools.length;
   return function synchronize(selected,area,visible){
-    const day=selected==="day";
+    const day=selected==="day"||selected==="on-28";
     const keys=day?meetingKeys:normalKeys;
     if(legend.firstElementChild!==keys[0])legend.replaceChildren(...keys);
     let seoul=0,rest=0;

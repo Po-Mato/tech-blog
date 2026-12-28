@@ -1,8 +1,9 @@
 import {model} from "./data.js";
 import {mark,timeSpots,scheduleFor,clockPose,displayName,quorum,phase,stamp,decorate,matches} from "./logic.js";
-import {icon,esc,tag,detail} from "./design.js";
+import {icon,esc,tag,detail,artwork} from "./design.js";
 import {clusters,mapFigure} from "./atlas.js";
 import {startGame} from "./game.js";
+import {wireTape} from "./ribbon.js";
 import {startCompare} from "./compare.js";
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
@@ -24,6 +25,7 @@ const saved=new Set(Array.isArray(store)?store.filter(byId):[]);
 let saveOnly=false,mode="time",group="",shown=rows,scene=0,auto=0,notice=0;
 const compare=startCompare(rows,jump);
 const restart=startGame($("#game"),model,storage);
+const tape=wireTape(model,{jump,copy,interrupt:stop});
 function toast(message){
  clearTimeout(notice);
  $("#toast").textContent=message;
@@ -47,14 +49,10 @@ function paint(period){
  const vista=$(".vista");
  let el=$('.painting[data-paint="'+period+'"]');
  if(!el){
-   el=document.createElement("div");el.className="painting";el.dataset.paint=period;
-   const img=new Image();img.alt="";img.width=1983;img.height=793;
-   img.sizes="(max-width: 900px) 950px, 100vw";
-   img.srcset="./art/"+period+"-sm.webp 1200w, ./art/"+period+".webp 1983w";
-   img.src="./art/"+period+".webp";
-   el.append(img);vista.prepend(el);
+   vista.insertAdjacentHTML("afterbegin",artwork(period));
+   el=vista.firstElementChild;
  }
- const img=el.firstElementChild;
+ const img=el.querySelector("img");
  const apply=()=>{
   if(scheduleFor(slots[scene].at,0).period!==period)return;
   $(".scene").dataset.period=period;
@@ -63,6 +61,7 @@ function paint(period){
  else {img.onload=apply;img.onerror=()=>toast("삽화를 불러오지 못했습니다. 시각과 기록은 그대로 볼 수 있습니다.");}
 }
 function setScene(i,{center=true}={}){
+ tape.stop();
  scene=(i+slots.length)%slots.length;
  const {at,rows:list}=slots[scene];
  const {title,line,copy,cta,period}=scheduleFor(at,list.length);
@@ -221,7 +220,7 @@ document.addEventListener("click",e=>{
  }
  if(!action)return;
  if(action==="reset")reset();
- if(action==="open")show(id);
+ if(action==="open"){e.preventDefault();show(id);}
  if(action==="copy")copy(edition.url+"#school/"+id);
  if(action==="compare"){
   if(dialog.open){dismiss();history.replaceState(null,"","#compare");}
@@ -242,10 +241,11 @@ $("#forget").onclick=()=>{
 $("#print").onclick=()=>window.print();
 const cell=value=>'"'+String(value??"").replaceAll('"','""')+'"';
 $("#csv").onclick=()=>{
- const cols=["대학","캠퍼스","지역","소집일","공고 시각","시각 구분","장소","개회 기준","확인 단계","투표 수","찬성","반대","기권","무효","비고","확인 기준 KST","원문"];
+ const cols=["대학","캠퍼스","지역","소집일","공고 시각","시각 구분","장소","개회 기준","확인 단계","최근 출석 등","출석 시점 또는 보도 시점","인원 구분","공고·보도상 안건 요약","투표 수","찬성","반대","기권","무효","비고","확인 기준 KST","원문"];
  const lines=[cols,...shown.map(v=>{
    const vote=v.events.find(e=>e.vote)?.vote;
-   return [v.name,v.campus,v.area,"2026-12-"+v.day,v.time,v.label||"소집",v.place,quorum(v),phase(v,edition.asOf),vote?.total,vote?.yes,vote?.no,vote?.abstain,vote?.invalid,
+   const count=v.events.filter(e=>e.attendance!=null).at(-1);
+   return [v.name,v.campus,v.area,"2026-12-"+v.day,v.time,v.label||"소집",v.place,quorum(v),phase(v,edition.asOf),count?.attendance,count?"12."+count.date+(count.approx?"께":"")+(count.report?" 보도·게시":""):"",count?(count.basis||"출석")+(count.estimated?" 추산":""):"",v.agenda?.items.join(" / "),vote?.total,vote?.yes,vote?.no,vote?.abstain,vote?.invalid,
     v.description+" "+v.events.map(e=>e.body).join(" "),edition.asOf,[...new Set(v.refs.concat(v.events.flatMap(e=>e.refs)))].map(k=>sources[k].url).join(" ")];
  })];
  const blob=new Blob(["\ufeff"+lines.map(row=>row.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
@@ -256,6 +256,7 @@ function syncLocation(initial=false){
  const [hash,query=""]=location.hash.slice(1).split("?");
  if(hash.startsWith("school/")&&byId(hash.slice(7))){show(hash.slice(7),false);return;}
  if(dialog.open)dismiss();
+ if(tape.visit(hash))return;
  if(!initial)return;
  if(hash==="board"||hash==="map"){
   const params=new URLSearchParams(query);

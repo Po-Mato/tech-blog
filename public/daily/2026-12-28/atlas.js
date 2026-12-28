@@ -1,5 +1,5 @@
 import {icon} from "./design.js";
-import {project} from "./logic.js";
+import {currentStage,terminal,project} from "./logic.js";
 
 // Label anchors sit outside the densest area of the map. Each marker still
 // uses a campus coordinate. No nearest-neighbour guessing or remote tiles.
@@ -26,6 +26,17 @@ export const clusters=[left,right].flatMap((side,i)=>side.map(([name,ids],j)=>({
  name,ids:ids.split(" "),id:ids.split(" ")[0],
  x:i===0?115:420,y:(i===0?44:48)+j*(i===0?44:48),side:i===0?"west":"east"
 })));
+// The clustered map includes the one cross-midnight call. The linked atlas
+// is a different, strictly Dec 28 cut with individual campus points.
+const keys={decided:"가결·부결",other:"그 외 결론",seen:"진행 확인",call:"공고만"};
+export function slices(list){
+ const counts={decided:0,other:0,seen:0,call:0};
+ for(const v of list){
+  const s=currentStage(v);
+  counts[s==="passed"||s==="rejected"?"decided":terminal.includes(s)?"other":s==="call"?"call":"seen"]++;
+ }
+ return Object.keys(keys).map(id=>({id,label:keys[id],n:counts[id]})).filter(x=>x.n);
+}
 export function mapFigure(filtered,selected){
  const image=[],controls=[];
  for(const g of clusters){
@@ -35,13 +46,25 @@ export function mapFigure(filtered,selected){
    const points=list.map(project);
    const axis=key=>points.reduce((s,p)=>s+p[key],0)/points.length;
    const x=axis("x"),y=axis("y");
-   const r=Math.min(11,4+points.length);
-   image.push(`<g class="line${active?" active":""}"><path d="M${g.x} ${g.y}L${x} ${y}"/>
+   const r=Math.min(12,6+points.length),parts=slices(list);
+   let cursor=0;
+   const pie=parts.map(({id,n})=>{
+     const dash=100*n/list.length;
+     const sector=`<circle class="pie-${id}" cx="${x}" cy="${y}" r="${r*.5}" fill="none" stroke-width="${r}" pathLength="100" stroke-dasharray="${dash} ${100-dash}" stroke-dashoffset="${-cursor}" transform="rotate(-90 ${x} ${y})"/>`;
+     cursor+=dash;return sector;
+   }).join("");
+   const desc=parts.map(p=>p.label+" "+p.n+"건").join(", ");
+   // On small screens the label tracks are taller than the map. With the
+   // original SVG scale preserved, extend the leaders into both margins.
+   const phoneY=(g.y-285)*824/570+285;
+   image.push(`<g class="line${active?" active":""}"><path class="desktop-tie" d="M${g.x} ${g.y}L${x} ${y}"/><path class="phone-tie" d="M${g.x} ${phoneY}L${x} ${y}"/>
    ${points.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.8"/>`).join("")}
-   <circle class="ring" cx="${x}" cy="${y}" r="${r}"/><circle class="core" cx="${x}" cy="${y}" r="3.1"/></g>`);
-   controls.push(`<button data-group="${g.id}" aria-pressed="${active}" class="place ${g.side}" style="top:${100*g.y/570}%">${g.name} <b>${list.length}<span class="sr">건</span></b></button>`);
+   <circle class="ring" cx="${x}" cy="${y}" r="${r+.5}"/>${pie}<circle class="core" cx="${x}" cy="${y}" r="2.3"/></g>`);
+   controls.push(`<button data-group="${g.id}" aria-pressed="${active}" class="place ${g.side}" style="top:${100*g.y/570}%" title="${g.name} · ${desc}">${g.name} <b>${list.length}<span class="sr">건</span></b><span class="sr"> · ${desc}</span></button>`);
  }
  return `<div class="map-head"><b>${selected?clusters.find(x=>x.id===selected).name+" 선택":"지역별 기록"}</b>${selected?`<button data-group="">전국 보기 ${icon("close",14)}</button>`:"<span>지역을 눌러 좁혀 보세요</span>"}</div>
  <div class="paper"><img alt="대한민국 캠퍼스 분포" width="535" height="570" src="./art/korea.svg"><svg viewBox="0 0 535 570" aria-hidden="true">${image.join("")}</svg>${controls.join("")}</div>
- <p class="fine">표시된 수는 현재 조건에 맞는 기록 수입니다. 원은 가까운 캠퍼스를 묶은 대표 위치입니다.</p>`;
+ <div class="slice-key">${slices(filtered).map(p=>`<span><i class="pie-${p.id}"></i>${p.label} <b>${p.n}</b></span>`).join("")}</div>
+ <p class="fine">원은 인접한 캠퍼스를 묶었습니다. 숫자는 필터에 맞는 기록 수입니다.${filtered.some(v=>v.day===27)?" 전날 소집한 의왕 1건을 포함합니다.":""}</p>
+ <a class="to-atlas" href="../2026-12-23/#meetings-28">28일 공고 41건을 캠퍼스별 지도로 보기 ${icon("out",15)}</a>`;
 }
