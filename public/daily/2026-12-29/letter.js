@@ -47,6 +47,7 @@ export function initCard(){
   const save=$("save"),saved=$("saved"),zoom=$("zoom"),erase=$("erase");
   const confirm=$("confirm"),img=$("dawn");
   const preview=large.querySelector("img");
+  const occasion=document.querySelector(".intro .event").textContent.trim();
   let composing=false,queued=false;
   const labels={sea:"흰 국화",night:"별빛",wind:"바람개비"};
   const font=size=>{g.font="600 "+size+"px "+serif};
@@ -76,9 +77,11 @@ export function initCard(){
       font(39);g.fillStyle=paper;g.fillText(error,600,1024,1000);
     }
     g.fillStyle=gold;g.fillRect(546,1324,108,2);
-    g.font="550 31px Sans, sans-serif";
-    g.fillText("2026. 12. 29   ·   제주항공 여객기 참사 2주기",600,1388);
-    card.setAttribute("aria-label",labels[theme]+" 추모 엽서. "+(layout?text:error));
+    g.font="550 35px Sans, sans-serif";
+    g.fillText(occasion,600,1370,1010);
+    g.font="500 26px Sans, sans-serif";
+    g.fillText("2026. 12. 29",600,1416);
+    card.setAttribute("aria-label",occasion+" · "+labels[theme]+" 추모 엽서. "+(layout?text:error));
   }
   function update(){
     if(composing||queued)return;
