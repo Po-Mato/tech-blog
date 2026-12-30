@@ -22,8 +22,21 @@ describe("일일 프로젝트 목록", () => {
     fixture(tool.date);
     const { projects, modified } = await getDailyCatalog();
     expect(projects.map(p => p.section)).toEqual(["daily", "games"]);
+    expect(projects.map(p => p.format)).toEqual(["웹 도구", "게임"]);
     expect(modified).toBe(tool.modified);
     expect((await generateMetadata()).openGraph?.images).toMatchObject([{ url: "/daily/2026-12-23/art/share.jpg" }]);
+  });
+  it.each(["추모 공간", "레이싱 게임"])("일일 프로젝트 경로와 별개로 %s 유형을 표시한다", async format => {
+    fixture(tool.date);
+    vi.mocked(fs).readFile.mockResolvedValue(JSON.stringify({ ...tool, format }));
+    const { projects } = await getDailyCatalog();
+    expect(projects[0]).toMatchObject({ section: "daily", format, date: tool.date });
+    expect(projects[1]).toMatchObject({ section: "games", format: "게임" });
+  });
+  it("잘못된 유형 값이 목록에 노출되지 않도록 검증한다", async () => {
+    fixture(tool.date);
+    vi.mocked(fs).readFile.mockResolvedValue(JSON.stringify({ ...tool, format: "  " }));
+    await expect(getDailyCatalog()).rejects.toThrow("Invalid daily format");
   });
   it("새 게임이 첫 작품이면 공유 이미지와 목록 날짜가 함께 갱신된다", async () => {
     fixture("2026-12-24");

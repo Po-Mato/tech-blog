@@ -6,6 +6,7 @@ type DailySite = {
   date: string;
   title: string;
   description: string;
+  format?: string;
   modified: string;
 };
 
@@ -17,6 +18,9 @@ export async function getDailySites(): Promise<DailySite[]> {
     .sort().reverse();
   return Promise.all(files.map(async file => {
     const entry = JSON.parse(await fs.readFile(path.join(directory, file), "utf8"));
+    if (entry.format !== undefined && (typeof entry.format !== "string" || !entry.format.trim())) {
+      throw new Error(`Invalid daily format: ${file}`);
+    }
     if (entry.date + ".json" !== file || !entry.title || !entry.description ||
         !Number.isFinite(Date.parse(entry.modified))) {
       throw new Error(`Invalid daily project: ${file}`);
@@ -38,8 +42,8 @@ export function checkedAtText({ date, modified }: DailySite) {
 export async function getDailyCatalog() {
   const [sites, games] = await Promise.all([getDailySites(), getGameCatalog()]);
   const projects = [
-    ...sites.map(item => ({ ...item, section: "daily" as const })),
-    ...games.flatMap(({ standalone }) => standalone ? [{ ...standalone, section: "games" as const }] : []),
+    ...sites.map(item => ({ ...item, format: item.format?.trim() ?? "웹 도구", section: "daily" as const })),
+    ...games.flatMap(({ standalone }) => standalone ? [{ ...standalone, format: "게임", section: "games" as const }] : []),
   ].sort((a, b) => b.date.localeCompare(a.date));
 
   // Game manifests contain a KST calendar date only. Preserve that precision.

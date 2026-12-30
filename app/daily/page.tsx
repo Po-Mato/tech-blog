@@ -91,7 +91,7 @@ export default async function DailyProjectsPage() {
                   <div className="p-5 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-white/75">
                       <span>
-                        <time dateTime={date}>{date}</time> · {section === "games" ? "게임" : "웹 도구"}
+                        <time dateTime={date}>{date}</time> · {project.format}
                         {project.section === "daily" && <> · <time dateTime={project.modified} title="한국 시간">{checkedAtText(project)} 기준</time></>}
                       </span>
                       <DailyViewCount work={`${section}-${date}`} />
